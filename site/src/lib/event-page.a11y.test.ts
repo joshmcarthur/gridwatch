@@ -45,7 +45,9 @@ test.skipIf(!existsSync(dailyPage))(
     expect(html).toContain('href="/how/#ai"');
     expect(html).toContain(`id="event-${scope}-what"`);
     expect(html).toContain(`id="event-${scope}-why"`);
-    expect(html).toContain(`id="event-${scope}-means"`);
+    // What it means is folded into Why: two headings, not three.
+    expect(html).toMatch(new RegExp(`id="event-${scope}-why"[^>]*>Why</h4>`));
+    expect(html).not.toContain(`id="event-${scope}-means"`);
     expect(html).toContain("Confirmed");
     expect(html).toContain("Strong evidence");
     expect(html).toContain("Possible explanation");

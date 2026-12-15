@@ -132,7 +132,7 @@ test("fixture days build a path for each committed sample", () => {
 test("headline names the kind of day without a unit lecture", () => {
   const headline = dayHeadline(loadSiteDay("2026-09-27"));
   expect(headline.sentence).toBe(
-    "Hydro made most of the power, and wholesale prices were far apart across Ōtāhuhu, Haywards and Benmore.",
+    "Hydro generated the most electricity, and wholesale prices were far apart across Ōtāhuhu, Haywards and Benmore.",
   );
   expect(headline.sentence).not.toMatch(/kilowatt/);
   expect(headline.sentence).not.toMatch(/household bill/);
@@ -190,7 +190,7 @@ test("gapNote says when a whole section is not in the files yet", () => {
     prices: { ...day.prices, state: "incomplete", missing_periods: [48] },
   });
   expect(note).toBe(
-    "The market files have no wholesale prices for 11:30pm to 12:00am. Generation figures for this day aren't in the files yet.",
+    "The market files have no wholesale prices for 11:30pm to 12:00am. Generation numbers for this day aren't in the files yet.",
   );
 });
 
@@ -238,7 +238,7 @@ test("close sample prices use one typical figure", () => {
   };
   const headline = dayHeadline(day);
   expect(headline.sentence).toBe(
-    "Hydro made most of the power, and wholesale prices stayed close across Ōtāhuhu, Haywards and Benmore.",
+    "Hydro generated the most electricity, and wholesale prices stayed close across Ōtāhuhu, Haywards and Benmore.",
   );
   expect(headline.stats[1]?.value).toBe("5.0c per kWh");
   expect(headline.stats[2]?.value).toBe("Stayed close");
@@ -325,10 +325,10 @@ test("pageLead uses the first episode line when the day has episodes", () => {
         periods: CLOCK_PERIODS,
         episodes: { items: [otahuhuHigh] },
       },
-      "Wholesale prices were one of the highest.",
+      "Wholesale prices were among the highest.",
     ),
   ).toBe(
-    "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu reached 41c per kWh, compared with about 8.0c on recent days.",
+    "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu reached 41c per kWh, up from about 8.0c on recent days.",
   );
 });
 
@@ -382,11 +382,11 @@ test("a quiet day uses the history lead, then the kind of day", () => {
     periods: CLOCK_PERIODS,
     episodes: { items: [] },
   };
-  expect(pageLead(quiet, "Wholesale prices were one of the highest.")).toBe(
-    "Wholesale prices were one of the highest.",
+  expect(pageLead(quiet, "Wholesale prices were among the highest.")).toBe(
+    "Wholesale prices were among the highest.",
   );
   expect(pageLead(quiet, null)).toBe(
-    "Hydro made most of the power, and wholesale prices stayed close across Ōtāhuhu, Haywards and Benmore.",
+    "Hydro generated the most electricity, and wholesale prices stayed close across Ōtāhuhu, Haywards and Benmore.",
   );
 });
 

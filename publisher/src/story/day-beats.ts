@@ -305,7 +305,7 @@ export function dayBeats(day: SiteDay): DayStory {
       const benAt = ben?.[pk];
       const parts = [
         benAt !== null && benAt !== undefined
-          ? `Ōtāhuhu peaked at ${centsPerKwh(peak)} per kWh at ${clocks.start(pk)}, while Benmore was ${centsPerKwh(benAt)}.`
+          ? `Ōtāhuhu peaked at ${centsPerKwh(peak)} per kWh at ${clocks.start(pk)}, when Benmore was ${centsPerKwh(benAt)}.`
           : `Ōtāhuhu peaked at ${centsPerKwh(peak)} per kWh at ${clocks.start(pk)}.`,
       ];
       const moved = movesSentence(moves);
@@ -373,8 +373,12 @@ export function dayBeats(day: SiteDay): DayStory {
       `The cheapest half-hour was ${clocks.start(cheapest.index)} at ${PLACE[cheapest.poc]}, ${centsPerKwh(cheapest.value)} per kWh${compare}.`,
     ];
     if (atHigh.length > 0) {
+      const fuels = joinAnd(atHigh.map(fuelWord));
+      const subject = `${fuels.charAt(0).toUpperCase()}${fuels.slice(1)}`;
       parts.push(
-        `${joinAnd(atHigh.map((fuel) => FUEL_LABELS[fuel]))} was close to its peak for the day.`,
+        atHigh.length > 1
+          ? `${subject} were close to their peaks for the day.`
+          : `${subject} was close to its peak for the day.`,
       );
     }
     beats.push(
@@ -383,7 +387,7 @@ export function dayBeats(day: SiteDay): DayStory {
         {
           rule: "price_low",
           atIndex: cheapest.index,
-          title: "Cheapest moment",
+          title: "Cheapest half-hour",
           fromIndex: Math.max(0, cheapest.index - 2),
           toIndex: Math.min(count - 1, cheapest.index + 2),
           fuels: atHigh,
@@ -481,7 +485,7 @@ export function dayBeats(day: SiteDay): DayStory {
             toIndex: Math.min(count - 1, best.at + 1),
             fuels: ["geothermal"],
             places: [],
-            text: `Geothermal output ${down ? "dropped" : "jumped"} by about ${megawatts(Math.abs(best.change))} around ${clocks.start(best.at)} and stayed ${down ? "down" : "up"} for the rest of the day. The files show the change, but not what caused it.`,
+            text: `Geothermal output ${down ? "dropped" : "rose"} by about ${megawatts(Math.abs(best.change))} around ${clocks.start(best.at)} and stayed ${down ? "down" : "up"} for the rest of the day. The files show the change, but not what caused it.`,
           },
           periodOf,
         ),
@@ -513,7 +517,7 @@ export function dayBeats(day: SiteDay): DayStory {
       {
         rule: "episode",
         atIndex: fromIndex,
-        title: "Unusual stretch",
+        title: "Flagged as unusual",
         fromIndex,
         toIndex,
         fuels: [],
@@ -575,32 +579,10 @@ export function dayBeats(day: SiteDay): DayStory {
     sent !== null &&
     sent !== undefined
   ) {
-    // What the sending island exported is what left; the other island's import is what
-    // arrived after the cable's losses. Say both, so the beat agrees with half-hourly views.
-    const north = sent <= 0;
-    const northIsland = day.sankey?.islands.find(
-      (island) => island.island === "NI",
-    );
-    const northImport = northIsland?.hvdc_import_megawatt_hours ?? null;
-    const left = north ? -sent : northImport === null ? null : -northImport;
-    const arrived = north ? northImport : sent;
-    const sender = north ? "The South Island" : "The North Island";
-    const receiver = north ? "the North Island" : "the South Island";
-    const made = `The South Island made ${whole.format(south.generation_megawatt_hours)} MWh against an estimated load of ${whole.format(south.load_megawatt_hours)} MWh`;
-    const bothKnown =
-      left !== null && left > 0 && arrived !== null && arrived > 0;
-    const parts = north
-      ? [
-          bothKnown
-            ? `${made} and sent ${whole.format(left)} MWh north on the cable, of which ${whole.format(arrived)} MWh reached the North Island.`
-            : `${made} and sent ${whole.format(-sent)} MWh north on the cable.`,
-        ]
-      : [
-          `${made}.`,
-          bothKnown
-            ? `${sender} sent ${whole.format(left)} MWh south on the cable, of which ${whole.format(arrived)} MWh reached ${receiver}.`
-            : `${whole.format(sent)} MWh reached ${receiver} on the cable.`,
-        ];
+    // The totals sentence above the map already says what the cable sent and what arrived.
+    const parts = [
+      `The South Island generated ${whole.format(south.generation_megawatt_hours)} MWh against an estimated demand of ${whole.format(south.load_megawatt_hours)} MWh.`,
+    ];
     if (cheaperLine) parts.push(cheaperLine);
     beats.push(
       beat(
@@ -616,7 +598,7 @@ export function dayBeats(day: SiteDay): DayStory {
           text: parts.join(" "),
           link: {
             href: "/explainers/hvdc-link/",
-            label: "Why prices can differ between places: the Cook Strait link",
+            label: "How the Cook Strait cable affects prices",
           },
         },
         periodOf,
@@ -680,7 +662,9 @@ export function dayBeats(day: SiteDay): DayStory {
         : peakClause
           ? `${peakClause.charAt(0).toUpperCase()}${peakClause.slice(1)}.`
           : null;
-  const lede = [opening, cheaperLine]
+  // The cable beat carries the cheaper line when there is one, so the lede doesn't repeat it.
+  const hasCableBeat = beats.some((b) => b.rule === "cable");
+  const lede = [opening, hasCableBeat ? null : cheaperLine]
     .filter((part): part is string => part !== null)
     .join(" ");
 

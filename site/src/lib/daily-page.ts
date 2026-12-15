@@ -212,10 +212,10 @@ export function gapNote(day: GapSource): string | null {
   else if (day.prices.missing_periods.length > 0) {
     missing.push(`wholesale prices for ${ranges(day.prices.missing_periods)}`);
   }
-  if (day.generation.state === "missing") absent.push("generation figures");
+  if (day.generation.state === "missing") absent.push("generation numbers");
   else if (day.generation.missing_periods.length > 0) {
     missing.push(
-      `generation figures for ${ranges(day.generation.missing_periods)}`,
+      `generation numbers for ${ranges(day.generation.missing_periods)}`,
     );
   }
   const parts: string[] = [];
@@ -314,7 +314,7 @@ function kindOfDay(
   if (genMissing && priceMissing) {
     return "Generation and wholesale prices for this day are missing.";
   }
-  const fuelClause = fuel ? `${fuel} made most of the power` : null;
+  const fuelClause = fuel ? `${fuel} generated the most electricity` : null;
   const priceClause = agreementPhrase(agreement);
   const parts = [fuelClause, priceClause].filter(
     (part): part is string => part !== null,

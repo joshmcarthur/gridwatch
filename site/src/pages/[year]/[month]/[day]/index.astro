@@ -113,12 +113,12 @@ const eventLink = firstEvent
     }
 
     <details class="slot numbers" id="numbers">
-      <summary>The numbers behind this</summary>
+      <summary>Charts and tables for this day</summary>
 
       {
         day.episodes && day.episodes.items.length > 0 ? (
           <section aria-labelledby="detected-episodes">
-            <h3 id="detected-episodes">What stood out</h3>
+            <h3 id="detected-episodes">Flagged as unusual</h3>
             <p>
               Stretches of the day that looked unusual in the public files.
             </p>
@@ -220,9 +220,25 @@ const eventLink = firstEvent
         <div id="word-megawatt-hour">
           <dt>Megawatt-hour</dt>
           <dd>
-            1,000 kilowatt-hours, the same kWh unit as a line on a power bill.
+            1,000 kilowatt-hours, the same kWh unit as a line on a bill.
             More on{" "}
             <a href="/about/#wholesale">About</a>.
+          </dd>
+        </div>
+        <div id="word-megawatt">
+          <dt>Megawatt (MW)</dt>
+          <dd>
+            How fast electricity is generated or used at one moment. A plant
+            that runs at 1 megawatt for an hour generates 1 megawatt-hour.
+          </dd>
+        </div>
+        <div id="word-cents-per-kwh">
+          <dt>Cents per kWh</dt>
+          <dd>
+            The unit for prices on this page, the same one a bill uses.
+            The market quotes $/MWh, and 1c per kWh is $10/MWh, so 33c is
+            $330/MWh. More in{" "}
+            <a href="/explainers/wholesale-and-the-bill/">Wholesale prices and the bill</a>.
           </dd>
         </div>
         <div id="word-plant">
@@ -255,7 +271,7 @@ const eventLink = firstEvent
 </Layout>
 
 <script>
-  // A link into "The numbers behind this" opens it first, so the target is visible.
+  // A link into "Charts and tables for this day" opens it first, so the target is visible.
   const openTarget = () => {
     const id = decodeURIComponent(location.hash.slice(1));
     const target = id ? document.getElementById(id) : null;

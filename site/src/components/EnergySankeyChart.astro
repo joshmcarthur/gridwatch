@@ -29,13 +29,13 @@ const legend = chart ? sankeyLegend(chart) : [];
     <ChartFigure
       plots={[svg]}
       tableCaptionId="energy-sankey-table-caption"
-      tableCaption="Daily energy balance by island, in megawatt-hours. Load is an estimate, not a meter reading. The residual is the leftover, and it can be negative."
+      tableCaption="Daily energy balance by island, in megawatt-hours. Demand is an estimate, not a meter reading. The residual is what is left over, and it can be negative."
       headers={table.headers}
       rows={table.rows}
       legendLabel="Bands in the energy balance"
       notice={
         chart.state === "incomplete"
-          ? "Some numbers behind this balance are incomplete. Missing terms stay blank, not zero, so the leftover band may be wrong."
+          ? "Some numbers behind this balance are incomplete. Missing numbers are left blank, not set to zero, so the residual band may be wrong."
           : undefined
       }
     >
@@ -59,13 +59,13 @@ const legend = chart ? sankeyLegend(chart) : [];
       <Fragment slot="method">
         <p>
           Megawatt-hours for the day. Hover a band for the number. The chart
-          balances each island's generation against its estimated load. It
+          balances each island's generation against its estimated demand. It
           does not trace a path from a station to a house.
         </p>
         <p>
-          Load is an estimate from Transpower's real-time dispatch, not a meter
-          reading. Transpower is the system operator, the company that runs the
-          grid. The residual is generation plus transfer minus load, and it gets
+          Demand is an estimate from the figures Transpower uses to run the
+          grid in real time, not a meter reading. Transpower is the system operator, the company that runs the
+          grid. The residual is generation plus transfer minus demand, and it gets
           its own band whenever it is not zero.
         </p>
         <p>{sankeySummary(chart)}</p>

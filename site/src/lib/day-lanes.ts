@@ -400,7 +400,7 @@ export function priceLaneSentence(
   const under = ROUND_CENTS.find((cents) => cents * 10 >= benMax);
   const second =
     benMax < 100 && under !== undefined
-      ? `Benmore stayed under ${under}c`
+      ? `Benmore was under ${under}c`
       : `Benmore reached ${centsPerKwh(benMax)}`;
   return `${first}, while ${second}.`;
 }
@@ -418,7 +418,7 @@ export function generationLaneSentence(
     if (high === -1 || value > (totals[high] ?? 0)) high = index;
   });
   if (low === -1) return "No generation numbers were published.";
-  return `It ran from ${megawatts.format(totals[low] ?? 0)} MW at ${times[low]} to ${megawatts.format(totals[high] ?? 0)} MW at ${times[high]}.`;
+  return `Generation ranged from ${megawatts.format(totals[low] ?? 0)} MW at ${times[low]} to ${megawatts.format(totals[high] ?? 0)} MW at ${times[high]}.`;
 }
 
 /** One sentence for the reserve lane: the North Island's highest half-hour. */
@@ -439,7 +439,15 @@ export function reserveLaneSentence(
 export function cableLaneSentence(flow: Array<number | null>): string {
   const north = flow.filter((value) => value !== null && value > 0.5).length;
   const south = flow.filter((value) => value !== null && value < -0.5).length;
-  if (south === 0) return `The cable ran north for ${north} half-hours.`;
-  if (north === 0) return `The cable ran south for ${south} half-hours.`;
-  return `The cable ran north for ${north} half-hours and south for ${south}.`;
+  const halfHours = (count: number) =>
+    `${count} half-hour${count === 1 ? "" : "s"}`;
+  if (south === 0 && north === flow.length)
+    return "Electricity flowed north on the cable all day.";
+  if (north === 0 && south === flow.length)
+    return "Electricity flowed south on the cable all day.";
+  if (south === 0)
+    return `Electricity flowed north on the cable for ${halfHours(north)}.`;
+  if (north === 0)
+    return `Electricity flowed south on the cable for ${halfHours(south)}.`;
+  return `Electricity flowed north on the cable for ${halfHours(north)} and south for ${halfHours(south)}.`;
 }

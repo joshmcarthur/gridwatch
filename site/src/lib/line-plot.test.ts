@@ -29,12 +29,12 @@ function plot(
 test("the SVG is labelled by its title and summary", () => {
   const svg = svgOf(
     plot([{ id: "OTA", values: [10, 20, 30], colour: "#111", dashed: false }]),
-    "Period prices for this day are missing.",
+    "Half-hour prices for this day are missing.",
   );
   expect(svg).toContain('id="test-plot-title"');
   expect(svg).toContain('id="test-plot-summary"');
   expect(svg).toContain("Test plot");
-  expect(svg).toContain("Period prices for this day are missing.");
+  expect(svg).toContain("Half-hour prices for this day are missing.");
   expect(svg).toContain("Hour (New Zealand time)");
   expect(svg).toContain("$/MWh");
 });
@@ -101,17 +101,17 @@ test("each band is a rect behind the line", () => {
         {
           start,
           end,
-          title: "Unusual stretch 12:00am–1:00am",
+          title: "Flagged as unusual 12:00am–1:00am",
         },
         {
           start: mid,
           end,
-          title: "Unusual stretch 12:30am–1:00am",
+          title: "Flagged as unusual 12:30am–1:00am",
         },
       ],
     }),
   );
-  expect(withBands).toContain("Unusual stretch 12:00am–1:00am");
+  expect(withBands).toContain("Flagged as unusual 12:00am–1:00am");
   expect((withBands.match(/<rect/g) ?? []).length).toBe(
     (none.match(/<rect/g) ?? []).length + 2,
   );

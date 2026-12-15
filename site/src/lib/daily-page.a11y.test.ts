@@ -21,6 +21,8 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain("<main");
     expect(html).toContain('aria-label="Other days"');
     expect(html).not.toContain("completeness-heading");
+    // A daily page is about a finished day, so it never says "today".
+    expect(html).not.toMatch(/\btoday\b/i);
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toMatch(/\bEMI\b/);
@@ -60,12 +62,14 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain("Words on this page");
     expect(html).toContain('id="word-wholesale-price"');
     expect(html).toContain('id="word-megawatt-hour"');
+    expect(html).toContain('id="word-cents-per-kwh"');
+    expect(html).toContain('href="#word-cents-per-kwh"');
     expect(html).toMatch(/wholesale price/i);
     expect(html).toMatch(/household bill/);
     expect(html).toMatch(/kilowatt-hours/);
     expect(html).toContain("How to read this");
     expect(html).toContain('id="word-plant"');
-    expect(html).toContain("Which plants made it");
+    expect(html).toContain("Generation by plant");
     expect(html).toContain('id="fuel-plants"');
     expect(html).toContain('aria-labelledby="generation-mix"');
     expect(html).toMatch(/<figure[\s>]/);
@@ -130,7 +134,7 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain(
       'aria-labelledby="energy-sankey-chart-title energy-sankey-chart-summary"',
     );
-    expect(html).toMatch(/estimated load/i);
+    expect(html).toMatch(/estimated demand/i);
     expect(html).not.toMatch(
       /gold formula|Generation_MD|sources notes|modelled/i,
     );
@@ -150,7 +154,7 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).not.toContain("Written by AI</p>");
     expect(html).toMatch(/The two islands generated [\d,]+ MWh over the day\./);
     expect(html).toContain('<details class="slot numbers" id="numbers"');
-    expect(html).toContain("The numbers behind this");
+    expect(html).toContain("Charts and tables for this day");
     expect(html.indexOf('id="numbers"')).toBeLessThan(
       html.indexOf('id="reserve-prices"'),
     );

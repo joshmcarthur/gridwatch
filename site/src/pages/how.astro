@@ -4,7 +4,7 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout
   title="How we do this"
-  description="How Gridwatch turns public electricity files into a daily website."
+  description="How Gridwatch turns public electricity files into a page for each day."
 >
   <article>
     <div class="prose">
@@ -17,7 +17,7 @@ import Layout from "../layouts/Layout.astro";
         working from minute to minute. This site is separate from both.
       </p>
       <p>
-        The files sit on a catalogue the Authority calls Electricity Market
+        The files are listed in a catalogue the Authority calls Electricity Market
         Information, or EMI, and on a public file store behind that catalogue.
         Gridwatch downloads the files from that store.
       </p>
@@ -26,8 +26,9 @@ import Layout from "../layouts/Layout.astro";
     <figure class="diagram">
       <figcaption>What Gridwatch downloads</figcaption>
       <p>
-        Seven kinds of file, all from that store. Six of them feed the daily
-        pages. Cleared offers are downloaded and tidied, then left for later.
+        Seven kinds of file, all from that store. The daily pages use six of
+        them. Gridwatch also downloads and tidies cleared offers, but doesn't
+        use them yet.
       </p>
       <div class="source-groups">
         <section>
@@ -44,7 +45,7 @@ import Layout from "../layouts/Layout.astro";
             <li>
               <strong>Nodal prices and volumes</strong>
               <p>
-                A node is a named place on the grid. This file has load and
+                A node is a named place on the grid. This file has demand and
                 generation at each node, in five-minute slices. Recent daily
                 pages use those generation figures until the monthly meter file
                 is published. The pages use dispatch energy prices for the
@@ -75,7 +76,7 @@ import Layout from "../layouts/Layout.astro";
             <li>
               <strong>Generation fleet</strong>
               <p>
-                Which plants exist, what they burn, and who runs them. Gridwatch
+                Which plants exist, what fuel they use, and who runs them. Gridwatch
                 uses this to group generation by fuel.
               </p>
             </li>
@@ -133,8 +134,8 @@ import Layout from "../layouts/Layout.astro";
           <strong>Tidy</strong>
           <p>
             Check the file and line up dates and names, including when the
-            clocks change. Join the plant list so later steps know fuel and
-            island.
+            clocks change. Add each plant's fuel and island from the plant
+            list.
           </p>
         </li>
         <li class="pipeline-step layer-gold">
@@ -169,7 +170,7 @@ import Layout from "../layouts/Layout.astro";
       </section>
       <section class="layer layer-silver">
         <span class="layer-chip">Silver</span>
-        <h2>The same records, made consistent</h2>
+        <h2>Cleaned tables</h2>
         <p>
           Silver is bronze after a check: dates and names lined up, with the
           original codes kept. A day whose file fails the check is left out
@@ -181,7 +182,7 @@ import Layout from "../layouts/Layout.astro";
         <span class="layer-chip">Gold</span>
         <h2>The numbers on the site</h2>
         <p>
-          Gold is built from silver, not from the original spreadsheets. The
+          Gold is built from silver, not from the original files. The
           website reads only the gold files made for it: one per trading day,
           in a folder called gold/site, plus a short index of which days exist.
         </p>
@@ -199,7 +200,7 @@ import Layout from "../layouts/Layout.astro";
       <h2 id="ai-heading">How this site uses AI</h2>
       <p>
         A large language model, a kind of artificial intelligence (AI), writes
-        three kinds of passage: the short write-up under each day's headline,
+        three things: the short write-up under each day's headline,
         which also leads the home page, the "In the last 7 days" paragraph on the home
         page, and the longer write-ups of unusual stretches. Each one
         carries a "Written by AI" label and lists the figures it was written
@@ -209,7 +210,7 @@ import Layout from "../layouts/Layout.astro";
         The model gets the figures for that day, week or stretch and nothing
         else: for a day, the moments this site picked out, the day's totals and
         the half-hour prices they point to; for a week, a few figures from each
-        day; for a stretch, its figures labelled by how sure each one is. It doesn't search the web. Its instructions
+        day; for a stretch, its figures, each labelled with how certain it is. It doesn't search the web. Its instructions
         say to add no fact beyond those figures, and to hedge any cause that
         isn't confirmed.
       </p>

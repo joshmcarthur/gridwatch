@@ -65,8 +65,9 @@ const typeLabel = (type: string): string =>
 const cents = (dollarsPerMwh: number): string =>
   `${centsPerKwh(dollarsPerMwh)} per kWh`;
 
-const recently = (dollarsPerMwh: number): string =>
-  `compared with about ${centsPerKwh(dollarsPerMwh)} on recent days`;
+/** "up from about 8.0c on recent days": the direction comes from the two values. */
+const recently = (highlight: SiteEpisodeHighlight): string =>
+  `${highlight.measured_value >= highlight.baseline_value ? "up" : "down"} from about ${centsPerKwh(highlight.baseline_value)} on recent days`;
 
 const pricePlace = (highlight: SiteEpisodeHighlight): string | null =>
   highlight.point_of_connection === null
@@ -86,7 +87,7 @@ const priceReached = (
 ): string | null => {
   const place = pricePlace(highlight);
   if (place === null) return null;
-  return `wholesale prices at ${place} ${verb} ${cents(highlight.measured_value)}, ${recently(highlight.baseline_value)}`;
+  return `wholesale prices at ${place} ${verb} ${cents(highlight.measured_value)}, ${recently(highlight)}`;
 };
 
 const reserveReached = (
@@ -95,7 +96,7 @@ const reserveReached = (
 ): string => {
   const where =
     highlight.island === null ? "" : `${islandBare(highlight.island)} `;
-  return `${where}reserve prices ${verb} ${cents(highlight.measured_value)}, ${recently(highlight.baseline_value)}`;
+  return `${where}reserve prices ${verb} ${cents(highlight.measured_value)}, ${recently(highlight)}`;
 };
 
 const spreadReached = (
@@ -106,9 +107,9 @@ const spreadReached = (
   if (pair === null) return null;
   const [from, to] = pair;
   if (kind === "high") {
-    return `wholesale prices at ${from} and ${to} were ${cents(highlight.measured_value)} apart, ${recently(highlight.baseline_value)}`;
+    return `wholesale prices at ${from} and ${to} were ${cents(highlight.measured_value)} apart, ${recently(highlight)}`;
   }
-  return `wholesale prices at ${from} and ${to} were only ${cents(highlight.measured_value)} apart, ${recently(highlight.baseline_value)}`;
+  return `wholesale prices at ${from} and ${to} were only ${cents(highlight.measured_value)} apart, ${recently(highlight)}`;
 };
 
 const factFromHighlight = (highlight: SiteEpisodeHighlight): string | null => {
@@ -149,8 +150,8 @@ const fallbackBody = (
   const where =
     episode.islands.length === 0
       ? ""
-      : ` on ${joinAnd(episode.islands.map(islandName))}`;
-  if (facts === "") return `an unusual stretch was detected${where}`;
+      : ` in ${joinAnd(episode.islands.map(islandName))}`;
+  if (facts === "") return `the files show an unusual stretch${where}`;
   return `${facts}${where}`;
 };
 

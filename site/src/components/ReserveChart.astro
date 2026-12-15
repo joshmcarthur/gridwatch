@@ -65,20 +65,19 @@ const band = reserveHasEpisodeBand(day);
       </Fragment>
       <Fragment slot="caption">
         <p>
-          Reserve is spare generating capacity held ready in case a power
-          station trips. A reserve price is what the market paid to keep it
-          ready. A high reserve price is not a sign the grid was at risk.
+          What the market paid for reserve on each island. A high reserve
+          price is not a sign the grid was at risk.
         </p>
       </Fragment>
       <Fragment slot="method">
         <p>
-          There are two kinds. Fast reserve must act within 6 seconds. Slow
-          reserve must act within 60 seconds.
+          Fast reserve must act within 6 seconds, and slow reserve within 60
+          seconds.
         </p>
         {
           lineMode ? (
             <p>
-              Each line is one island through the day. A gap is a period with
+              Each line is one island through the day. A gap is a half-hour with
               no price.
             </p>
           ) : (
@@ -88,10 +87,6 @@ const band = reserveHasEpisodeBand(day);
             </p>
           )
         }
-        <p>
-          The reserve price is what spare capacity cost. This page does not
-          say whether the grid was secure.
-        </p>
         <p>
           Source: Electricity Authority reserve prices.
         </p>

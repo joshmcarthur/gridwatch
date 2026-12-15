@@ -156,13 +156,13 @@ const mapSvg = mapView
 
   <section class="conditions" aria-labelledby="conditions-heading">
     <div class="conditions-intro prose">
-      <h2 id="conditions-heading">Market conditions</h2>
+      <h2 id="conditions-heading">How the latest day compares with the past year</h2>
       <details class="how">
         <summary>How these cards work</summary>
         <p>
           Each card is one number from the latest day with complete files for
-          it. A card ranks its number
-          against earlier complete days on this site, up to a year back, not
+          it. Each card compares its number
+          with earlier complete days on this site, up to a year back, not
           against a fixed threshold.
         </p>
       </details>
@@ -210,7 +210,7 @@ const mapSvg = mapView
   {
     events.length > 0 ? (
       <section class="card" aria-labelledby="recent-events-heading">
-        <h2 id="recent-events-heading">Recent events</h2>
+        <h2 id="recent-events-heading">Recent write-ups</h2>
         <p>Write-ups of unusual stretches, written by AI.</p>
         <ol class="episodes">
           {events.map(({ date, event }) => (
@@ -226,7 +226,7 @@ const mapSvg = mapView
   }
 
   <section class="card" aria-labelledby="recent-episodes-heading">
-    <h2 id="recent-episodes-heading">Recently detected</h2>
+    <h2 id="recent-episodes-heading">Flagged as unusual</h2>
     <p>
       Stretches of the day that looked unusual in the public files.
     </p>
@@ -251,14 +251,14 @@ const mapSvg = mapView
     <p>
       The Electricity Authority publishes the files for New Zealand's wholesale
       electricity market. Wholesale prices are what generators and retailers
-      paid each other, not the rate on a household bill. The files are a slog
+      pay each other, not the rate on a household bill. The files are a slog
       if you don't already work in the industry, because they were written for
       the systems that run the market.
     </p>
     <p>
       This site reads those files after the day is over and makes a page for
-      each finished day: what power stations made, what it sold for, and where
-      prices pulled apart. <a href="/about/">More about the market</a>.
+      each finished day: how much electricity power stations generated, what it sold for, and where
+      prices came apart. <a href="/about/">More about the market</a>.
     </p>
   </section>
 </Layout>

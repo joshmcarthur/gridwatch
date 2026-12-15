@@ -28,11 +28,11 @@ Daily pages follow Daily pages below. They may use a short, consistent label and
 
 A daily page explains that day. It does not re-teach the market.
 
-The page opens with the day's story: a headline, then a short write-up by AI, or a lede built from the day's beats when there is no write-up ([ADR-0029](adr/0029-map-led-day-stories.md), [ADR-0031](adr/0031-day-page-layout-g.md)). The price map and its lanes come next. Beat and lane sentences say what the files show and what happened at the same time. They never say why. The explainers and the AI write-ups carry the why. Prices in body copy are in cents per kWh (`6.9c`), with $/MWh kept for tables and hover text. The page must not define megawatt-hours, wholesale vs a household bill, or the Cook Strait cable. Those belong on About, and in a compact "Words on this page" glossary on the day so a cold link still has an escape hatch.
+The page opens with the day's story: a headline, then a short write-up by AI, or a lede built from the day's beats when there is no write-up ([ADR-0029](adr/0029-map-led-day-stories.md), [ADR-0031](adr/0031-day-page-layout-g.md)). The price map and its lanes come next. Beat and lane sentences say what the files show and what happened at the same time. They never say why. The explainers and the AI write-ups carry the why. Prices in body copy are in cents per kWh (`6.9c`), with $/MWh kept for tables and hover text. Cents per kWh is the unit on a household bill, which is why the body copy uses it. Industry readers think in $/MWh, so the glossary, About and the wholesale explainer give the conversion (1c per kWh is $10/MWh). The page must not define megawatt-hours, wholesale vs a household bill, or the Cook Strait cable. Those belong on About, and in a compact "Words on this page" glossary on the day so a cold link still has an escape hatch.
 
 Link the short labels (wholesale price, megawatt-hour, the two islands) to that glossary, and from the glossary on to About. Same word for the same thing.
 
-Method caveats about **this day's numbers** stay with the numbers: incomplete files, residual, proxy prices, batteries as storage. Put them in "How to read this", inside "The numbers behind this". A visible note under a lane is one line.
+Method caveats about **this day's numbers** stay with the numbers: incomplete files, residual, proxy prices, batteries as storage. Put them in "How to read this", inside "Charts and tables for this day". A visible note under a lane is one line.
 
 A lane starts with its name and one sentence from the data. The sentence says what the lane shows that day. It does not explain the legend or the scale. Lane prices are in cents per kWh.
 
@@ -75,7 +75,7 @@ Diagrams are allowed, and they should carry some of the explanation when they ca
 
 ## Prefer
 
-this site, Gridwatch, files, pages, retailer, wholesale price, bill, Electricity Authority, EMI (after spelling it out), Transpower, system operator, slice of the day, the industry, Ōtāhuhu, Haywards, Benmore, megawatt-hour, three places, electricity generated
+this site, Gridwatch, files, pages, retailer, wholesale price, bill, Electricity Authority, EMI (after spelling it out), Transpower, system operator, slice of the day, the industry, Ōtāhuhu, Haywards, Benmore, megawatt-hour, three places, electricity generated, half-hour (not period or 30-minute period), spread (the price difference between places, not gap), the Cook Strait cable or the cable (not link, inter-island cable or HVDC link), demand (not load), electricity (not power, when the meaning is energy)
 
 ## Don't
 

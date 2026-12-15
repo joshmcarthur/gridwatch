@@ -524,7 +524,7 @@ export function coverageSentence(view: NodalMapView): string {
     return `None of the ${priced} named places with a wholesale price have map coordinates, so the map is empty. Those places, including some large substations, are in the table.`;
   }
   if (skipped === 0) {
-    return `The map plots all ${plotted} named places that have a wholesale price and a map location.`;
+    return `The map plots all ${plotted} named places that have a wholesale price and map coordinates.`;
   }
   return `The map plots ${plotted} of ${priced} named places that have a wholesale price. The other ${skipped} have no coordinates in the public mapping files, so they are in the table only. Grid substations such as Haywards and Benmore often have no coordinates.`;
 }
@@ -615,7 +615,7 @@ export function dayLanes(
       gap: {
         from: "OTA2201",
         to: "BEN2201",
-        label: "Gap between Ōtāhuhu and Benmore",
+        label: "Spread between Ōtāhuhu and Benmore",
       },
       extra: [],
     },

@@ -211,7 +211,7 @@ function renderTable(
       price.textContent = formatPrice(row.price);
       const note = doc.createElement("td");
       note.textContent = [
-        row.outlier ? "Large difference" : "",
+        row.outlier ? "Cheapest or most expensive 5 percent" : "",
         row.proxy ? "Copied from a nearby place" : "",
       ]
         .filter(Boolean)

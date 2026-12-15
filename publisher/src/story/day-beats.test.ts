@@ -30,7 +30,7 @@ test("a spike day leads with the peak and joins its episode to the peak beat", (
   expect(story.headline).toBe("Ōtāhuhu hit 330c per kWh at 5:30pm");
   const evening = story.beats.find((b) => b.title === "Evening price peak");
   expect(evening?.text).toContain(
-    "Ōtāhuhu peaked at 330c per kWh at 5:30pm, while Benmore was 57c.",
+    "Ōtāhuhu peaked at 330c per kWh at 5:30pm, when Benmore was 57c.",
   );
   const episode = day.episodes?.items.find(
     (e) => e.start_trading_period === 35,
@@ -94,7 +94,7 @@ test("a fuel headline is not repeated in the lede", () => {
   const story = dayBeats(fixture(october29));
   expect(story.headline).toBe("Hydro made 54% of the day's electricity");
   expect(story.lede).toBe(
-    "Prices at Ōtāhuhu peaked at 2.8c per kWh at 7:00am. Benmore was cheaper than Ōtāhuhu all day.",
+    "Prices at Ōtāhuhu peaked at 2.8c per kWh at 7:00am.",
   );
 });
 
@@ -115,22 +115,34 @@ test("the beat that overlaps a written-up event links to it", () => {
   expect(linked?.title).toBe("Evening price peak");
 });
 
-test("the cable beat says what was sent and what arrived", () => {
-  const cable = dayBeats(fixture(july27)).beats.find((b) => b.rule === "cable");
-  expect(cable?.text).toMatch(
-    /and sent 22,718 MWh north on the cable, of which [\d,]+ MWh reached the North Island\./,
+test("two fuels near their peak at the cheapest half-hour take a plural verb", () => {
+  const day = fixture(july27);
+  const low = dayBeats(day).beats.find((b) => b.rule === "price_low");
+  expect(low).toBeDefined();
+  const index = day.periods.findIndex((p) => p.period === low?.at);
+  for (const fuel of ["wind", "solar"]) {
+    const rows = day.generation.series.filter((row) => row.fuel === fuel);
+    const top = Math.max(
+      ...day.periods.map((_, i) =>
+        rows.reduce((sum, row) => sum + (row.megawatt_hours[i] ?? 0), 0),
+      ),
+    );
+    for (const row of rows) row.megawatt_hours[index] = 0;
+    const first = rows[0];
+    if (first) first.megawatt_hours[index] = 0.95 * top;
+  }
+  const text = dayBeats(day).beats.find((b) => b.rule === "price_low")?.text;
+  expect(text).toContain(
+    "Wind and solar were close to their peaks for the day.",
   );
 });
 
-test("a southward day names the North Island as the sender", () => {
-  const day = fixture(october29);
-  for (const island of day.sankey?.islands ?? []) {
-    if (island.hvdc_import_megawatt_hours !== null) {
-      island.hvdc_import_megawatt_hours = -island.hvdc_import_megawatt_hours;
-    }
-  }
-  const cable = dayBeats(day).beats.find((b) => b.rule === "cable");
+test("the cable beat leaves sent and arrived to the totals, and the lede does not repeat its cheaper line", () => {
+  const story = dayBeats(fixture(july27));
+  const cable = story.beats.find((b) => b.rule === "cable");
   expect(cable?.text).toMatch(
-    /The North Island sent [\d,]+ MWh south on the cable, of which [\d,]+ MWh reached the South Island\./,
+    /^The South Island generated [\d,]+ MWh against an estimated demand of [\d,]+ MWh\. Benmore was cheaper than Ōtāhuhu/,
   );
+  expect(cable?.text).not.toMatch(/sent|arrived|reached/);
+  expect(story.lede ?? "").not.toContain("Benmore was cheaper");
 });

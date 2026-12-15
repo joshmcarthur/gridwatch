@@ -46,11 +46,8 @@ const scope = event.episode_id;
       <p set:html={linkClaims(event.what_happened, event, scope)} />
     </section>
     <section aria-labelledby={`${id}-why`}>
-      <h4 id={`${id}-why`}>Why it happened</h4>
+      <h4 id={`${id}-why`}>Why</h4>
       <p set:html={linkClaims(event.why, event, scope)} />
-    </section>
-    <section aria-labelledby={`${id}-means`}>
-      <h4 id={`${id}-means`}>What it means</h4>
       <p set:html={linkClaims(event.what_it_means, event, scope)} />
     </section>
   </div>
@@ -58,9 +55,9 @@ const scope = event.episode_id;
   <details class="more">
     <summary>What this was written from</summary>
     <p>
-      The model wrote this from the figures below and nothing else, and a
-      program checked every number in the text against them. Each figure says
-      how sure it is. <a href="/how/#ai">How this site uses AI</a>
+      AI wrote this from the figures below and nothing else, and a
+      program checked every number in the text against them. Each figure is
+      labelled with how certain it is. <a href="/how/#ai">How this site uses AI</a>
     </p>
     <dl class="confidence">
       {
@@ -87,13 +84,13 @@ const scope = event.episode_id;
   {
     charts ? (
       <details class="more">
-        <summary>Prices during this stretch</summary>
+        <summary>Prices at the time</summary>
         <ChartFigure
           plots={[charts.priceSvg, charts.reserveSvg].filter(
             (svg): svg is string => svg !== null,
           )}
           tableCaptionId={`${id}-prices-table-caption`}
-          tableCaption="Wholesale prices in $/MWh for each 30-minute slice of this stretch."
+          tableCaption="Wholesale prices in $/MWh for each half-hour."
           headers={charts.headers}
           rows={charts.rows}
           legendLabel="Lines in the charts for this stretch"
@@ -107,8 +104,8 @@ const scope = event.episode_id;
           <Fragment slot="caption">
             <p>
               Ōtāhuhu is Auckland, Haywards is near Wellington, Benmore is in
-              the South Island. The reserve line is what it cost to keep spare
-              generating capacity ready in the North Island.
+              the South Island. The reserve line is the North Island{" "}
+              <a href="#word-reserve-price">reserve price</a>.
             </p>
           </Fragment>
         </ChartFigure>
@@ -151,7 +148,7 @@ const scope = event.episode_id;
 
   @media (min-width: 56rem) {
     .parts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -162,6 +159,10 @@ const scope = event.episode_id;
 
   .parts p {
     margin: 0;
+  }
+
+  .parts p + p {
+    margin-top: var(--space-2);
   }
 
   .more {

@@ -483,7 +483,7 @@ test("thirty earlier complete days produce a rank band in past tense", () => {
   expect(cards.every((card) => card.band === "one of the highest")).toBe(true);
   expect(
     cards.every((card) =>
-      card.bandNote?.startsWith("That was one of the highest"),
+      card.bandNote?.startsWith("That was among the highest"),
     ),
   ).toBe(true);
   expect(
@@ -580,7 +580,7 @@ test("dayContext ranks a day against earlier days and says the change from the d
   const price = context.find((entry) => entry.id === "price");
   const power = context.find((entry) => entry.id === "power");
   expect(price?.line).toBe(
-    "Wholesale prices were one of the highest of the 40 earlier days on this site.",
+    "Wholesale prices were among the highest of the 40 earlier days on this site.",
   );
   expect(price?.change).toBe("Up 15c per kWh from the day before.");
   expect(power?.line).toMatch(/^Generation was lower than most of the 40/);
@@ -597,7 +597,7 @@ test("two days with different price levels get different comparison lines", () =
       (date) => series.byDate[date] as SiteDay,
     ).find((entry) => entry.id === "price")?.line;
   expect(line(ordinary)).toMatch(/about usual/);
-  expect(line(dear)).toMatch(/one of the highest/);
+  expect(line(dear)).toMatch(/among the highest/);
 });
 
 test("dayContext leaves the line out when there are too few earlier days", () => {
@@ -617,7 +617,7 @@ test("leadFact picks the figure furthest from usual and says nothing about cause
   });
   const sentence = leadFact(index, lastDate, (date) => byDate[date] as SiteDay);
   expect(sentence).toBe(
-    "Wholesale prices were one of the highest of the 40 earlier days on this site.",
+    "Wholesale prices were among the highest of the 40 earlier days on this site.",
   );
   expect(sentence).not.toMatch(/because|caused|due to/i);
 });
@@ -653,7 +653,7 @@ test("the latest update leads with the same fact as the daily page, and falls ba
     short.index,
     (date) => short.byDate[date] as SiteDay,
   );
-  expect(fallback.summary).toMatch(/made most of the power/);
+  expect(fallback.summary).toMatch(/generated the most electricity/);
 });
 
 test("the latest update leads with the episode line when that day has one", () => {
@@ -715,7 +715,7 @@ test("a finding has a short form built from the same ranking", () => {
     dear.lastDate,
     (date) => dear.byDate[date] as SiteDay,
   );
-  expect(finding?.short).toBe("Prices: one of the highest");
+  expect(finding?.short).toBe("Prices: among the highest");
   const usual = daySeries(41, { primary: 1020, meanPrices: [50, 50, 50] });
   expect(
     leadFinding(
@@ -744,7 +744,7 @@ test("only the latest seven recent days carry a short finding, and none without 
   expect(days).toHaveLength(14);
   expect(days.slice(0, 7).every((day) => day.lead !== null)).toBe(true);
   expect(days.slice(7).every((day) => day.lead === null)).toBe(true);
-  expect(days[0]?.lead).toBe("Prices: one of the highest");
+  expect(days[0]?.lead).toBe("Prices: among the highest");
   expect(recentDays(series.index).every((day) => day.lead === null)).toBe(true);
 });
 
@@ -757,15 +757,15 @@ test("groupRecentDays joins runs of the same finding and keeps breaks", () => {
     lead,
   });
   const groups = groupRecentDays([
-    day("2026-11-21", "Reserve prices: one of the highest"),
-    day("2026-11-20", "Reserve prices: one of the highest"),
-    day("2026-11-19", "Reserve prices: one of the highest"),
+    day("2026-11-21", "Reserve prices: among the highest"),
+    day("2026-11-20", "Reserve prices: among the highest"),
+    day("2026-11-19", "Reserve prices: among the highest"),
     day("2026-11-18", "Price gap: lower than most"),
     day("2026-11-17", null),
     day("2026-11-16", null),
   ]);
   expect(groups.map((g) => [g.lead, g.days.length])).toEqual([
-    ["Reserve prices: one of the highest", 3],
+    ["Reserve prices: among the highest", 3],
     ["Price gap: lower than most", 1],
     [null, 1],
     [null, 1],

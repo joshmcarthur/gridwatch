@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  cableLaneSentence,
   generationLaneSentence,
   isSqueezed,
   LANE_CAP,
@@ -49,10 +50,10 @@ test("the price sentence follows the peaks and names Benmore's high", () => {
     "Ōtāhuhu rose in the morning and again in the evening, while Benmore reached 57c.",
   );
   expect(priceLaneSentence([50, 170], [10, 43], [20])).toBe(
-    "Ōtāhuhu was highest in the evening, while Benmore stayed under 5c.",
+    "Ōtāhuhu was highest in the evening, while Benmore was under 5c.",
   );
   expect(priceLaneSentence([50, 170], [10, 43], [1])).toBe(
-    "Ōtāhuhu was highest overnight, while Benmore stayed under 5c.",
+    "Ōtāhuhu was highest overnight, while Benmore was under 5c.",
   );
   expect(priceLaneSentence([50, 170], [], [])).toBe(
     "Ōtāhuhu stayed between 5.0c and 17c.",
@@ -62,7 +63,7 @@ test("the price sentence follows the peaks and names Benmore's high", () => {
 test("the generation sentence gives the lowest and highest half-hour", () => {
   expect(
     generationLaneSentence([4292, null, 7212], ["2:30am", "3:00am", "8:00am"]),
-  ).toBe("It ran from 4,292 MW at 2:30am to 7,212 MW at 8:00am.");
+  ).toBe("Generation ranged from 4,292 MW at 2:30am to 7,212 MW at 8:00am.");
 });
 
 test("a stacked tooltip lists fuels largest first, then the totals", () => {
@@ -100,4 +101,19 @@ test("a small negative low does not get a tick on top of zero", () => {
   ]);
   const deep = priceLane([-200, 170, 120]);
   expect(laneScale(deep).ticks.map((tick) => tick.value)).toContain(-200);
+});
+
+test("the cable lane sentence uses the singular for one half-hour and says all day when the cable never turned", () => {
+  expect(cableLaneSentence([500, -20, -30])).toBe(
+    "Electricity flowed north on the cable for 1 half-hour and south for 2 half-hours.",
+  );
+  expect(cableLaneSentence([500, null, 0])).toBe(
+    "Electricity flowed north on the cable for 1 half-hour.",
+  );
+  expect(cableLaneSentence([500, 400, 300])).toBe(
+    "Electricity flowed north on the cable all day.",
+  );
+  expect(cableLaneSentence([-500, -400])).toBe(
+    "Electricity flowed south on the cable all day.",
+  );
 });

@@ -21,7 +21,7 @@ interface Props {
 
 const { day } = Astro.props;
 const mix = generationMix(day);
-const BATTERY_LABEL = "Battery (stored power)";
+const BATTERY_LABEL = "Battery (stored electricity)";
 const svg = mix
   ? mixStackSvg(mix, {
       id: "generation-mix-chart",
@@ -32,7 +32,7 @@ const svg = mix
 const batteryPlot = mix
   ? mixBatterySvg(mix, {
       id: "generation-battery-chart",
-      title: "Battery (stored power)",
+      title: "Battery (stored electricity)",
       summary: generationMixBatterySummary(mix),
     })
   : null;
@@ -49,7 +49,7 @@ const sourceNote = generationMixSourceNote(day.generation);
     <ChartFigure
       plots={[svg, batteryPlot]}
       tableCaptionId="generation-mix-table-caption"
-      tableCaption="Average megawatts by fuel for each 30-minute period. Shares are of the primary total, which excludes battery."
+      tableCaption="Average megawatts by fuel for each half-hour. Shares are of the total without batteries."
       headers={table.headers}
       rows={table.rows}
       legendLabel="Fuels, top of the stack first, then battery"
@@ -81,12 +81,12 @@ const sourceNote = generationMixSourceNote(day.generation);
       </Fragment>
       <Fragment slot="caption">
         <p>
-          Average megawatts for each 30-minute period. Each band is one fuel.
+          Average megawatts for each half-hour. Each band is one fuel.
         </p>
       </Fragment>
       <Fragment slot="method">
         <p>
-          Hover over the chart to see the numbers for one period. Each band is
+          Hover over the chart to see the numbers for one half-hour. Each band is
           stacked on the bands below it.
         </p>
         <p>
@@ -95,8 +95,8 @@ const sourceNote = generationMixSourceNote(day.generation);
         </p>
         {sourceNote ? <p>{sourceNote}</p> : null}
         <p>
-          Batteries are not in the stack and not in the primary total. Their
-          power is the panel under the stack, and the last column of the table.
+          Batteries are not in the stack or the total. The panel under the stack
+          shows them, and so does the last column of the table.
         </p>
       </Fragment>
     </ChartFigure>

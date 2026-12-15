@@ -73,6 +73,10 @@ test("every claim has a source and a confirmed level, and its references resolve
     expect(claim.source.query_id, claim.id).not.toBe("");
     expect(claim.source.path, claim.id).not.toBe("");
     expect(claim.confidence, claim.id).toBe("confirmed");
+    // Event pages publish labels: place names and clock times, not codes or period numbers.
+    expect(claim.label, claim.id).not.toMatch(
+      /\b(OTA|HAY|BEN)2201\b|\bperiod \d|HVDC|dearer|\b(NI|SI|SIR|FIR)\b/,
+    );
     expect(paths.has(claim.source.path), `${claim.id} path in links`).toBe(
       true,
     );

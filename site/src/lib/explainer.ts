@@ -1,17 +1,17 @@
 /** Brief §10 section headings, in order. Optional headings may be omitted. */
 export const EXPLAINER_HEADINGS = [
   "Simple explanation",
-  "A more technical explanation",
+  "In more detail",
   "Visual",
-  "Historical example",
-  "Links to Gridwatch data and events",
+  "An example day",
+  "This day on Gridwatch",
 ] as const;
 
 export type ExplainerHeading = (typeof EXPLAINER_HEADINGS)[number];
 
 export const REQUIRED_EXPLAINER_HEADINGS = [
   "Simple explanation",
-  "A more technical explanation",
+  "In more detail",
 ] as const;
 
 export const VISUAL_HEADING: ExplainerHeading = "Visual";
@@ -53,7 +53,7 @@ function headingsInAllowedOrder(got: readonly string[]): boolean {
 
 /**
  * Split Astro's rendered explainer HTML into brief §10 sections. Visual,
- * Historical example, and Links may be absent. Throws if required headings are
+ * An example day, and This day on Gridwatch may be absent. Throws if required headings are
  * missing, extra, or out of order, so a bad file fails the build.
  */
 export function splitExplainerHtml(
@@ -89,13 +89,13 @@ export function splitExplainerHtml(
 export function explainerChartFallbackLead(kind: ExplainerChart): string {
   switch (kind) {
     case "price":
-      return "The same price and spread charts sit on";
+      return "The same price and spread charts will be on the page for";
     case "reserve":
-      return "The same reserve chart sits on";
+      return "The same reserve chart will be on the page for";
     case "generation":
-      return "The same generation mix chart sits on";
+      return "The same generation mix chart will be on the page for";
     case "sankey":
-      return "The same energy-balance chart sits on";
+      return "The same energy-balance chart will be on the page for";
     default: {
       const _never: never = kind;
       throw new Error(`Unknown explainer chart: ${_never}`);

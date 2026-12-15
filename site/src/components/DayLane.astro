@@ -49,7 +49,15 @@ const dim = (key: string) => lane.stacked && lit !== null && !lit.includes(key);
         </li>
       )
     }
-    <li class="unit">{lane.unit === "price" ? "cents per kWh" : "MW"}</li>
+    <li class="unit">
+      {
+        lane.unit === "price" ? (
+          <a href="#word-cents-per-kwh">cents per kWh</a>
+        ) : (
+          <a href="#word-megawatt">MW</a>
+        )
+      }
+    </li>
   </ul>
   <div
     class="lane-plot"

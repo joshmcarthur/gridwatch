@@ -16,7 +16,7 @@ import { type LinePlot, type PlotLine, renderLinePlot } from "./line-plot.ts";
 export const RESERVE_MISSING = "Reserve prices are not ready for this day yet.";
 
 export const RESERVE_NOTICE =
-  "Some 30-minute periods have no reserve price, so these figures cover part of the day.";
+  "Some half-hours have no reserve price, so these figures cover part of the day.";
 
 const money = new Intl.NumberFormat("en-NZ", {
   style: "currency",

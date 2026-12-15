@@ -132,7 +132,7 @@ export function latestMarketUpdate(
     return {
       date: null,
       href: null,
-      dateLabel: "No complete prices day yet",
+      dateLabel: "No complete wholesale-prices day yet",
       summary: "No day on this site has complete wholesale prices yet.",
       generationLag: null,
     };
@@ -207,9 +207,9 @@ const STAT_METRICS: Array<{
   },
   {
     id: "islands",
-    label: "Price gap",
+    label: "Price spread",
     section: "prices",
-    subject: "The gap between places was",
+    subject: "The spread between places was",
     metric: meanIslandSpread,
     change: null,
   },
@@ -233,8 +233,7 @@ const EXTRA_LEAD_METRICS: Metric[] = [
     id: "reserves",
     label: "Reserve prices",
     section: "reserves",
-    subject:
-      "Reserve prices (the cost of keeping spare generating capacity ready) were",
+    subject: "Reserve prices were",
     metric: meanReservePrice,
     change: null,
   },
@@ -263,7 +262,7 @@ const BAND_SHORT: Record<RankBand, string> = {
   "lower than most days in the past year": "lower than most",
   "about usual": "about usual",
   "higher than most": "higher than most",
-  "one of the highest": "one of the highest",
+  "one of the highest": "among the highest",
 };
 
 export function leadFinding(
@@ -405,7 +404,7 @@ function pricesCard(index: SiteIndex, loadDay: DayLoader): MarketConditionCard {
     figure: (value) =>
       `At Ōtāhuhu, Haywards and Benmore, wholesale prices averaged ${centsPerKwh(value)} per kWh.`,
     empty: "No complete wholesale-prices day yet.",
-    noFigure: "Wholesale prices for this day have no figure.",
+    noFigure: "There's no wholesale price figure for this day.",
   });
 }
 
@@ -420,7 +419,7 @@ function supplyCard(index: SiteIndex, loadDay: DayLoader): MarketConditionCard {
     metricFrom: gasCoalShare,
     figure: (value) => `Gas and coal made ${shareOf(value)} of generation.`,
     empty: "No complete generation day yet.",
-    noFigure: "Generation for this day has no gas and coal share.",
+    noFigure: "There's no gas and coal share for this day.",
   });
 }
 
@@ -440,7 +439,7 @@ function reservesCard(
       `Reserve prices, the cost of keeping spare generating capacity ready in case a plant trips, averaged ${centsPerKwh(value)} per kWh across both islands and every kind of reserve.`,
     empty:
       "Reserve prices, the cost of keeping spare generating capacity ready in case a plant trips, have not been published yet.",
-    noFigure: "Reserve prices for this day have no figure.",
+    noFigure: "There's no reserve price figure for this day.",
   });
 }
 
@@ -459,7 +458,7 @@ function regionalCard(
     figure: (value) =>
       `Wholesale prices at Haywards, near Wellington, and Benmore, in the South Island, differed by ${centsPerKwh(value)} per kWh on average.`,
     empty: "No complete wholesale-prices day yet.",
-    noFigure: "Regional price differences for this day have no figure.",
+    noFigure: "There's no regional price difference figure for this day.",
   });
 }
 
@@ -584,8 +583,8 @@ function bandPhrase(band: RankBand, earlierCount: number): string {
       : `higher than most of ${span}`;
   }
   return period
-    ? `one of the highest in ${span}`
-    : `one of the highest of ${span}`;
+    ? `among the highest in ${span}`
+    : `among the highest of ${span}`;
 }
 
 /** A share that rounds to 0% but is not zero reads as "under 1%". */
@@ -601,7 +600,7 @@ export interface RecentDayGroup {
 
 /**
  * Runs of consecutive days with the same finding become one group, so five days of
- * "Reserve prices: one of the highest" read as one line, not five (ADR-0029).
+ * "Reserve prices: among the highest" read as one line, not five (ADR-0029).
  */
 export function groupRecentDays(days: RecentDay[]): RecentDayGroup[] {
   const groups: RecentDayGroup[] = [];
