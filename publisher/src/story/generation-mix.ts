@@ -182,9 +182,9 @@ export function generationMixBatterySummary(mix: GenerationMix): string {
   }
   const average = mean(data.map((point) => point.megawatts.battery));
   if (average === 0) {
-    return "Batteries did not send electricity in the half-hours that have data. Battery is storage, not new generation.";
+    return "Batteries supplied no electricity in the half-hours with data. Batteries store electricity. They don't generate it.";
   }
-  return `Batteries sent about ${megawattsWhole.format(average)} megawatts on average. That electricity was stored, not new generation.`;
+  return `Batteries supplied about ${megawattsWhole.format(average)} megawatts on average. That was stored electricity, not new generation.`;
 }
 
 /** Method note when the mix is dispatch, not meters. Null for metered and older files. */

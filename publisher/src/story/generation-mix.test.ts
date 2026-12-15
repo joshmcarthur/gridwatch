@@ -276,7 +276,7 @@ test("a day with only battery has no layers, and its share text is empty", () =>
   );
   expect(mix.battery[0]?.megawatts).toBeCloseTo(2, 6);
   expect(generationMixBatterySummary(mix)).toMatch(
-    /stored, not new generation/i,
+    /stored electricity, not new generation/i,
   );
   const table = generationMixTable(mix);
   expect(table.headers.at(-1)).toBe(BATTERY_HEADER);
@@ -361,10 +361,10 @@ test("the battery summary names average MW and is not a share of primary", () =>
   const mix = generationMix(fixture);
   if (!mix) throw new Error("expected a mix");
   expect(generationMixBatterySummary(mix)).toMatch(
-    /Batteries sent about \d+ megawatts on average/,
+    /Batteries supplied about \d+ megawatts on average/,
   );
   expect(generationMixBatterySummary(mix)).toMatch(
-    /stored, not new generation/,
+    /stored electricity, not new generation/,
   );
   expect(generationMixBatterySummary(mix)).not.toMatch(/%/);
 });

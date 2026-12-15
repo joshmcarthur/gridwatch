@@ -404,7 +404,7 @@ function pricesCard(index: SiteIndex, loadDay: DayLoader): MarketConditionCard {
     figure: (value) =>
       `At Ōtāhuhu, Haywards and Benmore, wholesale prices averaged ${centsPerKwh(value)} per kWh.`,
     empty: "No complete wholesale-prices day yet.",
-    noFigure: "Wholesale prices for this day have no figure.",
+    noFigure: "There's no wholesale price figure for this day.",
   });
 }
 
@@ -419,7 +419,7 @@ function supplyCard(index: SiteIndex, loadDay: DayLoader): MarketConditionCard {
     metricFrom: gasCoalShare,
     figure: (value) => `Gas and coal made ${shareOf(value)} of generation.`,
     empty: "No complete generation day yet.",
-    noFigure: "Generation for this day has no gas and coal share.",
+    noFigure: "There's no gas and coal share for this day.",
   });
 }
 
@@ -439,7 +439,7 @@ function reservesCard(
       `Reserve prices, the cost of keeping spare generating capacity ready in case a plant trips, averaged ${centsPerKwh(value)} per kWh across both islands and every kind of reserve.`,
     empty:
       "Reserve prices, the cost of keeping spare generating capacity ready in case a plant trips, have not been published yet.",
-    noFigure: "Reserve prices for this day have no figure.",
+    noFigure: "There's no reserve price figure for this day.",
   });
 }
 
@@ -458,7 +458,7 @@ function regionalCard(
     figure: (value) =>
       `Wholesale prices at Haywards, near Wellington, and Benmore, in the South Island, differed by ${centsPerKwh(value)} per kWh on average.`,
     empty: "No complete wholesale-prices day yet.",
-    noFigure: "Regional price differences for this day have no figure.",
+    noFigure: "There's no regional price difference figure for this day.",
   });
 }
 

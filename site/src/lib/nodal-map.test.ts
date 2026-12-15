@@ -330,7 +330,7 @@ test("the cable lane shows when the flow runs south for part of the day, not on 
     (item) => item.id === "cable",
   );
   expect(lane?.sentence).toBe(
-    "The cable ran north for 2 half-hours and south for 2.",
+    "Electricity flowed north on the cable for 2 half-hours and south for 2 half-hours.",
   );
   const north = withCable(
     withMap(copy(), { periods: 4 }),

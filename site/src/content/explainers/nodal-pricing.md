@@ -7,7 +7,7 @@ example_date: "2026-07-27"
 
 ## Simple explanation
 
-New Zealand's wholesale electricity market does not have one price for the whole country. A wholesale price is what generators and retailers pay each other in a short slice of the day, not the rate on a household bill.
+New Zealand's wholesale electricity market does not have one price for the whole country. A wholesale price is what generators and retailers pay each other for each half-hour of the day, not the rate on a household bill.
 
 Each named place on the high-voltage grid has its own wholesale price. That place is a node, also called a point of connection. Nodal pricing means the price at a node is the cost of supplying a little more electricity there, given the plants that can reach it and how much the wires between them can carry.
 
@@ -19,7 +19,7 @@ Power stations offer electricity in bulk. The market then sets a wholesale price
 
 Prices are set for each half-hour of the day, in dollars per megawatt-hour ($/MWh). A megawatt-hour is 1,000 kilowatt-hours, the same kWh unit as a line on a bill.
 
-Three nodes are enough to watch the two islands:
+Gridwatch follows three nodes:
 
 - Ōtāhuhu in Auckland, for the upper North Island
 - Haywards near Wellington, the North Island end of the Cook Strait cable
@@ -39,9 +39,9 @@ Wholesale prices at Ōtāhuhu, Haywards and Benmore, and the Haywards–Benmore 
 
 ## Historical example
 
-Monday 27 July 2026 was an ordinary winter weekday. In the half-hour from 5:30pm to 6:00pm, the wholesale price was $3,296.04 per megawatt-hour at Ōtāhuhu, $2,853.43 at Haywards and $571.46 at Benmore.
+Monday 27 July 2026 was a winter weekday. In the half-hour from 5:30pm to 6:00pm, the wholesale price was $3,296.04 per megawatt-hour at Ōtāhuhu, $2,853.43 at Haywards and $571.46 at Benmore.
 
-Haywards sat with Ōtāhuhu, not with Benmore. The Haywards–Benmore spread was $2,281.97 and Ōtāhuhu–Haywards was $442.61, so Ōtāhuhu minus Benmore came to $2,724.58. The split was between the islands, with a further step up into Auckland.
+The price at Haywards was close to Ōtāhuhu's, not Benmore's. The Haywards–Benmore spread was $2,281.97 and Ōtāhuhu–Haywards was $442.61, so Ōtāhuhu minus Benmore came to $2,724.58. The split was between the islands, with a further step up into Auckland.
 
 The spike lasted four half-hours, from 5:30pm to 7:30pm, and then prices dropped. Across the whole day the averages were much lower: Ōtāhuhu $248.67, Haywards $214.72, Benmore $70.60.
 

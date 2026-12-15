@@ -149,7 +149,7 @@ test("without highlights the line still has time, place and no detector jargon",
       },
       day,
     ),
-  ).toBe("From 4:00pm to 6:30pm, high wholesale prices on the South Island.");
+  ).toBe("From 4:00pm to 6:30pm, high wholesale prices in the South Island.");
   expect(
     episodeHeadline(
       {
@@ -161,7 +161,7 @@ test("without highlights the line still has time, place and no detector jargon",
       },
       day,
     ),
-  ).toBe("From 4:00pm to 6:30pm, an unusual stretch was detected.");
+  ).toBe("From 4:00pm to 6:30pm, the files show an unusual stretch.");
   const fallback = episodeHeadline(
     {
       observation_types: ["demand_high", "separation_high"],

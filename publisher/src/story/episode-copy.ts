@@ -150,8 +150,8 @@ const fallbackBody = (
   const where =
     episode.islands.length === 0
       ? ""
-      : ` on ${joinAnd(episode.islands.map(islandName))}`;
-  if (facts === "") return `an unusual stretch was detected${where}`;
+      : ` in ${joinAnd(episode.islands.map(islandName))}`;
+  if (facts === "") return `the files show an unusual stretch${where}`;
   return `${facts}${where}`;
 };
 

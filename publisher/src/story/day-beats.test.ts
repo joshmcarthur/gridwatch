@@ -30,7 +30,7 @@ test("a spike day leads with the peak and joins its episode to the peak beat", (
   expect(story.headline).toBe("Ōtāhuhu hit 330c per kWh at 5:30pm");
   const evening = story.beats.find((b) => b.title === "Evening price peak");
   expect(evening?.text).toContain(
-    "Ōtāhuhu peaked at 330c per kWh at 5:30pm, while Benmore was 57c.",
+    "Ōtāhuhu peaked at 330c per kWh at 5:30pm, when Benmore was 57c.",
   );
   const episode = day.episodes?.items.find(
     (e) => e.start_trading_period === 35,

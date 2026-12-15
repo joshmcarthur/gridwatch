@@ -229,8 +229,8 @@ test("a southward day reverses the cable hop", () => {
         item.source === "hvdc" && item.target === nodeId("island", "NI"),
     ),
   ).toBeUndefined();
-  expect(sankeyCaption(chart)).toMatch(/southward/i);
-  expect(sankeySummary(chart)).toMatch(/southward/i);
+  expect(sankeyCaption(chart)).toMatch(/south across the cable/);
+  expect(sankeySummary(chart)).toMatch(/flowed south/);
   expect(sankeyCaption(chart)).not.toMatch(/\bNI\b/);
   expect(sankeySummary(chart)).not.toMatch(/\bSI\b/);
 });
@@ -245,11 +245,11 @@ test("a non-zero residual is a visible node, and a zero residual is omitted", ()
   ).toBe(true);
   expect(sankeySummary(withResidual)).toMatch(/residual/i);
   expect(sankeySummary(withResidual)).toMatch(/estimated demand/i);
-  expect(sankeySummary(withResidual)).toMatch(/northward/i);
+  expect(sankeySummary(withResidual)).toMatch(/flowed north/);
   expect(sankeySummary(withResidual)).not.toMatch(/\bconsumption\b/i);
   expect(sankeySummary(withResidual)).not.toMatch(/\bNI\b/);
   expect(sankeySummary(withResidual)).not.toMatch(/\bSI\b/);
-  expect(sankeyCaption(withResidual)).toMatch(/northward/i);
+  expect(sankeyCaption(withResidual)).toMatch(/north across the cable/);
   expect(sankeyCaption(withResidual)).not.toMatch(/\bNI\b/);
   expect(sankeyCaption(withResidual)).not.toMatch(/\bSI\b/);
 

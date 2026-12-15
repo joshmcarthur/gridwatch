@@ -35,7 +35,7 @@ const legend = chart ? sankeyLegend(chart) : [];
       legendLabel="Bands in the energy balance"
       notice={
         chart.state === "incomplete"
-          ? "Some numbers behind this balance are incomplete. Missing terms stay blank, not zero, so the residual band may be wrong."
+          ? "Some numbers behind this balance are incomplete. Missing numbers are left blank, not set to zero, so the residual band may be wrong."
           : undefined
       }
     >

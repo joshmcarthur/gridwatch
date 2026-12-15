@@ -410,7 +410,7 @@ export async function hvdcClaims(
     c.claim({
       ...common,
       id: `hvdc.direction.p${c.peak}`,
-      label: `Direction of the Cook Strait cable, ${clock(c, c.peak)}`,
+      label: `Direction of flow on the Cook Strait cable, ${clock(c, c.peak)}`,
       value: String(peakRow.direction),
       unit: "direction",
     });
@@ -428,7 +428,7 @@ export async function hvdcClaims(
     );
     c.claim({
       id: "hvdc.window_peak_mw",
-      label: `Highest half-hour flow on the Cook Strait cable in the window (${clock(c, top.period)})`,
+      label: `Highest half-hour flow on the Cook Strait cable in these half-hours (${clock(c, top.period)})`,
       value: top.mw,
       unit: "MW",
       table: "hvdc_transfer_period",
@@ -440,7 +440,7 @@ export async function hvdcClaims(
     });
     c.claim({
       id: "hvdc.window_mean_mw",
-      label: "Average flow on the Cook Strait cable over the window",
+      label: "Average flow on the Cook Strait cable over these half-hours",
       value: values.reduce((sum, item) => sum + item.mw, 0) / values.length,
       unit: "MW",
       table: "hvdc_transfer_period",
@@ -546,22 +546,17 @@ export function episodeClaims(c: ClaimContext): void {
   for (const [key, label, value, unit] of [
     [
       "severity",
-      "Episode severity (worst member)",
+      "How unusual this was (highest score)",
       c.episode.severity,
       "severity",
     ],
     [
       "member_count",
-      "Observations in the episode",
+      "Number of unusual readings",
       c.episode.member_count,
       "count",
     ],
-    [
-      "period_count",
-      "Trading periods in the episode",
-      c.episode.period_count,
-      "periods",
-    ],
+    ["period_count", "Number of half-hours", c.episode.period_count, "periods"],
   ] as const)
     c.claim({
       id: `episode.${key}`,
@@ -840,7 +835,7 @@ async function namedEnergyClaims(c: ClaimContext): Promise<void> {
     c.claim({
       ...common,
       id: `${base}.seconds`,
-      label: `Seconds until ${placeName(node)} published its next price after the highest one`,
+      label: `Seconds before the next price was published for ${placeName(node)}, after the highest one`,
       value: peak.seconds_to_next_publish,
       unit: "s",
       note: PUBLISH_END_NOTE,
@@ -902,7 +897,7 @@ export async function dispatchClaims(
     c.claim({
       ...common,
       id: `${base}.max_publish_seconds.p${c.peak}`,
-      label: `Seconds until that place published its next price after the highest ${label}`,
+      label: `Seconds before the next price was published for that place, after the highest ${label}`,
       value: peak.seconds_to_next_publish,
       unit: "s",
       note: PUBLISH_END_NOTE,

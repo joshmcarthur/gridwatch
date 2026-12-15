@@ -305,7 +305,7 @@ export function dayBeats(day: SiteDay): DayStory {
       const benAt = ben?.[pk];
       const parts = [
         benAt !== null && benAt !== undefined
-          ? `Ōtāhuhu peaked at ${centsPerKwh(peak)} per kWh at ${clocks.start(pk)}, while Benmore was ${centsPerKwh(benAt)}.`
+          ? `Ōtāhuhu peaked at ${centsPerKwh(peak)} per kWh at ${clocks.start(pk)}, when Benmore was ${centsPerKwh(benAt)}.`
           : `Ōtāhuhu peaked at ${centsPerKwh(peak)} per kWh at ${clocks.start(pk)}.`,
       ];
       const moved = movesSentence(moves);
@@ -485,7 +485,7 @@ export function dayBeats(day: SiteDay): DayStory {
             toIndex: Math.min(count - 1, best.at + 1),
             fuels: ["geothermal"],
             places: [],
-            text: `Geothermal output ${down ? "dropped" : "jumped"} by about ${megawatts(Math.abs(best.change))} around ${clocks.start(best.at)} and stayed ${down ? "down" : "up"} for the rest of the day. The files show the change, but not what caused it.`,
+            text: `Geothermal output ${down ? "dropped" : "rose"} by about ${megawatts(Math.abs(best.change))} around ${clocks.start(best.at)} and stayed ${down ? "down" : "up"} for the rest of the day. The files show the change, but not what caused it.`,
           },
           periodOf,
         ),

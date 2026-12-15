@@ -220,7 +220,7 @@ export function sankeySummary(chart: EnergySankey): string {
   }
   const share =
     loadTotal > 0
-      ? ` ${percentFormat.format((Math.abs(residualTotal) / loadTotal) * 100)} percent of estimated demand.`
+      ? ` That is ${percentFormat.format((Math.abs(residualTotal) / loadTotal) * 100)} percent of estimated demand.`
       : "";
   return `${loadText}${directionText} A residual of ${energyFormat.format(residualTotal)} megawatt-hours is shown as its own band.${share}`;
 }
@@ -229,9 +229,9 @@ export function sankeyCaption(chart: EnergySankey): string {
   const direction = netCableDirection(chart);
   switch (direction) {
     case "north":
-      return "Energy for the whole day, from each island's own fuels, across the cable northward, then to estimated demand.";
+      return "Energy for the whole day, from each island's own fuels, north across the cable, then to estimated demand.";
     case "south":
-      return "Energy for the whole day, from each island's own fuels, across the cable southward, then to estimated demand.";
+      return "Energy for the whole day, from each island's own fuels, south across the cable, then to estimated demand.";
     case null:
       return "Energy for the whole day, from each island's own fuels, then to estimated demand.";
     default: {
@@ -311,9 +311,9 @@ export function netCableDirection(
 function directionSentence(direction: "north" | "south" | null): string {
   switch (direction) {
     case "north":
-      return " The cable ran northward.";
+      return " Electricity flowed north on the cable.";
     case "south":
-      return " The cable ran southward.";
+      return " Electricity flowed south on the cable.";
     case null:
       return "";
     default: {

@@ -89,13 +89,13 @@ export function splitExplainerHtml(
 export function explainerChartFallbackLead(kind: ExplainerChart): string {
   switch (kind) {
     case "price":
-      return "The same price and spread charts sit on";
+      return "The same price and spread charts will be on the page for";
     case "reserve":
-      return "The same reserve chart sits on";
+      return "The same reserve chart will be on the page for";
     case "generation":
-      return "The same generation mix chart sits on";
+      return "The same generation mix chart will be on the page for";
     case "sankey":
-      return "The same energy-balance chart sits on";
+      return "The same energy-balance chart will be on the page for";
     default: {
       const _never: never = kind;
       throw new Error(`Unknown explainer chart: ${_never}`);

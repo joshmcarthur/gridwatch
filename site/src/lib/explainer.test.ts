@@ -187,7 +187,7 @@ const illustrated = [
   {
     slug: "hvdc-link",
     chart: "sankey",
-    figures: ["21,493.034", "895.5", "1,098.0", "966.4"],
+    figures: ["21,493", "895.5", "1,098.0", "966.4"],
   },
   {
     slug: "wind",

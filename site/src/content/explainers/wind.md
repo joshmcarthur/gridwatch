@@ -9,11 +9,11 @@ example_date: "2026-07-27"
 
 Wind farms make electricity when the wind blows. On a still day they make less, so other stations have to make up the difference. Those other stations often cost more to run, and the wholesale price can rise.
 
-A wholesale price is what generators and retailers pay each other in a short slice of the day. Wind has no fuel cost, but it does not run on demand, so the market has to find the megawatts somewhere else when the wind drops.
+A wholesale price is what generators and retailers pay each other for each half-hour of the day. Wind has no fuel cost, but it can't be turned up when it's needed, so when the wind drops the megawatts have to come from somewhere else.
 
 ## A more technical explanation
 
-Wind output moves with the weather, half-hour to half-hour. Hydro can often ramp to cover a gap. So can gas plants and the Huntly units that burn coal or gas, though they tend to cost more.
+Wind generation changes with the weather from one half-hour to the next. Hydro stations can often increase output to make up the shortfall. So can gas plants and the Huntly units that burn coal or gas, though they tend to cost more.
 
 The generation chart shows what ran, not which plant set the wholesale price. Low wind on one evening is one reason other stations ran harder. [What makes a generator marginal](/explainers/marginal-generator/) covers the plant that sets the price.
 
@@ -28,7 +28,7 @@ The generation chart shows what ran, not which plant set the wholesale price. Lo
     </li>
     <li>
       <strong>Other stations</strong>
-      <span class="flow-edge">hydro, gas, and coal-or-gas cover the gap</span>
+      <span class="flow-edge">hydro, gas, and coal-or-gas make up the shortfall</span>
     </li>
     <li>
       <strong>Wholesale price</strong>
