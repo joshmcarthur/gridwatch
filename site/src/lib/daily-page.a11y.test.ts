@@ -134,7 +134,7 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain(
       'aria-labelledby="energy-sankey-chart-title energy-sankey-chart-summary"',
     );
-    expect(html).toMatch(/estimated load/i);
+    expect(html).toMatch(/estimated demand/i);
     expect(html).not.toMatch(
       /gold formula|Generation_MD|sources notes|modelled/i,
     );

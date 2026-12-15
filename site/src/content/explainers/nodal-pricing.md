@@ -15,9 +15,9 @@ So Auckland, Wellington, and the South Island can have different wholesale price
 
 ## A more technical explanation
 
-Power stations offer electricity in bulk. The market then sets a wholesale price at every node so that supply and demand balance, without sending more power along a line than that line can take. If a line is full, cheaper electricity on one side cannot all get to the other, and the two prices separate.
+Power stations offer electricity in bulk. The market then sets a wholesale price at every node so that supply and demand balance, without sending more power along a line than that line can take. If a line is full, cheaper electricity on one side cannot all get to the other, and the two prices come apart.
 
-Prices are set for each half-hour of the day, in dollars per megawatt-hour ($/MWh). A megawatt-hour is 1,000 kilowatt-hours, the same kWh unit as the line on a power bill.
+Prices are set for each half-hour of the day, in dollars per megawatt-hour ($/MWh). A megawatt-hour is 1,000 kilowatt-hours, the same kWh unit as a line on a bill.
 
 Three nodes are enough to watch the two islands:
 
@@ -25,7 +25,7 @@ Three nodes are enough to watch the two islands:
 - Haywards near Wellington, the North Island end of the Cook Strait cable
 - Benmore in the Waitaki, the South Island end of that cable
 
-The cable is a high-voltage direct current (HVDC) link. It joins the islands but does not make them one market all the time. If it is full, or one island is short of power, the wholesale price on one side can pull away from the other.
+The cable carries high-voltage direct current (HVDC). It joins the islands but does not make them one market all the time. If it is full, or one island is short of electricity, the wholesale prices on the two sides can come apart.
 
 Haywards minus Benmore is the North Island / South Island spread. A spread is one node's price minus the other's in the same half-hour, so a positive Haywards–Benmore spread means the North Island is more expensive. Ōtāhuhu minus Haywards is the step inside the North Island. Ōtāhuhu minus Benmore is the other two added together, so it is in the numbers table rather than drawn as its own line.
 

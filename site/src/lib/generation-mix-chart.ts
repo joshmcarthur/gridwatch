@@ -124,7 +124,7 @@ export function mixComparePayload(day: SiteDay): MixComparePayload {
     }),
     batterySvg: mixBatterySvg(mix, {
       id: "generation-battery-compare",
-      title: `Battery (stored power), ${title}`,
+      title: `Battery (stored electricity), ${title}`,
       summary: generationMixBatterySummary(mix),
     }),
     summary: generationMixSummary(mix),

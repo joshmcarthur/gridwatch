@@ -9,13 +9,13 @@ example_date: "2026-07-27"
 
 Electricity travels along wires, and each line can carry only so much. When a line is full, cheaper electricity on one side cannot all get to the other, and the wholesale prices come apart.
 
-A wholesale price is what generators and retailers pay each other in a short slice of the day. Each named place on the high-voltage grid, called a node, can have its own price. Those prices stay close while the wires between two places can carry enough, and separate when they cannot.
+A wholesale price is what generators and retailers pay each other in a short slice of the day. Each named place on the high-voltage grid, called a node, can have its own price. Those prices stay close while the wires between two places can carry enough, and come apart when they cannot.
 
 That split is a transmission constraint showing up in the price.
 
 ## A more technical explanation
 
-The market sets a wholesale price at every node so that supply and demand balance, without sending more power along a line than that line can take. If a line is at its limit, the next megawatt on the cheaper side cannot reach the more expensive side, and the two prices pull apart.
+The market sets a wholesale price at every node so that supply and demand balance, without sending more power along a line than that line can take. If a line is at its limit, the next megawatt on the cheaper side cannot reach the more expensive side, and the two prices come apart.
 
 Three places are enough to watch that split: Ōtāhuhu in Auckland, Haywards near Wellington, and Benmore in the Waitaki. Haywards minus Benmore is the North Island / South Island spread, and Ōtāhuhu minus Haywards is the step inside the North Island.
 

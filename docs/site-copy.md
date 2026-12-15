@@ -75,7 +75,7 @@ Diagrams are allowed, and they should carry some of the explanation when they ca
 
 ## Prefer
 
-this site, Gridwatch, files, pages, retailer, wholesale price, bill, Electricity Authority, EMI (after spelling it out), Transpower, system operator, slice of the day, the industry, Ōtāhuhu, Haywards, Benmore, megawatt-hour, three places, electricity generated
+this site, Gridwatch, files, pages, retailer, wholesale price, bill, Electricity Authority, EMI (after spelling it out), Transpower, system operator, slice of the day, the industry, Ōtāhuhu, Haywards, Benmore, megawatt-hour, three places, electricity generated, half-hour (not period or 30-minute period), spread (the price difference between places, not gap), the Cook Strait cable or the cable (not link, inter-island cable or HVDC link), demand (not load), electricity (not power, when the meaning is energy)
 
 ## Don't
 

@@ -590,7 +590,7 @@ export function dayBeats(day: SiteDay): DayStory {
     const arrived = north ? northImport : sent;
     const sender = north ? "The South Island" : "The North Island";
     const receiver = north ? "the North Island" : "the South Island";
-    const made = `The South Island made ${whole.format(south.generation_megawatt_hours)} MWh against an estimated load of ${whole.format(south.load_megawatt_hours)} MWh`;
+    const made = `The South Island made ${whole.format(south.generation_megawatt_hours)} MWh against an estimated demand of ${whole.format(south.load_megawatt_hours)} MWh`;
     const bothKnown =
       left !== null && left > 0 && arrived !== null && arrived > 0;
     const parts = north
@@ -620,7 +620,8 @@ export function dayBeats(day: SiteDay): DayStory {
           text: parts.join(" "),
           link: {
             href: "/explainers/hvdc-link/",
-            label: "Why prices can differ between places: the Cook Strait link",
+            label:
+              "Why prices can differ between places: the Cook Strait cable",
           },
         },
         periodOf,

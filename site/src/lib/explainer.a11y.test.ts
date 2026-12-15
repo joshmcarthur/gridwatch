@@ -86,7 +86,7 @@ const illustratedBuilt = [
   {
     slug: "hvdc-link",
     chartIds: ["energy-sankey-chart-title"],
-    diagram: "How the Cook Strait link carries power",
+    diagram: "How the Cook Strait cable carries electricity",
   },
   {
     slug: "wind",

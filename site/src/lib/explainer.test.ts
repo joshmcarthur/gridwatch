@@ -206,7 +206,7 @@ const mechanism = [
 const illustratedDiagrams = {
   "transmission-constraints": "When a line is full, prices come apart",
   "instantaneous-reserves": "What instantaneous reserve is for",
-  "hvdc-link": "How the Cook Strait link carries power",
+  "hvdc-link": "How the Cook Strait cable carries electricity",
   wind: "When the wind drops, other stations run",
 } as const;
 

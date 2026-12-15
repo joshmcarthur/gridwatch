@@ -132,7 +132,7 @@ export function latestMarketUpdate(
     return {
       date: null,
       href: null,
-      dateLabel: "No complete prices day yet",
+      dateLabel: "No complete wholesale-prices day yet",
       summary: "No day on this site has complete wholesale prices yet.",
       generationLag: null,
     };
@@ -207,9 +207,9 @@ const STAT_METRICS: Array<{
   },
   {
     id: "islands",
-    label: "Price gap",
+    label: "Price spread",
     section: "prices",
-    subject: "The gap between places was",
+    subject: "The spread between places was",
     metric: meanIslandSpread,
     change: null,
   },

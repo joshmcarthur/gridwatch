@@ -653,7 +653,7 @@ test("the latest update leads with the same fact as the daily page, and falls ba
     short.index,
     (date) => short.byDate[date] as SiteDay,
   );
-  expect(fallback.summary).toMatch(/made most of the power/);
+  expect(fallback.summary).toMatch(/generated the most electricity/);
 });
 
 test("the latest update leads with the episode line when that day has one", () => {

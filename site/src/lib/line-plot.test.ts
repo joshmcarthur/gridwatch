@@ -29,12 +29,12 @@ function plot(
 test("the SVG is labelled by its title and summary", () => {
   const svg = svgOf(
     plot([{ id: "OTA", values: [10, 20, 30], colour: "#111", dashed: false }]),
-    "Period prices for this day are missing.",
+    "Half-hour prices for this day are missing.",
   );
   expect(svg).toContain('id="test-plot-title"');
   expect(svg).toContain('id="test-plot-summary"');
   expect(svg).toContain("Test plot");
-  expect(svg).toContain("Period prices for this day are missing.");
+  expect(svg).toContain("Half-hour prices for this day are missing.");
   expect(svg).toContain("Hour (New Zealand time)");
   expect(svg).toContain("$/MWh");
 });

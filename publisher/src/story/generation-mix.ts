@@ -19,7 +19,7 @@ export const STACK_ORDER = [
 
 export type StackFuel = (typeof STACK_ORDER)[number];
 
-export const BATTERY_HEADER = "Battery (stored power, not counted above)";
+export const BATTERY_HEADER = "Battery (stored electricity, not counted above)";
 
 export const FUEL_LABELS: Record<StackFuel, string> = {
   hydro: "Hydro",
@@ -167,7 +167,7 @@ export function generationMixTable(mix: GenerationMix): {
   const headers = [
     "Time",
     ...mix.layers.map((layer) => layer.label),
-    "Primary total",
+    "Total without batteries",
     BATTERY_HEADER,
   ];
   const rows = mix.points.map((point) => tableRow(point, mix.layers, headers));
@@ -178,13 +178,13 @@ export function generationMixTable(mix: GenerationMix): {
 export function generationMixBatterySummary(mix: GenerationMix): string {
   const data = valuedPoints(mix.points);
   if (data.length === 0) {
-    return "No battery numbers in the periods that have data.";
+    return "No battery numbers in the half-hours that have data.";
   }
   const average = mean(data.map((point) => point.megawatts.battery));
   if (average === 0) {
-    return "Batteries did not send power in the periods that have data. Battery is storage, not new generation.";
+    return "Batteries did not send electricity in the half-hours that have data. Battery is storage, not new generation.";
   }
-  return `Batteries sent about ${megawattsWhole.format(average)} megawatts on average. That power is stored, not new generation.`;
+  return `Batteries sent about ${megawattsWhole.format(average)} megawatts on average. That electricity was stored, not new generation.`;
 }
 
 /** Method note when the mix is dispatch, not meters. Null for metered and older files. */
@@ -193,7 +193,7 @@ export function generationMixSourceNote(
 ): string | null {
   switch (section.source) {
     case "dispatch":
-      return "These numbers are the market dispatch, not meters. They will change when the monthly meter file is published.";
+      return "These numbers are what plants were told to generate, not meter readings. They will change when the monthly meter file is published.";
     case "metered":
     case undefined:
       return null;
@@ -208,7 +208,7 @@ export function generationMixSourceNote(
 export function generationMixSummary(mix: GenerationMix): string {
   const data = valuedPoints(mix.points);
   if (mix.layers.length === 0 || data.length === 0) {
-    return "No fuel made power in the periods that have data.";
+    return "No fuel generated electricity in the half-hours that have data.";
   }
   const averages = mix.layers.map((layer) => ({
     layer,
@@ -219,7 +219,7 @@ export function generationMixSummary(mix: GenerationMix): string {
   );
   const primary = mean(data.map((point) => point.primary));
   const share = primary > 0 ? top.average / primary : 0;
-  return `${top.layer.label} made the most, about ${megawattsWhole.format(top.average)} megawatts on average, ${percentWhole.format(share)} of the day's primary generation.`;
+  return `${top.layer.label} made the most, about ${megawattsWhole.format(top.average)} megawatts on average, ${percentWhole.format(share)} of the electricity generated, not counting batteries.`;
 }
 
 function gapTitle(point: { time: string }): string {
@@ -261,7 +261,7 @@ export function batteryPointTitle(point: MixPoint): string {
     case "incomplete": {
       const parts = [
         `Battery ${megawatts1.format(point.megawatts.battery)} MW`,
-        "stored power, not in the primary total",
+        "stored electricity, not in the total",
       ];
       if (point.kind === "incomplete") {
         parts.push(INCOMPLETE_NOTE);

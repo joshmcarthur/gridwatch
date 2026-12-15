@@ -1,6 +1,6 @@
 ---
 title: Wholesale prices and the bill
-description: Why the wholesale number and the household bill are different prices, even though they are both for electricity.
+description: Why the wholesale price and the household bill are different, even though they are both for electricity.
 ---
 
 ## Simple explanation
@@ -15,6 +15,6 @@ Wholesale prices are set in half-hour slices, at each named place on the grid. T
 
 Gridwatch gives wholesale prices in cents per kWh because that is the unit people see on a bill. The market, and most people who work in it, quote dollars per megawatt-hour ($/MWh). To convert, multiply the cents by 10: 33c per kWh is $330/MWh, and $45/MWh is 4.5c. The charts, tables and hover text keep $/MWh.
 
-Some companies both run power stations and sell to households. The wholesale price is still the market price, and the bill is still the contract with the retailer.
+Some companies both run power stations and sell to households. The wholesale price is still the market price, and the bill still comes from the retailer's plan.
 
 Places can have different wholesale prices in the same half-hour: [nodal pricing](/explainers/nodal-pricing/). The sketch from stations to the bill is on [About](/about/#wholesale).

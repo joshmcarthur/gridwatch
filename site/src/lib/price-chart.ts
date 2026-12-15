@@ -230,9 +230,9 @@ export function priceChartSummary(chart: PriceChart): string {
     })
     .filter((part): part is string => part !== null);
   if (parts.length === 0) {
-    return `Period prices for this day are missing.${bandSummary(chart.bands)}`;
+    return `Half-hour prices for this day are missing.${bandSummary(chart.bands)}`;
   }
-  return `Period prices per megawatt-hour: ${parts.join(", ")}.${bandSummary(chart.bands)}`;
+  return `Half-hour prices per megawatt-hour: ${parts.join(", ")}.${bandSummary(chart.bands)}`;
 }
 
 function spreadPlaces(spread: { from: string; to: string }): string {
@@ -253,13 +253,13 @@ export function priceSpreadSummary(chart: PriceChart): string {
 /** Three sentences for the daily figures. Highest and lowest are raw row prices, not period averages. */
 export function priceChartDaily(chart: PriceChart): string[] {
   const lines: Array<[string, (node: PriceNodeLine) => number | null]> = [
-    ["Average of the period prices for the day", (node) => node.daily.mean],
+    ["Average of the half-hour prices for the day", (node) => node.daily.mean],
     [
-      "Lowest single price published (not a period average)",
+      "Lowest single price published (not a half-hour average)",
       (node) => node.daily.min,
     ],
     [
-      "Highest single price published (not a period average)",
+      "Highest single price published (not a half-hour average)",
       (node) => node.daily.max,
     ],
   ];

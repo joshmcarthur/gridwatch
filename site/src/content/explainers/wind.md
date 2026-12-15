@@ -15,7 +15,7 @@ A wholesale price is what generators and retailers pay each other in a short sli
 
 Wind output moves with the weather, half-hour to half-hour. Hydro can often ramp to cover a gap. So can gas plants and the Huntly units that burn coal or gas, though they tend to cost more.
 
-The generation chart shows what ran, not which plant set the wholesale price. Low wind on one evening is one reason other fuels ran harder. The plant that sets the price is on [what makes a generator marginal](/explainers/marginal-generator/).
+The generation chart shows what ran, not which plant set the wholesale price. Low wind on one evening is one reason other stations ran harder. The plant that sets the price is on [what makes a generator marginal](/explainers/marginal-generator/).
 
 ## Visual
 

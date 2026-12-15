@@ -61,7 +61,7 @@ export function renderSankeySvg(chart: EnergySankey): string {
   const desc = document.createElementNS(SVG_NS, "desc");
   desc.setAttribute("id", "energy-sankey-chart-summary");
   desc.textContent =
-    "Each island's generation by fuel, the inter-island cable as a hop between them, estimated load, losses, and residual.";
+    "Each island's generation by fuel, the Cook Strait cable between them, estimated demand, losses, and residual.";
   svg.append(title, desc);
 
   for (const link of chart.links) {
@@ -153,7 +153,7 @@ export function renderSankeySvg(chart: EnergySankey): string {
 }
 
 const SHARED_LEGEND_LABEL: Partial<Record<SankeyNode["kind"], string>> = {
-  load: "Estimated load",
+  load: "Estimated demand",
   residual: "Residual",
 };
 
@@ -372,7 +372,7 @@ function displayLabel(node: SankeyNode): string {
     case "hvdc":
       return "Cable";
     case "load":
-      return "Load";
+      return "Demand";
     case "residual":
       return "Residual";
     case "losses":

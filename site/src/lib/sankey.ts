@@ -62,7 +62,7 @@ const FUEL_LABEL: Record<FuelCategory, string> = {
   coal_gas: "Coal/gas",
   other: "Other",
   unmapped: "Not yet matched to a plant",
-  battery: "Battery (stored power)",
+  battery: "Battery (stored electricity)",
 };
 
 const ISLAND_LABEL: Record<Island, string> = {
@@ -129,7 +129,7 @@ export function energySankey(day: SiteDay): EnergySankey | null {
       ensureNode({
         id: loadId,
         kind: "load",
-        label: `${ISLAND_LABEL[island.island]} estimated load`,
+        label: `${ISLAND_LABEL[island.island]} estimated demand`,
         megawattHours: island.load,
       });
       addLink(islandId, loadId, island.load);
@@ -186,7 +186,7 @@ export function energySankey(day: SiteDay): EnergySankey | null {
     ensureNode({
       id: hvdcId,
       kind: "hvdc",
-      label: "Inter-island cable",
+      label: "Cook Strait cable",
       megawattHours: hvdcThroughput,
     });
   }
@@ -212,15 +212,15 @@ export function sankeySummary(chart: EnergySankey): string {
   );
   const loadText =
     loadTotal > 0
-      ? `Estimated load was ${energyFormat.format(loadTotal)} megawatt-hours.`
-      : "Estimated load is missing.";
+      ? `Estimated demand was ${energyFormat.format(loadTotal)} megawatt-hours.`
+      : "Estimated demand is missing.";
   const directionText = directionSentence(netCableDirection(chart));
   if (residuals.length === 0) {
-    return `${loadText}${directionText} Generation, the inter-island cable and estimated load balanced for the day.`;
+    return `${loadText}${directionText} Generation, the Cook Strait cable and estimated demand balanced for the day.`;
   }
   const share =
     loadTotal > 0
-      ? ` ${percentFormat.format((Math.abs(residualTotal) / loadTotal) * 100)} percent of estimated load.`
+      ? ` ${percentFormat.format((Math.abs(residualTotal) / loadTotal) * 100)} percent of estimated demand.`
       : "";
   return `${loadText}${directionText} A residual of ${energyFormat.format(residualTotal)} megawatt-hours is shown as its own band.${share}`;
 }
@@ -229,11 +229,11 @@ export function sankeyCaption(chart: EnergySankey): string {
   const direction = netCableDirection(chart);
   switch (direction) {
     case "north":
-      return "Energy for the whole day, from each island's own fuels, across the cable northward, then to estimated load.";
+      return "Energy for the whole day, from each island's own fuels, across the cable northward, then to estimated demand.";
     case "south":
-      return "Energy for the whole day, from each island's own fuels, across the cable southward, then to estimated load.";
+      return "Energy for the whole day, from each island's own fuels, across the cable southward, then to estimated demand.";
     case null:
-      return "Energy for the whole day, from each island's own fuels, then to estimated load.";
+      return "Energy for the whole day, from each island's own fuels, then to estimated demand.";
     default: {
       const _exhaustive: never = direction;
       return _exhaustive;
@@ -249,9 +249,9 @@ export function sankeyTable(chart: EnergySankey): {
     "Place",
     "Generation",
     "Cable import",
-    "Estimated load",
+    "Estimated demand",
     "Residual",
-    "% of load",
+    "% of demand",
   ];
   const rows = chart.islands.map((island) => [
     ISLAND_LABEL[island.island],
@@ -268,7 +268,7 @@ export function sankeyTable(chart: EnergySankey): {
 }
 
 export function sankeyMissingCopy(): string {
-  return "Metered transfer on the inter-island cable (the HVDC link between Benmore and Haywards) is published about a month after the day. This day's energy balance is not published yet.";
+  return "Meter readings for the Cook Strait cable, between Benmore and Haywards, come out about a month after the day. This day's energy balance is not published yet.";
 }
 
 export function nodeId(

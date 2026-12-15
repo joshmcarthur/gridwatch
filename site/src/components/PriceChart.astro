@@ -87,7 +87,7 @@ function pricePlot(data: PriceChart): LinePlot {
 function spreadPlot(data: PriceChart): LinePlot {
   return {
     id: "price-spread-chart",
-    title: "Price gap between places",
+    title: "Spread between places",
     yLabel: "Spread ($/MWh), first place minus second",
     domain: data.spreadDomain,
     lines: data.plottedSpreads.map(spreadLine),
@@ -118,7 +118,7 @@ const anyProxy = chart?.nodes.some((node) => node.proxy.some(Boolean)) ?? false;
     <ChartFigure
       plots={plots}
       tableCaptionId="wholesale-prices-table-caption"
-      tableCaption="Wholesale prices in $/MWh for each 30-minute period. A spread is the first place minus the second, so a positive spread means the first place is more expensive."
+      tableCaption="Wholesale prices in $/MWh for each half-hour. A spread is the first place minus the second, so a positive spread means the first place is more expensive."
       headers={table.headers}
       rows={table.rows}
       legendLabel="Lines in the price and spread charts"
@@ -154,15 +154,15 @@ const anyProxy = chart?.nodes.some((node) => node.proxy.some(Boolean)) ?? false;
       </Fragment>
       <Fragment slot="caption">
         <p>
-          Average wholesale price over each 30-minute period at three places:
+          Average wholesale price over each half-hour at three places:
           Ōtāhuhu, Haywards and Benmore. A spread is the price at one place
           minus the price at another, so it shows how far apart they are.
         </p>
       </Fragment>
       <Fragment slot="method">
         <p>
-          Each point is the average over the period. A short spike inside a
-          period is smoothed out, so the highest price of the day can be above
+          Each point is the average over the half-hour. A short spike inside a
+          half-hour is smoothed out, so the highest price of the day can be above
           the line.
         </p>
         {chart.bands.length > 0 && (

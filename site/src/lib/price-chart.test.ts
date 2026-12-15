@@ -127,7 +127,7 @@ test("daily figures come from the contract summary", () => {
 
 test("the price summary is one exact sentence", () => {
   expect(priceChartSummary(chartOf(fixture))).toBe(
-    "Period prices per megawatt-hour: Ōtāhuhu from $0.01 to $284.43, Haywards from $0.01 to $245.11, Benmore from $0.01 to $50.13. A shaded band marks an unusual stretch.",
+    "Half-hour prices per megawatt-hour: Ōtāhuhu from $0.01 to $284.43, Haywards from $0.01 to $245.11, Benmore from $0.01 to $50.13. A shaded band marks an unusual stretch.",
   );
 });
 
@@ -139,9 +139,9 @@ test("the spread summary names the drawn spreads and points to the table for Ōt
 
 test("the daily lines label the highest and lowest prices as single prices", () => {
   expect(priceChartDaily(chartOf(fixture))).toEqual([
-    "Average of the period prices for the day: Ōtāhuhu $73.24, Haywards $63.20, Benmore $20.47, per megawatt-hour.",
-    "Lowest single price published (not a period average): Ōtāhuhu $0.01, Haywards $0.01, Benmore $0.01, per megawatt-hour.",
-    "Highest single price published (not a period average): Ōtāhuhu $295.32, Haywards $256.31, Benmore $50.29, per megawatt-hour.",
+    "Average of the half-hour prices for the day: Ōtāhuhu $73.24, Haywards $63.20, Benmore $20.47, per megawatt-hour.",
+    "Lowest single price published (not a half-hour average): Ōtāhuhu $0.01, Haywards $0.01, Benmore $0.01, per megawatt-hour.",
+    "Highest single price published (not a half-hour average): Ōtāhuhu $295.32, Haywards $256.31, Benmore $50.29, per megawatt-hour.",
   ]);
 });
 
@@ -218,7 +218,7 @@ test("a spike inside a period is plotted as the period price, not the daily maxi
   expect(chart.priceDomain[1]).toBe(50.75);
   expect(chart.priceDomain[1]).toBeLessThan(71.24);
   expect(priceChartDaily(chart).join(" ")).toContain(
-    "Highest single price published (not a period average): Ōtāhuhu $50.00, Haywards $71.24, Benmore $50.00",
+    "Highest single price published (not a half-hour average): Ōtāhuhu $50.00, Haywards $71.24, Benmore $50.00",
   );
 });
 
@@ -302,7 +302,7 @@ test("a day with no period prices says so in the summary", () => {
     node.price = node.price.map(() => null);
   }
   expect(priceChartSummary(chartOf(day))).toBe(
-    "Period prices for this day are missing.",
+    "Half-hour prices for this day are missing.",
   );
 });
 

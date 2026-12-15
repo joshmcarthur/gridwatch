@@ -13,7 +13,7 @@ There are two kinds, and they match the two classes in the Electricity Authority
 
 ## A more technical explanation
 
-A plant that trips takes its megawatts off the system at once. Instantaneous reserve is the capacity that can replace them in seconds, so frequency does not fall too far. Frequency keeping is a different product, which trims generation and load from moment to moment to hold 50 Hz. [Frequency keeping](/explainers/frequency-keeping/) describes how this works.
+A plant that trips takes its megawatts off the system at once. Instantaneous reserve is the capacity that can replace them in seconds, so frequency does not fall too far. Frequency keeping is a different service, which trims generation and demand from moment to moment to hold 50 Hz. [Frequency keeping](/explainers/frequency-keeping/) describes how this works.
 
 The market clears energy and reserve together. A megawatt held as reserve cannot also be sold as energy in the same interval, so a tight evening can lift both prices.
 

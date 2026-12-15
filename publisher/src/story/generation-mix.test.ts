@@ -74,7 +74,7 @@ test("a dispatch mix has a source note; metered and omitted source do not", () =
   ).toBeNull();
   expect(
     generationMixSourceNote({ ...fixture.generation, source: "dispatch" }),
-  ).toMatch(/market dispatch, not meters/i);
+  ).toMatch(/told to generate, not meter readings/i);
 });
 
 test("fixture period 1 splits the real fuel mix into average MW", () => {
@@ -108,7 +108,7 @@ test("battery is shown apart and is not in the primary total", () => {
   expect(mix.battery[14]?.megawatts).toBeCloseTo(10.288, 3);
   expect(mix.battery).toHaveLength(mix.points.length);
   expect(batteryPointTitle(period15)).toContain("Battery 10.3 MW");
-  expect(batteryPointTitle(period15)).toMatch(/stored power/i);
+  expect(batteryPointTitle(period15)).toMatch(/stored electricity/i);
   expect(batteryPointTitle(period15)).not.toMatch(/primary total \d/i);
 });
 
@@ -272,7 +272,7 @@ test("a day with only battery has no layers, and its share text is empty", () =>
   if (!mix) throw new Error("expected a mix");
   expect(mix.layers).toEqual([]);
   expect(generationMixSummary(mix)).toBe(
-    "No fuel made power in the periods that have data.",
+    "No fuel generated electricity in the half-hours that have data.",
   );
   expect(mix.battery[0]?.megawatts).toBeCloseTo(2, 6);
   expect(generationMixBatterySummary(mix)).toMatch(
@@ -296,7 +296,7 @@ test("the table has a battery column and share text in each cell", () => {
     "Solar",
     "Gas",
     "Other",
-    "Primary total",
+    "Total without batteries",
     BATTERY_HEADER,
   ]);
   expect(table.rows).toHaveLength(46);
@@ -317,7 +317,7 @@ test("the summary names the largest fuel by average MW and its share", () => {
   const mix = generationMix(fixture);
   if (!mix) throw new Error("expected a mix");
   expect(generationMixSummary(mix)).toBe(
-    "Hydro made the most, about 2,696 megawatts on average, 57% of the day's primary generation.",
+    "Hydro made the most, about 2,696 megawatts on average, 57% of the electricity generated, not counting batteries.",
   );
 });
 

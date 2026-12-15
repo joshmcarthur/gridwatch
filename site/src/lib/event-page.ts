@@ -298,7 +298,7 @@ export function eventWindowChart(event: SiteEvent): {
             ],
           },
           { periods, ticks },
-          "North Island 60-second reserve prices.",
+          "North Island slow reserve (60 seconds) prices.",
         );
   const headers = [
     "Time",
