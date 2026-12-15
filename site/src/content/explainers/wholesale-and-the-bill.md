@@ -9,7 +9,7 @@ Power stations do not bill households. They offer electricity in bulk into a who
 
 The wholesale price is what those two sides pay each other for each half-hour of the day. The bill comes from a retail plan. Most household plans do not pass every half-hour spike through, though a few do. Either way, the number on the bill is the plan, not the wholesale price from last Tuesday evening.
 
-## A more technical explanation
+## In more detail
 
 Wholesale prices are set for each half-hour, at each named place on the grid. They can change a lot from one half-hour to the next. A megawatt-hour is 1,000 kilowatt-hours, the same kWh unit as a line on a bill, so the units can be converted. Converting the units doesn't give you a household rate. A plan may charge a fixed rate in cents per kWh, add a daily charge, or track the wholesale price.
 

@@ -13,7 +13,7 @@ Each named place on the high-voltage grid has its own wholesale price. That plac
 
 So Auckland, Wellington, and the South Island can have different wholesale prices in the same half-hour. When the Cook Strait cable and the rest of the grid can carry enough, those prices stay close, and when they cannot, the prices come apart.
 
-## A more technical explanation
+## In more detail
 
 Power stations offer electricity in bulk. The market then sets a wholesale price at every node so that supply and demand balance, without sending more power along a line than that line can take. If a line is full, cheaper electricity on one side cannot all get to the other, and the two prices come apart.
 
@@ -37,7 +37,7 @@ The chart does not name which line was full, which plant set the price, or wheth
 
 Wholesale prices at Ōtāhuhu, Haywards and Benmore, and the Haywards–Benmore spread, in each half-hour of Monday 27 July 2026.
 
-## Historical example
+## An example day
 
 Monday 27 July 2026 was a winter weekday. In the half-hour from 5:30pm to 6:00pm, the wholesale price was $3,296.04 per megawatt-hour at Ōtāhuhu, $2,853.43 at Haywards and $571.46 at Benmore.
 
@@ -45,7 +45,7 @@ The price at Haywards was close to Ōtāhuhu's, not Benmore's. The Haywards–Be
 
 The spike lasted four half-hours, from 5:30pm to 7:30pm, and then prices dropped. Across the whole day the averages were much lower: Ōtāhuhu $248.67, Haywards $214.72, Benmore $70.60.
 
-## Links to Gridwatch data and events
+## This day on Gridwatch
 
 The daily page for this example is [Monday 27 July 2026](/2026/07/27/).
 

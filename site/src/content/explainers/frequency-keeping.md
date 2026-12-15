@@ -9,6 +9,6 @@ The New Zealand grid runs at 50 hertz (50 Hz). Hertz is cycles per second: the r
 
 Instantaneous reserve is a different service: spare capacity held ready in case a plant trips. Frequency keeping runs all the time.
 
-## A more technical explanation
+## In more detail
 
 A small mismatch between generation and demand shows up as a small change in frequency. Frequency keeping plants raise or lower output continuously to correct that. Instantaneous reserve sits unused until a large trip ([instantaneous reserves](/explainers/instantaneous-reserves/)).

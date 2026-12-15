@@ -113,12 +113,12 @@ const eventLink = firstEvent
     }
 
     <details class="slot numbers" id="numbers">
-      <summary>The numbers behind this</summary>
+      <summary>Charts and tables for this day</summary>
 
       {
         day.episodes && day.episodes.items.length > 0 ? (
           <section aria-labelledby="detected-episodes">
-            <h3 id="detected-episodes">What stood out</h3>
+            <h3 id="detected-episodes">Flagged as unusual</h3>
             <p>
               Stretches of the day that looked unusual in the public files.
             </p>
@@ -271,7 +271,7 @@ const eventLink = firstEvent
 </Layout>
 
 <script>
-  // A link into "The numbers behind this" opens it first, so the target is visible.
+  // A link into "Charts and tables for this day" opens it first, so the target is visible.
   const openTarget = () => {
     const id = decodeURIComponent(location.hash.slice(1));
     const target = id ? document.getElementById(id) : null;

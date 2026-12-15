@@ -15,7 +15,7 @@ export const OUTLIER_RADIUS = 5.5;
  * (ADR-0029). `below` is exclusive; the last band has no upper limit.
  */
 export const PRICE_BANDS = [
-  { label: "Very cheap", range: "under 3c", below: 30, fill: "#72bcae" },
+  { label: "Very low", range: "under 3c", below: 30, fill: "#72bcae" },
   { label: "Usual", range: "3c to 8c", below: 80, fill: "#869792" },
   { label: "High", range: "8c to 20c", below: 200, fill: "#b06a08" },
   { label: "Very high", range: "20c and over", below: null, fill: "#8a2716" },

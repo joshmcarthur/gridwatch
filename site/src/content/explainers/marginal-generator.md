@@ -9,7 +9,7 @@ Power stations offer electricity at a price they choose. The market takes the ch
 
 A cheap hydro station can run all afternoon and still not set the price, if a more expensive gas plant had to start to cover the last of the demand. The plants that ran aren't always the plant that set the price.
 
-## A more technical explanation
+## In more detail
 
 Each station, or each unit, offers its megawatts in blocks, each at its own price. The market takes offers so that supply and demand balance at every named place on the grid, without overloading lines, and so that reserve is covered too. The wholesale price at a place is the cost of one more megawatt there, given those limits.
 

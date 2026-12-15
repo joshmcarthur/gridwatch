@@ -13,7 +13,7 @@ A wholesale price is what generators and retailers pay each other for each half-
 
 That split is a transmission constraint showing up in the price.
 
-## A more technical explanation
+## In more detail
 
 The market sets a wholesale price at every node so that supply and demand balance, without sending more power along a line than that line can take. If a line is at its limit, the next megawatt on the cheaper side cannot reach the more expensive side, and the two prices come apart.
 
@@ -43,13 +43,13 @@ The Cook Strait cable is one path that can reach its limit, and other lines on e
   </ol>
 </figure>
 
-## Historical example
+## An example day
 
 On Monday 27 July 2026, in the half-hour from 5:30pm to 6:00pm, the price at Haywards was close to Ōtāhuhu's, not Benmore's. The Haywards–Benmore spread was $2,281.97 per megawatt-hour and Ōtāhuhu–Haywards was $442.61.
 
 The split was between the islands, with a further step up into Auckland, and the chart shows this.
 
-## Links to Gridwatch data and events
+## This day on Gridwatch
 
 The daily page for this example is [Monday 27 July 2026](/2026/07/27/).
 

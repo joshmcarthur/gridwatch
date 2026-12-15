@@ -32,7 +32,7 @@ The page opens with the day's story: a headline, then a short write-up by AI, or
 
 Link the short labels (wholesale price, megawatt-hour, the two islands) to that glossary, and from the glossary on to About. Same word for the same thing.
 
-Method caveats about **this day's numbers** stay with the numbers: incomplete files, residual, proxy prices, batteries as storage. Put them in "How to read this", inside "The numbers behind this". A visible note under a lane is one line.
+Method caveats about **this day's numbers** stay with the numbers: incomplete files, residual, proxy prices, batteries as storage. Put them in "How to read this", inside "Charts and tables for this day". A visible note under a lane is one line.
 
 A lane starts with its name and one sentence from the data. The sentence says what the lane shows that day. It does not explain the legend or the scale. Lane prices are in cents per kWh.
 

@@ -300,7 +300,7 @@ function priceChartBands(day: SiteDay): PriceChartBand[] {
     bands.push({
       x1,
       x2,
-      title: `Unusual stretch ${episodeClockRange(episode, day)}`,
+      title: `Flagged as unusual ${episodeClockRange(episode, day)}`,
     });
   }
   return bands;

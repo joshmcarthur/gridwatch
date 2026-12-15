@@ -319,7 +319,7 @@ test("a 3:00pm–7:30pm episode is a band on that window", () => {
   const [band] = chartOf(day).bands;
   expect(band?.x1.getTime()).toBe(Date.parse("2026-09-27T02:00:00Z"));
   expect(band?.x2.getTime()).toBe(Date.parse("2026-09-27T06:30:00Z"));
-  expect(band?.title).toBe("Unusual stretch 3:00pm–7:30pm");
+  expect(band?.title).toBe("Flagged as unusual 3:00pm–7:30pm");
 });
 
 test("each wholesale episode on the day gets a band", () => {

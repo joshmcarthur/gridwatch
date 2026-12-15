@@ -69,7 +69,7 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toMatch(/kilowatt-hours/);
     expect(html).toContain("How to read this");
     expect(html).toContain('id="word-plant"');
-    expect(html).toContain("Which plants made it");
+    expect(html).toContain("Generation by plant");
     expect(html).toContain('id="fuel-plants"');
     expect(html).toContain('aria-labelledby="generation-mix"');
     expect(html).toMatch(/<figure[\s>]/);
@@ -154,7 +154,7 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).not.toContain("Written by AI</p>");
     expect(html).toMatch(/The two islands generated [\d,]+ MWh over the day\./);
     expect(html).toContain('<details class="slot numbers" id="numbers"');
-    expect(html).toContain("The numbers behind this");
+    expect(html).toContain("Charts and tables for this day");
     expect(html.indexOf('id="numbers"')).toBeLessThan(
       html.indexOf('id="reserve-prices"'),
     );

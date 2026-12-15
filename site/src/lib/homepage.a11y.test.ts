@@ -35,7 +35,7 @@ test.skipIf(!existsSync(builtPage))(
     );
     expect(html).not.toMatch(/Incomplete\./);
     expect(html).toMatch(
-      /<h2 id="conditions-heading"[^>]*>Market conditions<\/h2>/,
+      /<h2 id="conditions-heading"[^>]*>How the latest day compares with the past year<\/h2>/,
     );
     expect(html).not.toContain("recent-days-heading");
     expect(html).toContain("Wholesale prices");
@@ -78,9 +78,9 @@ test.skipIf(!existsSync(builtPage))(
     expect(new Set(ids).size).toBe(ids.length);
     expect(html).toMatch(/spare generating capacity/);
     expect(html).not.toMatch(/backup generation/);
-    expect(html).toMatch(/Recently detected/);
+    expect(html).toMatch(/Flagged as unusual/);
     expect(html).toMatch(
-      /<h2 id="recent-events-heading"[^>]*>Recent events<\/h2>/,
+      /<h2 id="recent-events-heading"[^>]*>Recent write-ups<\/h2>/,
     );
     expect(html).toContain("/2026/07/27/#event-394f75a3bfa948a3");
     expect(html).not.toMatch(/overlapped|grid load|regional price gap/i);

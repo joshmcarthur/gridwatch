@@ -32,12 +32,10 @@ test.skipIf(!existsSync(explainerPage))(
     expect(html).toContain("<h1");
     expect(html).toContain("<main");
     expect(html).toContain('aria-labelledby="simple-explanation"');
-    expect(html).toContain('aria-labelledby="a-more-technical-explanation"');
+    expect(html).toContain('aria-labelledby="in-more-detail"');
     expect(html).toContain('aria-labelledby="visual"');
-    expect(html).toContain('aria-labelledby="historical-example"');
-    expect(html).toContain(
-      'aria-labelledby="links-to-gridwatch-data-and-events"',
-    );
+    expect(html).toContain('aria-labelledby="an-example-day"');
+    expect(html).toContain('aria-labelledby="this-day-on-gridwatch"');
     expect(html).toContain("$3,296.04");
     expect(html).toContain("$2,853.43");
     expect(html).toContain("$571.46");
@@ -130,11 +128,9 @@ for (const slug of mechanismSlugs) {
       const html = readFileSync(builtExplainer(slug), "utf8");
       expect(html).not.toContain('id="price-chart-title"');
       expect(html).not.toContain('aria-labelledby="visual"');
-      expect(html).not.toContain('aria-labelledby="historical-example"');
+      expect(html).not.toContain('aria-labelledby="an-example-day"');
       expect(html).not.toContain("/2026/07/27/");
-      expect(html).not.toContain(
-        'aria-labelledby="links-to-gridwatch-data-and-events"',
-      );
+      expect(html).not.toContain('aria-labelledby="this-day-on-gridwatch"');
     },
   );
 }

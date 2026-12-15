@@ -46,11 +46,8 @@ const scope = event.episode_id;
       <p set:html={linkClaims(event.what_happened, event, scope)} />
     </section>
     <section aria-labelledby={`${id}-why`}>
-      <h4 id={`${id}-why`}>Why it happened</h4>
+      <h4 id={`${id}-why`}>Why</h4>
       <p set:html={linkClaims(event.why, event, scope)} />
-    </section>
-    <section aria-labelledby={`${id}-means`}>
-      <h4 id={`${id}-means`}>What it means</h4>
       <p set:html={linkClaims(event.what_it_means, event, scope)} />
     </section>
   </div>
@@ -87,7 +84,7 @@ const scope = event.episode_id;
   {
     charts ? (
       <details class="more">
-        <summary>Prices during this stretch</summary>
+        <summary>Prices at the time</summary>
         <ChartFigure
           plots={[charts.priceSvg, charts.reserveSvg].filter(
             (svg): svg is string => svg !== null,
@@ -151,7 +148,7 @@ const scope = event.episode_id;
 
   @media (min-width: 56rem) {
     .parts {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -162,6 +159,10 @@ const scope = event.episode_id;
 
   .parts p {
     margin: 0;
+  }
+
+  .parts p + p {
+    margin-top: var(--space-2);
   }
 
   .more {

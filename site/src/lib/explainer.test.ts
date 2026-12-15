@@ -56,57 +56,57 @@ function htmlFor(names: readonly string[]): {
   };
 }
 
-test("splitExplainerHtml allows omitting Visual, Historical example, and Links", () => {
+test("splitExplainerHtml allows omitting Visual, An example day, and Links", () => {
   const { html: mechanismHtml, headings: mechanismHeadings } = htmlFor([
     "Simple explanation",
-    "A more technical explanation",
+    "In more detail",
   ]);
   const sections = splitExplainerHtml(mechanismHtml, mechanismHeadings);
   expect(sections.map((section) => section.heading)).toEqual([
     "Simple explanation",
-    "A more technical explanation",
+    "In more detail",
   ]);
 });
 
-test("splitExplainerHtml allows Visual without Historical example", () => {
+test("splitExplainerHtml allows Visual without An example day", () => {
   const { html: visualHtml, headings: visualHeadings } = htmlFor([
     "Simple explanation",
-    "A more technical explanation",
+    "In more detail",
     "Visual",
-    "Links to Gridwatch data and events",
+    "This day on Gridwatch",
   ]);
   const sections = splitExplainerHtml(visualHtml, visualHeadings);
   expect(sections.map((section) => section.heading)).toEqual([
     "Simple explanation",
-    "A more technical explanation",
+    "In more detail",
     "Visual",
-    "Links to Gridwatch data and events",
+    "This day on Gridwatch",
   ]);
 });
 
-test("splitExplainerHtml allows Historical example without Visual", () => {
+test("splitExplainerHtml allows An example day without Visual", () => {
   const { html: exampleHtml, headings: exampleHeadings } = htmlFor([
     "Simple explanation",
-    "A more technical explanation",
-    "Historical example",
-    "Links to Gridwatch data and events",
+    "In more detail",
+    "An example day",
+    "This day on Gridwatch",
   ]);
   const sections = splitExplainerHtml(exampleHtml, exampleHeadings);
   expect(sections.map((section) => section.heading)).toEqual([
     "Simple explanation",
-    "A more technical explanation",
-    "Historical example",
-    "Links to Gridwatch data and events",
+    "In more detail",
+    "An example day",
+    "This day on Gridwatch",
   ]);
 });
 
 test("splitExplainerHtml throws when optional headings are out of order", () => {
   const { html: swapped, headings: swappedHeadings } = htmlFor([
     "Simple explanation",
-    "A more technical explanation",
-    "Historical example",
+    "In more detail",
+    "An example day",
     "Visual",
-    "Links to Gridwatch data and events",
+    "This day on Gridwatch",
   ]);
   expect(() => splitExplainerHtml(swapped, swappedHeadings)).toThrow(
     /must appear in this order/,
@@ -218,8 +218,8 @@ for (const page of illustrated) {
     expect(body).toContain("## Visual");
     expect(body).toContain('<figure class="diagram">');
     expect(body).toContain(illustratedDiagrams[page.slug]);
-    expect(body).toContain("## Historical example");
-    expect(body).toContain("## Links to Gridwatch data and events");
+    expect(body).toContain("## An example day");
+    expect(body).toContain("## This day on Gridwatch");
     expect(body).not.toMatch(/The daily page for \[Monday 27 July 2026\]/);
     expect(body).toContain("/2026/07/27/");
     expect(body).toContain("/2026/07/27/#event-394f75a3bfa948a3");
@@ -236,8 +236,8 @@ for (const slug of mechanism) {
     expect(raw).not.toMatch(/chart:/);
     expect(raw).not.toMatch(/example_date:/);
     expect(body).not.toContain("## Visual");
-    expect(body).not.toContain("## Historical example");
-    expect(body).not.toContain("## Links to Gridwatch data and events");
+    expect(body).not.toContain("## An example day");
+    expect(body).not.toContain("## This day on Gridwatch");
     expect(body).not.toContain("2026-07-27");
     expect(body).not.toContain("/2026/07/27/");
     expectBannedTokens(body);

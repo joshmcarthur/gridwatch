@@ -101,17 +101,17 @@ test("each band is a rect behind the line", () => {
         {
           start,
           end,
-          title: "Unusual stretch 12:00am–1:00am",
+          title: "Flagged as unusual 12:00am–1:00am",
         },
         {
           start: mid,
           end,
-          title: "Unusual stretch 12:30am–1:00am",
+          title: "Flagged as unusual 12:30am–1:00am",
         },
       ],
     }),
   );
-  expect(withBands).toContain("Unusual stretch 12:00am–1:00am");
+  expect(withBands).toContain("Flagged as unusual 12:00am–1:00am");
   expect((withBands.match(/<rect/g) ?? []).length).toBe(
     (none.match(/<rect/g) ?? []).length + 2,
   );

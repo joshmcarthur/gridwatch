@@ -387,7 +387,7 @@ export function dayBeats(day: SiteDay): DayStory {
         {
           rule: "price_low",
           atIndex: cheapest.index,
-          title: "Cheapest moment",
+          title: "Cheapest half-hour",
           fromIndex: Math.max(0, cheapest.index - 2),
           toIndex: Math.min(count - 1, cheapest.index + 2),
           fuels: atHigh,
@@ -517,7 +517,7 @@ export function dayBeats(day: SiteDay): DayStory {
       {
         rule: "episode",
         atIndex: fromIndex,
-        title: "Unusual stretch",
+        title: "Flagged as unusual",
         fromIndex,
         toIndex,
         fuels: [],
@@ -598,8 +598,7 @@ export function dayBeats(day: SiteDay): DayStory {
           text: parts.join(" "),
           link: {
             href: "/explainers/hvdc-link/",
-            label:
-              "Why prices can differ between places: the Cook Strait cable",
+            label: "How the Cook Strait cable affects prices",
           },
         },
         periodOf,
