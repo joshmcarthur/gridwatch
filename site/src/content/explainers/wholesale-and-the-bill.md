@@ -17,4 +17,4 @@ Gridwatch gives wholesale prices in cents per kWh because that is the unit peopl
 
 Some companies both run power stations and sell to households. The wholesale price is still the market price, and the bill still comes from the retailer's plan.
 
-Places can have different wholesale prices in the same half-hour: [nodal pricing](/explainers/nodal-pricing/). The sketch from stations to the bill is on [About](/about/#wholesale).
+Places can have different wholesale prices in the same half-hour ([nodal pricing](/explainers/nodal-pricing/)). The sketch from stations to the bill is on [About](/about/#wholesale).

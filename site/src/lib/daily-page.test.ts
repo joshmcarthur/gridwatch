@@ -328,7 +328,7 @@ test("pageLead uses the first episode line when the day has episodes", () => {
       "Wholesale prices were among the highest.",
     ),
   ).toBe(
-    "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu reached 41c per kWh, compared with about 8.0c on recent days.",
+    "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu reached 41c per kWh, up from about 8.0c on recent days.",
   );
 });
 

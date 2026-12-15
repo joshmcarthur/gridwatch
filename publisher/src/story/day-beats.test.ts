@@ -94,7 +94,7 @@ test("a fuel headline is not repeated in the lede", () => {
   const story = dayBeats(fixture(october29));
   expect(story.headline).toBe("Hydro made 54% of the day's electricity");
   expect(story.lede).toBe(
-    "Prices at Ōtāhuhu peaked at 2.8c per kWh at 7:00am. Benmore was cheaper than Ōtāhuhu all day.",
+    "Prices at Ōtāhuhu peaked at 2.8c per kWh at 7:00am.",
   );
 });
 
@@ -137,22 +137,12 @@ test("two fuels near their peak at the cheapest half-hour take a plural verb", (
   );
 });
 
-test("the cable beat says what was sent and what arrived", () => {
-  const cable = dayBeats(fixture(july27)).beats.find((b) => b.rule === "cable");
+test("the cable beat leaves sent and arrived to the totals, and the lede does not repeat its cheaper line", () => {
+  const story = dayBeats(fixture(july27));
+  const cable = story.beats.find((b) => b.rule === "cable");
   expect(cable?.text).toMatch(
-    /and sent 22,718 MWh north on the cable, of which [\d,]+ MWh reached the North Island\./,
+    /^The South Island generated [\d,]+ MWh against an estimated demand of [\d,]+ MWh\. Benmore was cheaper than Ōtāhuhu/,
   );
-});
-
-test("a southward day names the North Island as the sender", () => {
-  const day = fixture(october29);
-  for (const island of day.sankey?.islands ?? []) {
-    if (island.hvdc_import_megawatt_hours !== null) {
-      island.hvdc_import_megawatt_hours = -island.hvdc_import_megawatt_hours;
-    }
-  }
-  const cable = dayBeats(day).beats.find((b) => b.rule === "cable");
-  expect(cable?.text).toMatch(
-    /The North Island sent [\d,]+ MWh south on the cable, of which [\d,]+ MWh reached the South Island\./,
-  );
+  expect(cable?.text).not.toMatch(/sent|arrived|reached/);
+  expect(story.lede ?? "").not.toContain("Benmore was cheaper");
 });

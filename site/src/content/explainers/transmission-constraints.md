@@ -21,7 +21,7 @@ Three places are enough to watch that split: Ōtāhuhu in Auckland, Haywards nea
 
 The Cook Strait cable is one path that can reach its limit, and other lines on each island can too. The spread shows that the prices came apart. It does not show which line was full, or how much spare capacity was left.
 
-What a node is, and why Auckland, Wellington, and the South Island can differ in the same half-hour, is on [nodal pricing](/explainers/nodal-pricing/).
+[Nodal pricing](/explainers/nodal-pricing/) explains why Auckland, Wellington, and the South Island can have different prices in the same half-hour.
 
 ## Visual
 

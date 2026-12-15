@@ -13,6 +13,6 @@ A cheap hydro station can run all afternoon and still not set the price, if a mo
 
 Each station, or each unit, offers a stack of megawatts at offer prices. The market takes offers so that supply and demand balance at every named place on the grid, without overloading lines, and so that reserve is covered too. The wholesale price at a place is the cost of one more megawatt there, given those limits.
 
-A plant can be generating and still not be marginal, and it can be marginal at one place but not at another if a full line sits between them. Places can have different prices in the same half-hour: [nodal pricing](/explainers/nodal-pricing/). A full line is what splits those prices: [transmission constraints](/explainers/transmission-constraints/).
+A plant can be generating and still not be marginal, and it can be marginal at one place but not at another if a full line sits between them. Places can have different prices in the same half-hour ([nodal pricing](/explainers/nodal-pricing/)), and a full line is what splits them ([transmission constraints](/explainers/transmission-constraints/)).
 
 Cleared offers, the offers the market accepted, say how many megawatts each one supplied, but not the price on each offer. They show who generated, not who set the wholesale price.

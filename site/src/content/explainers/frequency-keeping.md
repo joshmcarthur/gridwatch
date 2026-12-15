@@ -11,4 +11,4 @@ Instantaneous reserve is a different service: spare capacity held ready in case 
 
 ## A more technical explanation
 
-A small mismatch between generation and demand shows up as a small change in frequency. Frequency keeping plants raise or lower output continuously to correct that. Instantaneous reserve sits unused until a large trip. [Instantaneous reserves](/explainers/instantaneous-reserves/) describes how this works.
+A small mismatch between generation and demand shows up as a small change in frequency. Frequency keeping plants raise or lower output continuously to correct that. Instantaneous reserve sits unused until a large trip ([instantaneous reserves](/explainers/instantaneous-reserves/)).

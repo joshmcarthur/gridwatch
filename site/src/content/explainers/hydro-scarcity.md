@@ -15,4 +15,4 @@ Hydro is stored energy. Operators choose when to run water today against keeping
 
 A spike can still happen when the lakes are full: a still evening, a full Cook Strait cable, or tight reserve can lift the price while there is plenty of water in the lakes.
 
-A day's hydro share says nothing about how full the lakes were. Wind is another fuel that moves with the weather: [wind and wholesale prices](/explainers/wind/). A more expensive plant can set the price when hydro is held back: [what makes a generator marginal](/explainers/marginal-generator/). [About](/about/) has a short note on dry years.
+A day's hydro share says nothing about how full the lakes were. Wind generation changes with the weather too ([wind and wholesale prices](/explainers/wind/)). When hydro is held back, a more expensive plant can set the price ([what makes a generator marginal](/explainers/marginal-generator/)). [About](/about/) has a short note on dry years.

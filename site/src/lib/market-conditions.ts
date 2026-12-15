@@ -233,8 +233,7 @@ const EXTRA_LEAD_METRICS: Metric[] = [
     id: "reserves",
     label: "Reserve prices",
     section: "reserves",
-    subject:
-      "Reserve prices (the cost of keeping spare generating capacity ready) were",
+    subject: "Reserve prices were",
     metric: meanReservePrice,
     change: null,
   },

@@ -579,32 +579,10 @@ export function dayBeats(day: SiteDay): DayStory {
     sent !== null &&
     sent !== undefined
   ) {
-    // What the sending island exported is what left; the other island's import is what
-    // arrived after the cable's losses. Say both, so the beat agrees with half-hourly views.
-    const north = sent <= 0;
-    const northIsland = day.sankey?.islands.find(
-      (island) => island.island === "NI",
-    );
-    const northImport = northIsland?.hvdc_import_megawatt_hours ?? null;
-    const left = north ? -sent : northImport === null ? null : -northImport;
-    const arrived = north ? northImport : sent;
-    const sender = north ? "The South Island" : "The North Island";
-    const receiver = north ? "the North Island" : "the South Island";
-    const made = `The South Island made ${whole.format(south.generation_megawatt_hours)} MWh against an estimated demand of ${whole.format(south.load_megawatt_hours)} MWh`;
-    const bothKnown =
-      left !== null && left > 0 && arrived !== null && arrived > 0;
-    const parts = north
-      ? [
-          bothKnown
-            ? `${made} and sent ${whole.format(left)} MWh north on the cable, of which ${whole.format(arrived)} MWh reached the North Island.`
-            : `${made} and sent ${whole.format(-sent)} MWh north on the cable.`,
-        ]
-      : [
-          `${made}.`,
-          bothKnown
-            ? `${sender} sent ${whole.format(left)} MWh south on the cable, of which ${whole.format(arrived)} MWh reached ${receiver}.`
-            : `${whole.format(sent)} MWh reached ${receiver} on the cable.`,
-        ];
+    // The totals sentence above the map already says what the cable sent and what arrived.
+    const parts = [
+      `The South Island generated ${whole.format(south.generation_megawatt_hours)} MWh against an estimated demand of ${whole.format(south.load_megawatt_hours)} MWh.`,
+    ];
     if (cheaperLine) parts.push(cheaperLine);
     beats.push(
       beat(
@@ -685,7 +663,9 @@ export function dayBeats(day: SiteDay): DayStory {
         : peakClause
           ? `${peakClause.charAt(0).toUpperCase()}${peakClause.slice(1)}.`
           : null;
-  const lede = [opening, cheaperLine]
+  // The cable beat carries the cheaper line when there is one, so the lede doesn't repeat it.
+  const hasCableBeat = beats.some((b) => b.rule === "cable");
+  const lede = [opening, hasCableBeat ? null : cheaperLine]
     .filter((part): part is string => part !== null)
     .join(" ");
 

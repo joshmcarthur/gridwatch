@@ -55,7 +55,7 @@ test("a scarcity episode names the peak, the place, the time and reserve prices"
       day,
     ),
   ).toBe(
-    "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu reached 330c per kWh, compared with about 15c on recent days. North Island reserve prices reached 215c per kWh, compared with about 1.2c on recent days.",
+    "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu reached 330c per kWh, up from about 15c on recent days. North Island reserve prices reached 215c per kWh, up from about 1.2c on recent days.",
   );
 });
 
@@ -81,7 +81,33 @@ test("a singleton price high does not say at the same time", () => {
       day,
     ),
   ).toBe(
-    "From 4:00pm to 6:30pm, wholesale prices at Benmore reached 8.0c per kWh, compared with about 4.0c on recent days.",
+    "From 4:00pm to 6:30pm, wholesale prices at Benmore reached 8.0c per kWh, up from about 4.0c on recent days.",
+  );
+});
+
+test("a falling price says down from recent days", () => {
+  expect(
+    episodeHeadline(
+      {
+        observation_types: ["price_low"],
+        islands: ["SI"],
+        member_count: 1,
+        start_utc: "2026-06-01T04:00:00Z",
+        end_utc: "2026-06-01T06:30:00Z",
+        highlights: [
+          highlight({
+            observation_type: "price_low",
+            point_of_connection: "BEN2201",
+            island: "SI",
+            measured_value: 1,
+            baseline_value: 40,
+          }),
+        ],
+      },
+      day,
+    ),
+  ).toBe(
+    "From 4:00pm to 6:30pm, wholesale prices at Benmore fell to 0.1c per kWh, down from about 4.0c on recent days.",
   );
 });
 
@@ -107,7 +133,7 @@ test("a price-gap episode names both places", () => {
       day,
     ),
   ).toBe(
-    "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu and Benmore were 273c per kWh apart, compared with about 8.0c on recent days.",
+    "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu and Benmore were 273c per kWh apart, up from about 8.0c on recent days.",
   );
 });
 
