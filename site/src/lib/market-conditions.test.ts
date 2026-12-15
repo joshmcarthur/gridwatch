@@ -1,5 +1,11 @@
 import type { SiteDay, SiteIndex } from "@gridwatch/publisher/site-contract";
-import { expect, test } from "vitest";
+import { dayBeats } from "@gridwatch/publisher/story/day-beats.ts";
+import { episodeHeadline } from "@gridwatch/publisher/story/episode-copy.ts";
+import { describe, expect, test } from "vitest";
+import july27 from "../../fixtures/days/2026-07-27.json";
+import sept26 from "../../fixtures/days/2026-09-26.json";
+import sept27 from "../../fixtures/days/2026-09-27.json";
+import oct29 from "../../fixtures/days/2026-10-29.json";
 import { pageLead } from "./daily-page.ts";
 import {
   dayContext,
@@ -15,6 +21,7 @@ import {
   rankAgainstEarlier,
   recentDays,
   shortDayLabel,
+  weekLines,
 } from "./market-conditions.ts";
 import { loadSiteDay, loadSiteIndex } from "./site-data.ts";
 
@@ -774,4 +781,45 @@ test("groupRecentDays joins runs of the same finding and keeps breaks", () => {
 
 test("shortDayLabel is a compact weekday and date", () => {
   expect(shortDayLabel("2026-11-21")).toMatch(/Sat.*21.*Nov/);
+});
+
+describe("weekLines", () => {
+  const fixtures = [july27, sept26, sept27, oct29] as unknown as SiteDay[];
+
+  // Catches: a week row that hides a flagged stretch behind the week's highest price.
+  test("a flagged stretch wins over a price that ranks first in the week", () => {
+    const lines = weekLines(fixtures);
+    const july = fixtures[0] as SiteDay;
+    const first = july.episodes?.items[0];
+    if (!first) throw new Error("The 27 July fixture has no flagged stretch");
+    expect(episodeHeadline(first, july)).toContain(lines[0] ?? "-");
+  });
+
+  // Catches: rows that give a number with no sign of how it compares with the other days.
+  test("the day that holds a first place this week says so", () => {
+    const unflagged = fixtures.map((day) => {
+      const copy = structuredClone(day);
+      delete copy.episodes;
+      return copy;
+    });
+    const lines = weekLines(unflagged);
+    expect(lines.some((line) => /this week$/.test(line ?? ""))).toBe(true);
+    expect(new Set(lines).size).toBe(lines.length);
+  });
+
+  // Catches: a flagged stretch that fills a row with several sentences.
+  test("a flagged row keeps only the first sentence", () => {
+    const lines = weekLines(fixtures);
+    expect(lines[2]).toMatch(/^From 4:30pm to 10:00pm, .*recent days$/);
+    expect(lines[2]).not.toContain(". ");
+  });
+
+  // Catches: an empty row for a day with neither prices nor generation.
+  test("a day with no prices and no generation falls back to its headline", () => {
+    const bare = structuredClone(oct29) as unknown as SiteDay;
+    bare.prices.state = "missing";
+    bare.generation.state = "missing";
+    const lines = weekLines([...fixtures.slice(0, 3), bare]);
+    expect(lines[3]).toBe(dayBeats(bare).headline);
+  });
 });

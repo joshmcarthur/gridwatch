@@ -49,9 +49,14 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toMatch(/Sun, 27 Sept/);
     expect(html).toContain('href="/2026/09/27/"');
     expect(html).not.toMatch(/observatory/i);
+    // Each of the last 7 days has its own row: a link to the day, then what stood out (ADR-0032).
     expect(html).toMatch(
-      /<ol class="days-inline[^"]*" aria-label="The last 7 days"/,
+      /<ol class="week-days[^"]*" aria-label="The last 7 days"/,
     );
+    expect(html).toMatch(
+      /href="\/2026\/07\/27\/"[^>]*>Mon, 27 Jul<\/a><\/span><span class="week-headline"[^>]*>From 5:00pm to 8:30pm, high wholesale prices/,
+    );
+    expect(html).toMatch(/>Wind reached 1,040 MW at 9:00pm</);
     expect(html).toMatch(/<h3[^>]*>In the last 7 days<\/h3>/);
     expect(html).toContain(
       "Benmore stayed cheaper than Ōtāhuhu all week, and hydro made most",

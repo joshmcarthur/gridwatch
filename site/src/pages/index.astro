@@ -10,6 +10,7 @@ import {
   marketConditionCards,
   recentDays,
   shortDayLabel,
+  weekLines,
 } from "../lib/market-conditions";
 import { nodalMapView, PRICE_BANDS, renderMapSvg } from "../lib/nodal-map";
 import {
@@ -37,6 +38,19 @@ const update = latestMarketUpdate(index, loadDay);
 const cards = marketConditionCards(index, loadDay);
 const recent = recentDays(index);
 const week = recent.slice(0, 7);
+// Each of the last 7 days gets a row with what stood out against the rest of the week (ADR-0032).
+const weekLine = weekLines(week.map((day) => loadDay(day.date)));
+const headlineOf = (date: string) => dayBeats(loadDay(date)).headline;
+// Mark the lead day in the list only when a newer, incomplete day sits above it.
+const leadIsNewest = week[0]?.date === update.date;
+// When generation is late for the lead day, the latest day with generation gets its own row.
+const fullDayDate = update.generationLag?.latest
+  ? index.latest_complete_sections.generation
+  : null;
+const fullDay =
+  fullDayDate && update.generationLag?.latest
+    ? { ...update.generationLag.latest, headline: headlineOf(fullDayDate) }
+    : null;
 const earlier = recent.slice(7);
 const episodes = recentEpisodes(index, loadDay);
 const events = recentEvents(index, loadDay);
@@ -89,19 +103,7 @@ const mapSvg = mapView
           <p class="lede">{story?.lede ?? update.summary}</p>
         )}
         {update.generationLag ? (
-          <p class="note">
-            {update.generationLag.text}
-            {update.generationLag.latest ? (
-              <>
-                {" "}
-                Latest complete generation day:{" "}
-                <a href={update.generationLag.latest.href}>
-                  {update.generationLag.latest.label}
-                </a>
-                .
-              </>
-            ) : null}
-          </p>
+          <p class="note">{update.generationLag.text}</p>
         ) : null}
         {update.href ? (
           <p>
@@ -116,15 +118,32 @@ const mapSvg = mapView
             {index.week ? (
               <AiWriteup text={index.week.text} sources={weekSources(index.week)} />
             ) : null}
-            <ol class="days-inline" aria-label="The last 7 days">
-              {week.map((day) => (
-                <li>
-                  <a href={day.href}>{shortDayLabel(day.date)}</a>
-                  {day.complete ? null : (
-                    <span class="incomplete" title="Some files for this day are missing">
-                      *<span class="visually-hidden"> (incomplete)</span>
-                    </span>
-                  )}
+            {fullDay ? (
+              <p class="week-day full-day">
+                <span class="week-dates">
+                  <a href={fullDay.href}>{fullDay.label}</a>
+                </span>
+                <span class="week-headline">
+                  <span class="full-day-label">Latest day with generation numbers.</span>{" "}
+                  {fullDay.headline ?? ""}
+                </span>
+              </p>
+            ) : null}
+            <ol class="week-days" aria-label="The last 7 days">
+              {week.map((day, position) => (
+                <li class="week-day">
+                  <span class="week-dates">
+                    <a href={day.href}>{shortDayLabel(day.date)}</a>
+                    {day.complete ? null : (
+                      <span class="incomplete" title="Some files for this day are missing">
+                        *<span class="visually-hidden"> (incomplete)</span>
+                      </span>
+                    )}
+                    {!leadIsNewest && day.date === update.date ? (
+                      <span class="shown-above"> (shown above)</span>
+                    ) : null}
+                  </span>
+                  <span class="week-headline">{weekLine[position] ?? ""}</span>
                 </li>
               ))}
             </ol>
@@ -401,19 +420,54 @@ const mapSvg = mapView
     font-size: var(--text-body);
   }
 
-  .days-inline {
+  .week-days {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-2);
+    flex-direction: column;
   }
 
-  .days-inline li + li::before {
-    content: "·";
-    margin-right: var(--space-2);
+  .week-day {
+    margin: 0;
+    padding: var(--space-2) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .week-days .week-day:last-child {
+    border-bottom: 0;
+  }
+
+  @media (min-width: 40rem) {
+    .week-day {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+
+  .week-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .full-day-label {
+    font-weight: 700;
+  }
+
+  .full-day {
+    border-left: 3px solid var(--color-caution);
+    padding-left: var(--space-3);
+  }
+
+  .shown-above {
+    font-weight: 400;
     color: var(--color-ink-muted);
+    font-size: var(--text-label);
   }
 
   .incomplete {
