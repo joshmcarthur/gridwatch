@@ -71,7 +71,7 @@ Each node in `EVIDENCE_CONFIG.namedEnergyNodes` also gets its highest peak-perio
 - One new module, one script, no new dependency, no change to the registry, the contract, `export.ts` or `datasets.ts`.
 - A package is only as good as the lake. A day without hydro, load or HVDC gold gives `missing` entries and no claims for them.
 - A real lake has no episode for 27 July 2026 until the detectors run on a backfill. The package is proven on a synthetic lake until then. A run on real data needs a hand-written `episodes` row.
-- Changing a claim, a rule or a config value needs a `BUILDER_VERSION` bump. Changing the shape needs an `EVIDENCE_SCHEMA_VERSION` bump. `BUILDER_VERSION` is 4 after [#223](https://github.com/joshmcarthur/gridwatch/issues/223) added plant `generation_low` to `related_observations`.
+- Changing a claim, a rule or a config value needs a `BUILDER_VERSION` bump. Changing the shape needs an `EVIDENCE_SCHEMA_VERSION` bump. `BUILDER_VERSION` is 5 after claim labels changed to place names and clock times (event pages publish them). It was 4 after [#223](https://github.com/joshmcarthur/gridwatch/issues/223) added plant `generation_low` to `related_observations`.
 
 ## Owner questions
 

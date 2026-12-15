@@ -1,4 +1,7 @@
 import { lit } from "../silver/common.ts";
+import { FUEL_LABELS } from "../story/generation-mix.ts";
+import { placeName } from "../story/price-regions.ts";
+import { periodClockRange } from "../trading-time.ts";
 import { ISLANDS, listSql } from "./common.ts";
 import type {
   Claim,
@@ -52,6 +55,26 @@ export interface ClaimContext {
   present: (table: string) => boolean;
   claim: (input: ClaimInput) => void;
 }
+
+/**
+ * Claim labels are published on event pages and sent to the model, so they follow site-copy.md:
+ * place names and clock times, not point-of-connection codes or trading-period numbers.
+ */
+const ISLAND_LABEL: Record<string, string> = {
+  NI: "North Island",
+  SI: "South Island",
+};
+const RESERVE_LABEL: Record<string, string> = {
+  FIR: "Fast reserve (6 seconds)",
+  SIR: "Slow reserve (60 seconds)",
+};
+const islandLabel = (island: string): string => ISLAND_LABEL[island] ?? island;
+const reserveLabel = (reserveClass: string): string =>
+  RESERVE_LABEL[reserveClass] ?? reserveClass;
+const fuelName = (fuel: string): string =>
+  (FUEL_LABELS as Record<string, string>)[fuel]?.toLowerCase() ?? fuel;
+const clock = (c: ClaimContext, period: number): string =>
+  periodClockRange(c.date, period);
 
 export const num = (value: unknown): number | null =>
   value === null || value === undefined ? null : Number(value);
@@ -135,14 +158,14 @@ export async function priceClaims(
       c.claim({
         ...common,
         id: `price.${id}.p${period}`,
-        label: `Period price at ${id}, period ${period} (time-weighted mean of dispatch publishes)`,
+        label: `Half-hour price at ${placeName(id)}, ${clock(c, period)} (average of the prices published in that half-hour)`,
         value: price,
         unit: "$/MWh",
       });
       c.claim({
         ...common,
         id: `price_max.${id}.p${period}`,
-        label: `Highest dispatch publish at ${id} inside period ${period}`,
+        label: `Highest single price published at ${placeName(id)}, ${clock(c, period)}`,
         value: maxPrice,
         unit: "$/MWh",
         note: "The period price is a mean. This is the highest single publish.",
@@ -174,7 +197,7 @@ export async function spreadClaims(
       if (row === undefined || spread === null) continue;
       c.claim({
         id: `spread.${key}.p${period}`,
-        label: `Price spread ${a} minus ${b}, period ${period}`,
+        label: `Price spread, ${placeName(a)} minus ${placeName(b)}, ${clock(c, period)}`,
         value: spread,
         unit: "$/MWh",
         table: "price_spreads",
@@ -229,14 +252,14 @@ export async function reserveClaims(
         c.claim({
           ...common,
           id: `reserve.${reserveClass}.${island}.p${period}`,
-          label: `${reserveClass} reserve price, ${island}, period ${period}`,
+          label: `${reserveLabel(reserveClass)} price, ${islandLabel(island)}, ${clock(c, period)}`,
           value: price,
           unit: "$/MWh",
         });
         c.claim({
           ...common,
           id: `reserve_max.${reserveClass}.${island}.p${period}`,
-          label: `Highest ${reserveClass} reserve publish, ${island}, period ${period}`,
+          label: `Highest ${reserveLabel(reserveClass).toLowerCase()} price published, ${islandLabel(island)}, ${clock(c, period)}`,
           value: maxPrice,
           unit: "$/MWh",
         });
@@ -277,7 +300,7 @@ export async function generationClaims(c: ClaimContext): Promise<{
       if (row === undefined || mw === null) continue;
       c.claim({
         id: `generation.fuel.${fuel}.${island}.p${period}`,
-        label: `Average generation, ${fuel}, ${island}, period ${period}`,
+        label: `Average generation, ${fuelName(fuel)}, ${islandLabel(island)}, ${clock(c, period)}`,
         value: mw,
         unit: "MW",
         table: "generation_by_fuel_period",
@@ -330,7 +353,7 @@ export async function generationClaims(c: ClaimContext): Promise<{
       if (row === undefined || mw === null) continue;
       c.claim({
         id: `generation.plant.${id}.p${c.peak}`,
-        label: `Average generation, plant ${id}, period ${c.peak}`,
+        label: `Average generation, plant ${id}, ${clock(c, c.peak)}`,
         value: mw,
         unit: "MW",
         table: "generation_by_plant_period",
@@ -380,14 +403,14 @@ export async function hvdcClaims(
     c.claim({
       ...common,
       id: `hvdc.mw.p${c.peak}`,
-      label: `HVDC transfer received in the North Island, period ${c.peak}`,
+      label: `Electricity arriving in the North Island on the Cook Strait cable, ${clock(c, c.peak)}`,
       value: peakMw,
       unit: "MW",
     });
     c.claim({
       ...common,
       id: `hvdc.direction.p${c.peak}`,
-      label: `HVDC direction, period ${c.peak}`,
+      label: `Direction of the Cook Strait cable, ${clock(c, c.peak)}`,
       value: String(peakRow.direction),
       unit: "direction",
     });
@@ -405,7 +428,7 @@ export async function hvdcClaims(
     );
     c.claim({
       id: "hvdc.window_peak_mw",
-      label: `Highest 30-minute HVDC transfer in the window (period ${top.period})`,
+      label: `Highest half-hour flow on the Cook Strait cable in the window (${clock(c, top.period)})`,
       value: top.mw,
       unit: "MW",
       table: "hvdc_transfer_period",
@@ -417,7 +440,7 @@ export async function hvdcClaims(
     });
     c.claim({
       id: "hvdc.window_mean_mw",
-      label: "Mean HVDC transfer over the window",
+      label: "Average flow on the Cook Strait cable over the window",
       value: values.reduce((sum, item) => sum + item.mw, 0) / values.length,
       unit: "MW",
       table: "hvdc_transfer_period",
@@ -458,7 +481,7 @@ export async function loadClaims(c: ClaimContext): Promise<{
     if (row === undefined || mw === null) continue;
     c.claim({
       id: `load.${island}.p${c.peak}`,
-      label: `Modelled load, ${island}, period ${c.peak}`,
+      label: `Estimated demand, ${islandLabel(island)}, ${clock(c, c.peak)}`,
       value: mw,
       unit: "MW",
       table: "grid_load_period",
@@ -474,7 +497,7 @@ export async function loadClaims(c: ClaimContext): Promise<{
   if (ni !== undefined && si !== undefined)
     c.claim({
       id: `load.national.p${c.peak}`,
-      label: `Modelled load, both islands, period ${c.peak}`,
+      label: `Estimated demand, both islands, ${clock(c, c.peak)}`,
       value: Number(ni.value) + Number(si.value),
       unit: "MW",
       table: "grid_load_period",
@@ -505,7 +528,7 @@ export async function loadClaims(c: ClaimContext): Promise<{
     if (row === undefined || mw === null) continue;
     c.claim({
       id: `balance_residual.${island}.p${c.peak}`,
-      label: `Modelled energy-balance residual, ${island}, period ${c.peak}`,
+      label: `Estimated energy-balance residual, ${islandLabel(island)}, ${clock(c, c.peak)}`,
       value: mw,
       unit: "MW",
       table: "energy_balance_period",
@@ -573,7 +596,7 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
         c.claim({
           ...common,
           id: `day.price_mean.${id}`,
-          label: `Mean of the period prices at ${id} for the day`,
+          label: `Average of the half-hour prices at ${placeName(id)} for the day`,
           value: mean,
           unit: "$/MWh",
         });
@@ -581,7 +604,7 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
         c.claim({
           ...common,
           id: `day.price_max.${id}`,
-          label: `Highest dispatch publish at ${id} for the day`,
+          label: `Highest single price published at ${placeName(id)} for the day`,
           value: max,
           unit: "$/MWh",
           note: "An extremum of dispatch publishes, not of period prices.",
@@ -607,7 +630,7 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
         c.claim({
           ...common,
           id: `distribution.median.p${c.peak}`,
-          label: `Median period price over all priced points of connection, period ${c.peak}`,
+          label: `Median half-hour price across all places with a wholesale price, ${clock(c, c.peak)}`,
           value: median,
           unit: "$/MWh",
         });
@@ -615,7 +638,7 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
         c.claim({
           ...common,
           id: `distribution.max.p${c.peak}`,
-          label: `Highest period price over all priced points of connection, period ${c.peak}`,
+          label: `Highest half-hour price across all places with a wholesale price, ${clock(c, c.peak)}`,
           value: max,
           unit: "$/MWh",
           note: "Gold does not keep which point of connection it was.",
@@ -624,7 +647,7 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
         c.claim({
           ...common,
           id: `distribution.poc_count.p${c.peak}`,
-          label: `Points of connection with a period price, period ${c.peak}`,
+          label: `Places with a wholesale price, ${clock(c, c.peak)}`,
           value: count,
           unit: "count",
         });
@@ -645,7 +668,7 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
       const id = `day.generation.${fuel}.mwh`;
       c.claim({
         id,
-        label: `Metered generation for the day, ${fuel}, all islands`,
+        label: `Metered generation for the day, ${fuelName(fuel)}, both islands`,
         value: mwh,
         unit: "MWh",
         table: "generation_by_fuel_day",
@@ -661,7 +684,8 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
     if (primary > 0 && primaryIds.includes("day.generation.hydro.mwh"))
       c.claim({
         id: "day.generation.hydro_share",
-        label: "Hydro share of primary energy for the day (battery excluded)",
+        label:
+          "Hydro share of electricity generated over the day, not counting batteries",
         value: (hydro / primary) * 100,
         unit: "%",
         table: "generation_by_fuel_day",
@@ -689,7 +713,8 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
         c.claim({
           ...common,
           id: "day.hvdc.received_mwh",
-          label: "HVDC energy received in the North Island for the day",
+          label:
+            "Electricity arriving in the North Island on the Cook Strait cable over the day",
           value: mwh,
           unit: "MWh",
         });
@@ -697,7 +722,7 @@ export async function dayClaims(c: ClaimContext): Promise<void> {
         c.claim({
           ...common,
           id: "day.hvdc.average_mw",
-          label: "HVDC average transfer for the day",
+          label: "Average flow on the Cook Strait cable over the day",
           value: mw,
           unit: "MW",
           note: HVDC_NOTE,
@@ -808,14 +833,14 @@ async function namedEnergyClaims(c: ClaimContext): Promise<void> {
     c.claim({
       ...common,
       id: `${base}.max_publish`,
-      label: `Highest dispatch energy publish at ${node} in period ${c.peak}`,
+      label: `Highest single wholesale price published at ${placeName(node)}, ${clock(c, c.peak)}`,
       value: peak.price,
       unit: "$/MWh",
     });
     c.claim({
       ...common,
       id: `${base}.seconds`,
-      label: `Seconds from the highest ${node} dispatch energy publish to the next publish of that node`,
+      label: `Seconds until ${placeName(node)} published its next price after the highest one`,
       value: peak.seconds_to_next_publish,
       unit: "s",
       note: PUBLISH_END_NOTE,
@@ -838,8 +863,8 @@ export async function dispatchClaims(
     sir: null,
   };
   for (const [kind, table, label] of [
-    ["energy", "dispatch_energy_prices", "dispatch energy price"],
-    ["sir", "dispatch_reserve_prices", "SIR dispatch price"],
+    ["energy", "dispatch_energy_prices", "wholesale price"],
+    ["sir", "dispatch_reserve_prices", "slow reserve price"],
   ] as const) {
     if (!c.present(table)) continue;
     const peak = await publishPeak(c, table, kind);
@@ -856,28 +881,28 @@ export async function dispatchClaims(
     c.claim({
       ...common,
       id: `${base}.max_publish.p${c.peak}`,
-      label: `Highest ${label} publish in period ${c.peak}`,
+      label: `Highest ${label} published, ${clock(c, c.peak)}`,
       value: peak.price,
       unit: "$/MWh",
     });
     c.claim({
       ...common,
       id: `${base}.max_publish_node.p${c.peak}`,
-      label: `Node of the highest ${label} publish, period ${c.peak}`,
+      label: `Place of the highest ${label} published, ${clock(c, c.peak)}`,
       value: peak.node,
       unit: "node",
     });
     c.claim({
       ...common,
       id: `${base}.max_publish_time.p${c.peak}`,
-      label: `Time of the highest ${label} publish, period ${c.peak}`,
+      label: `Time of the highest ${label} published, ${clock(c, c.peak)}`,
       value: peak.time_utc,
       unit: "UTC",
     });
     c.claim({
       ...common,
       id: `${base}.max_publish_seconds.p${c.peak}`,
-      label: `Seconds from the highest ${label} publish to the next publish of that node`,
+      label: `Seconds until that place published its next price after the highest ${label}`,
       value: peak.seconds_to_next_publish,
       unit: "s",
       note: PUBLISH_END_NOTE,
@@ -886,7 +911,7 @@ export async function dispatchClaims(
       c.claim({
         ...common,
         id: `${base}.nodes_ge_${limit}.p${c.peak}`,
-        label: `Nodes with a ${label} publish of $${Number(limit).toLocaleString("en-NZ")} or more in period ${c.peak}`,
+        label: `Places with a ${label} of $${Number(limit).toLocaleString("en-NZ")} or more published, ${clock(c, c.peak)}`,
         value: count,
         unit: "count",
         note: "Counted over the whole period, not at one instant.",
@@ -914,7 +939,7 @@ export function derivedClaims(c: ClaimContext): void {
       const id = `generation.thermal.NI.p${period}`;
       c.claim({
         id,
-        label: `Thermal generation (${c.config.thermalFuels.join(" + ")}), NI, period ${period}`,
+        label: `Thermal generation (${c.config.thermalFuels.map(fuelName).join(" and ")}), North Island, ${clock(c, period)}`,
         value: claims.reduce((sum, part) => sum + Number(part.value), 0),
         unit: "MW",
         table: "generation_by_fuel_period",
@@ -931,7 +956,7 @@ export function derivedClaims(c: ClaimContext): void {
     if (from !== undefined && to !== undefined && start && end)
       c.claim({
         id: "generation.thermal_ramp.NI",
-        label: `Rise in NI thermal generation from period ${c.rampStart} to period ${c.peak}`,
+        label: `Rise in North Island thermal generation from ${clock(c, c.rampStart)} to ${clock(c, c.peak)}`,
         value: Number(end.value) - Number(start.value),
         unit: "MW",
         table: "generation_by_fuel_period",
@@ -949,7 +974,7 @@ export function derivedClaims(c: ClaimContext): void {
   if (spread !== undefined && direction !== undefined)
     c.claim({
       id: `separation.OTA2201-BEN2201.hvdc_north.p${c.peak}`,
-      label: `OTA2201 dearer than BEN2201 while the HVDC link carried power north, period ${c.peak}`,
+      label: `Ōtāhuhu more expensive than Benmore while the Cook Strait cable ran north, ${clock(c, c.peak)}`,
       value: Number(spread.value) > 0 && direction.value === "north",
       unit: "boolean",
       table: "price_spreads",
