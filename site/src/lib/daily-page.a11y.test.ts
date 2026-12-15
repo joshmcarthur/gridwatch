@@ -60,6 +60,16 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).not.toMatch(/trading day|grouped readings|dataset/i);
     expect(html).not.toMatch(/overlapped|grid load|regional price gap/i);
     expect(html).toContain("Words on this page");
+    // Catches: blocks after <summary> that lose their gaps, because only a wrapper gets them.
+    const body = html.indexOf('class="numbers-body');
+    expect(body).toBeGreaterThan(html.indexOf('id="numbers"'));
+    for (const block of [
+      'class="jump"',
+      'class="chart-grid',
+      'class="plants',
+    ]) {
+      expect(html.indexOf(block)).toBeGreaterThan(body);
+    }
     // Catches: a jump link at the top of the charts and tables that goes nowhere.
     const jump =
       html.match(/<nav class="jump"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";

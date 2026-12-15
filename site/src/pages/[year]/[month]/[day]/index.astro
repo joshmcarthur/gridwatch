@@ -126,6 +126,7 @@ const eventLink = firstEvent
     <details class="slot numbers" id="numbers">
       <summary>Charts and tables for this day</summary>
 
+      <div class="numbers-body">
       {
         day.episodes && day.episodes.items.length > 0 ? (
           <section aria-labelledby="detected-episodes">
@@ -182,6 +183,7 @@ const eventLink = firstEvent
       </div>
 
       <FuelPlants day={day} />
+      </div>
     </details>
 
     <nav class="days" aria-label="Other days">
@@ -384,6 +386,13 @@ const eventLink = firstEvent
     gap: var(--space-6);
   }
 
+  /* Content after <summary> sits in one box in current browsers, so the gaps live here. */
+  .numbers-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+  }
+
   .numbers section {
     display: flex;
     flex-direction: column;
@@ -393,6 +402,16 @@ const eventLink = firstEvent
   .numbers h3 {
     margin: 0;
     font-size: var(--text-heading);
+  }
+
+  /* With the section gap, 1.5rem between a heading and its chart. */
+  .numbers section > h3 {
+    margin-bottom: var(--space-2);
+  }
+
+  .numbers-body > :global(.plants) {
+    border-top: 1px solid var(--color-rule);
+    padding-top: var(--space-5);
   }
 
   .jump {
@@ -414,13 +433,24 @@ const eventLink = firstEvent
   .chart-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6) var(--space-5);
+    gap: var(--space-7);
     align-items: start;
   }
 
   @media (min-width: 64rem) {
     .chart-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chart-grid > section {
+      border-top: 1px solid var(--color-rule);
+      padding-top: var(--space-5);
+    }
+
+    /* The chart rules already mark where the jump links end. */
+    .jump {
+      border-bottom: 0;
+      padding-bottom: 0;
     }
 
     /* Two days side by side need the whole width. */
