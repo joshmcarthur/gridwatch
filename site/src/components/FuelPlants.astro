@@ -8,6 +8,10 @@ interface Props {
 
 const { day } = Astro.props;
 const view = fuelPlants(day);
+// Each fuel shows its largest plants. The rest sit in a disclosure under the table.
+const TOP_PLANTS = 5;
+const moreLabel = (count: number, label: string) =>
+  `Show ${count} more ${label.toLowerCase()} ${count === 1 ? "plant" : "plants"}`;
 ---
 
 {
@@ -18,6 +22,7 @@ const view = fuelPlants(day);
         How much each <a href="#word-plant">plant</a> generated on this day, in{" "}
         <a href="#word-megawatt-hour">megawatt-hours</a>, grouped by fuel.
       </p>
+      <div class="fuel-grid">
       {
         view.tables.map((table) => (
           <section class="fuel" aria-labelledby={`fuel-plants-heading-${table.fuel}`}>
@@ -40,7 +45,7 @@ const view = fuelPlants(day);
                     </thead>
                     <tbody>
                       {
-                        table.plants.map((plant) => (
+                        table.plants.slice(0, TOP_PLANTS).map((plant) => (
                           <tr>
                             <th scope="row">{plant.name}</th>
                             <td>{plant.island}</td>
@@ -50,12 +55,38 @@ const view = fuelPlants(day);
                       }
                     </tbody>
                   </table>
+                  {table.plants.length > TOP_PLANTS ? (
+                    <details class="more">
+                      <summary>
+                        {moreLabel(table.plants.length - TOP_PLANTS, table.label)}
+                      </summary>
+                      <table aria-label={`More ${table.label.toLowerCase()} plants on this day`}>
+                        <thead>
+                          <tr>
+                            <th scope="col">Plant</th>
+                            <th scope="col">Island</th>
+                            <th scope="col">Megawatt-hours</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {table.plants.slice(TOP_PLANTS).map((plant) => (
+                            <tr>
+                              <th scope="row">{plant.name}</th>
+                              <td>{plant.island}</td>
+                              <td>{plant.megawatt_hours}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </details>
+                  ) : null}
                 </div>
               )
             }
           </section>
         ))
       }
+      </div>
     </div>
   )
 }
@@ -67,7 +98,29 @@ const view = fuelPlants(day);
     gap: var(--space-4);
   }
 
+  .fuel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .more {
+    margin-top: var(--space-2);
+  }
+
+  .more > summary {
+    cursor: pointer;
+    font-size: var(--text-label);
+    font-weight: 700;
+  }
+
+  .more table {
+    margin-top: var(--space-2);
+  }
+
   .fuel {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -119,5 +172,10 @@ const view = fuelPlants(day);
 
   tbody th {
     font-weight: 400;
+    white-space: normal;
+  }
+
+  table {
+    width: 100%;
   }
 </style>

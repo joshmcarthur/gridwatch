@@ -25,6 +25,7 @@ import {
   episodeHeadline,
 } from "@gridwatch/publisher/story/episode-copy.ts";
 import { eventAnchor, eventsOnDay } from "../../../../lib/event-page";
+import { fuelPlants } from "../../../../lib/fuel-plants";
 import { leadFact } from "../../../../lib/market-conditions";
 import {
   formatTradingDate,
@@ -51,6 +52,16 @@ const gap = gapNote(day);
 const neighbours = neighbouringDays(index, date);
 const months = monthGroups(index);
 const publishedEvents = eventsOnDay(day);
+// Jump links at the top of the charts and tables. The plant tables only show with plant rows.
+const numberSections = [
+  { id: "generation-mix", label: "Generation" },
+  { id: "wholesale-prices", label: "Prices" },
+  { id: "reserve-prices", label: "Reserve" },
+  { id: "energy-flow", label: "Where the energy went" },
+  ...(fuelPlants(day).kind === "ready"
+    ? [{ id: "fuel-plants", label: "Plants" }]
+    : []),
+];
 // The day write-up links to the first event's full write-up, which sits in a disclosure.
 const firstEvent = publishedEvents[0];
 const eventLink = firstEvent
@@ -138,26 +149,39 @@ const eventLink = firstEvent
         ) : null
       }
 
-      <section aria-labelledby="generation-mix">
-        <h3 id="generation-mix">Generation through the day</h3>
-        <DayCompare day={day} date={date} index={index} />
-        <FuelPlants day={day} />
-      </section>
+      <nav class="jump" aria-label="Charts and tables">
+        <ul>
+          {numberSections.map((section) => (
+            <li>
+              <a href={`#${section.id}`}>{section.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-      <section aria-labelledby="wholesale-prices">
-        <h3 id="wholesale-prices">What it sold for</h3>
-        <PriceChart day={day} />
-      </section>
+      <div class="chart-grid">
+        <section aria-labelledby="generation-mix">
+          <h3 id="generation-mix">Generation through the day</h3>
+          <DayCompare day={day} date={date} index={index} />
+        </section>
 
-      <section aria-labelledby="reserve-prices">
-        <h3 id="reserve-prices">What reserve cost</h3>
-        <ReserveChart day={day} />
-      </section>
+        <section aria-labelledby="wholesale-prices">
+          <h3 id="wholesale-prices">What it sold for</h3>
+          <PriceChart day={day} />
+        </section>
 
-      <section aria-labelledby="energy-flow">
-        <h3 id="energy-flow">Where the energy went</h3>
-        <EnergySankeyChart day={day} />
-      </section>
+        <section aria-labelledby="reserve-prices">
+          <h3 id="reserve-prices">What reserve cost</h3>
+          <ReserveChart day={day} />
+        </section>
+
+        <section aria-labelledby="energy-flow">
+          <h3 id="energy-flow">Where the energy went</h3>
+          <EnergySankeyChart day={day} />
+        </section>
+      </div>
+
+      <FuelPlants day={day} />
     </details>
 
     <nav class="days" aria-label="Other days">
@@ -369,6 +393,40 @@ const eventLink = firstEvent
   .numbers h3 {
     margin: 0;
     font-size: var(--text-heading);
+  }
+
+  .jump {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .jump ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--text-label);
+    font-weight: 700;
+  }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6) var(--space-5);
+    align-items: start;
+  }
+
+  @media (min-width: 64rem) {
+    .chart-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Two days side by side need the whole width. */
+    .chart-grid > section:has([data-day-compare]:not([hidden])) {
+      grid-column: 1 / -1;
+    }
   }
 
   .turn {
