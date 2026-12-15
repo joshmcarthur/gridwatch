@@ -63,6 +63,7 @@ function page() {
   return parseHTML(`<!doctype html><html><body>
     <div data-nodal-map>
       <input id="nodal-period" type="range" min="1" max="2" value="1" />
+      <button type="button" id="nodal-play" aria-pressed="false" aria-label="Play the day"></button>
       <p id="nodal-period-label"></p>
       <p id="nodal-map-live-summary"></p>
       <svg><circle data-poc="ALB0331"><title></title></circle>
@@ -158,6 +159,18 @@ test("a beat button moves the map to its moment and marks it active", () => {
   expect(
     document.querySelector('[data-beat="0"]')?.classList.contains("active"),
   ).toBe(true);
+});
+
+test("the play button names itself Pause while playing and Play the day once stopped", () => {
+  const { document } = page();
+  bindNodalMap(document);
+  const play = document.querySelector<HTMLButtonElement>("#nodal-play");
+  play?.click();
+  expect(play?.getAttribute("aria-label")).toBe("Pause");
+  expect(play?.getAttribute("aria-pressed")).toBe("true");
+  play?.click();
+  expect(play?.getAttribute("aria-label")).toBe("Play the day");
+  expect(play?.getAttribute("aria-pressed")).toBe("false");
 });
 
 test("the island bars follow the slider", () => {

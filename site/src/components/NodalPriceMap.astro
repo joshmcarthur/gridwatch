@@ -111,8 +111,25 @@ const islandsNow = (view?.islands ?? []).map((island) => {
 
         <div class="side">
           <div class="control">
-            <label for="nodal-period">Time of day</label>
-            <p id="nodal-period-label" class="clock">{clock}</p>
+            <div class="control-head">
+              <button
+                type="button"
+                id="nodal-play"
+                aria-pressed="false"
+                aria-label="Play the day"
+              >
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+                </svg>
+              </button>
+              <div>
+                <label for="nodal-period">Time of day</label>
+                <p id="nodal-period-label" class="clock">{clock}</p>
+              </div>
+            </div>
             <input
               id="nodal-period"
               type="range"
@@ -122,9 +139,6 @@ const islandsNow = (view?.islands ?? []).map((island) => {
               step="1"
               aria-valuetext={clock}
             />
-            <button type="button" id="nodal-play" aria-pressed="false">
-              Play the day
-            </button>
           </div>
           <p id="nodal-map-live-summary" class="summary" aria-live="polite">
             {periodSummary(view, period)}
@@ -515,15 +529,43 @@ const islandsNow = (view?.islands ?? []).map((island) => {
   }
 
 
+  .control-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .control-head label {
+    display: block;
+  }
+
   #nodal-play {
-    align-self: flex-start;
-    font: inherit;
-    font-size: var(--text-label);
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    color: inherit;
     border: 1px solid var(--color-rule);
     background: var(--color-card);
-    border-radius: 999px;
-    padding: var(--space-1) var(--space-4);
+    border-radius: 0.5rem;
     cursor: pointer;
+  }
+
+  #nodal-play svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: currentColor;
+  }
+
+  #nodal-play .icon-pause,
+  #nodal-play[aria-pressed="true"] .icon-play {
+    display: none;
+  }
+
+  #nodal-play[aria-pressed="true"] .icon-pause {
+    display: block;
   }
 
   .summary {
