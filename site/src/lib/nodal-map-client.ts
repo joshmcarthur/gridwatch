@@ -328,7 +328,7 @@ export function bindNodalMap(root: ParentNode = document): void {
     if (timer !== null) clearInterval(timer);
     timer = null;
     if (play) {
-      play.textContent = "Play the day";
+      play.setAttribute("aria-label", "Play the day");
       play.setAttribute("aria-pressed", "false");
     }
   };
@@ -358,7 +358,7 @@ export function bindNodalMap(root: ParentNode = document): void {
       stop();
       return;
     }
-    play.textContent = "Pause";
+    play.setAttribute("aria-label", "Pause");
     play.setAttribute("aria-pressed", "true");
     chosen = null;
     if (reduceMotion) {
