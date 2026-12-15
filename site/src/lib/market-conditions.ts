@@ -3,6 +3,18 @@ import type {
   SiteIndex,
   SiteIndexDay,
 } from "@gridwatch/publisher/site-contract";
+import {
+  BENMORE,
+  dayBeats,
+  HAYWARDS,
+  OTAHUHU,
+} from "@gridwatch/publisher/story/day-beats.ts";
+import { episodeHeadline } from "@gridwatch/publisher/story/episode-copy.ts";
+import { generationMix } from "@gridwatch/publisher/story/generation-mix.ts";
+import {
+  clockLabeller12,
+  zonedAt,
+} from "@gridwatch/publisher/story/period-clock.ts";
 import { centsPerKwh } from "@gridwatch/publisher/story/price-regions.ts";
 import { dailyPath, pageLead } from "./daily-page.ts";
 import { formatTradingDate } from "./site-data.ts";
@@ -621,5 +633,125 @@ export function shortDayLabel(date: string): string {
     weekday: "short",
     day: "numeric",
     month: "short",
+  });
+}
+
+type WeekMetric = "peak" | "low" | "wind";
+
+interface WeekCandidate {
+  metric: WeekMetric;
+  /** Larger is more extreme: the low price is stored negated. */
+  score: number;
+  text: string;
+}
+
+const WEEK_PLACES: Array<[string, string]> = [
+  [OTAHUHU, "Ōtāhuhu"],
+  [HAYWARDS, "Haywards"],
+  [BENMORE, "Benmore"],
+];
+
+const WEEK_FIRST: Record<WeekMetric, string> = {
+  peak: "the highest this week",
+  low: "the lowest this week",
+  wind: "the most this week",
+};
+
+function weekCandidates(day: SiteDay): WeekCandidate[] {
+  const label = clockLabeller12(day);
+  const clock = (index: number) => {
+    const period = day.periods[index];
+    return period ? label(zonedAt(period.start_utc)) : "";
+  };
+  const candidates: WeekCandidate[] = [];
+  if (day.prices.state !== "missing") {
+    let peak: { value: number; at: number } | null = null;
+    let low: { value: number; at: number; place: string } | null = null;
+    for (const [poc, place] of WEEK_PLACES) {
+      const node = day.prices.nodes.find((n) => n.point_of_connection === poc);
+      node?.price.forEach((value, at) => {
+        if (value === null) return;
+        if (poc === OTAHUHU && (peak === null || value > peak.value)) {
+          peak = { value, at };
+        }
+        if (low === null || value < low.value) low = { value, at, place };
+      });
+    }
+    if (peak) {
+      const { value, at } = peak;
+      candidates.push({
+        metric: "peak",
+        score: value,
+        text: `Ōtāhuhu reached ${centsPerKwh(value)} per kWh at ${clock(at)}`,
+      });
+    }
+    if (low) {
+      const { value, at, place } = low;
+      candidates.push({
+        metric: "low",
+        score: -value,
+        text: `Prices fell to ${centsPerKwh(value)} per kWh at ${place} at ${clock(at)}`,
+      });
+    }
+  }
+  const mix = generationMix(day);
+  if (mix?.layers.some((layer) => layer.fuel === "wind")) {
+    let wind: { value: number; at: number } | null = null;
+    mix.points.forEach((point, at) => {
+      if (point.kind === "gap") return;
+      const value = point.megawatts.wind;
+      if (wind === null || value > wind.value) wind = { value, at };
+    });
+    if (wind) {
+      const { value, at } = wind;
+      candidates.push({
+        metric: "wind",
+        score: value,
+        text: `Wind reached ${energyFormat.format(Math.round(value / 10) * 10)} MW at ${clock(at)}`,
+      });
+    }
+  }
+  return candidates;
+}
+
+/** The first sentence, without its full stop, so it reads like the other rows. */
+function firstSentence(text: string): string {
+  const end = text.indexOf(". ");
+  const first = end === -1 ? text : text.slice(0, end);
+  return first.replace(/\.$/, "");
+}
+
+/**
+ * One line for each day of a week list, in the same order (ADR-0032). A flagged stretch wins, in one
+ * sentence.
+ * Otherwise the day gets its price peak, low price or wind peak, whichever ranks best against
+ * the other days. A first place says so. A day with none of these keeps its headline.
+ */
+export function weekLines(days: SiteDay[]): Array<string | null> {
+  const candidates = days.map(weekCandidates);
+  const rankOf = (candidate: WeekCandidate) =>
+    1 +
+    candidates.filter((others) =>
+      others.some(
+        (other) =>
+          other.metric === candidate.metric && other.score > candidate.score,
+      ),
+    ).length;
+  const ranked = (metric: WeekMetric) =>
+    candidates.filter((list) => list.some((c) => c.metric === metric)).length;
+  return days.map((day, position) => {
+    const flagged = day.episodes?.items[0];
+    // A flagged line can run to several sentences. The row keeps the first.
+    if (flagged) return firstSentence(episodeHeadline(flagged, day));
+    let best: { candidate: WeekCandidate; rank: number } | null = null;
+    for (const candidate of candidates[position] ?? []) {
+      const rank = rankOf(candidate);
+      if (best === null || rank < best.rank) best = { candidate, rank };
+    }
+    if (best === null) return dayBeats(day).headline;
+    const { candidate, rank } = best;
+    return rank === 1 && ranked(candidate.metric) > 1
+      ? `${candidate.text}, ${WEEK_FIRST[candidate.metric]}`
+      : candidate.text;
   });
 }

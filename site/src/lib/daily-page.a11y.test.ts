@@ -60,6 +60,57 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).not.toMatch(/trading day|grouped readings|dataset/i);
     expect(html).not.toMatch(/overlapped|grid load|regional price gap/i);
     expect(html).toContain("Words on this page");
+    // Catches: blocks after <summary> that lose their gaps, because only a wrapper gets them.
+    const body = html.indexOf('class="numbers-body');
+    expect(body).toBeGreaterThan(html.indexOf('id="numbers"'));
+    for (const block of [
+      'class="jump"',
+      'class="chart-grid',
+      'class="plants',
+    ]) {
+      expect(html.indexOf(block)).toBeGreaterThan(body);
+    }
+    // Catches: a jump link at the top of the charts and tables that goes nowhere.
+    const jump =
+      html.match(/<nav class="jump"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    const targets = [...jump.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    expect(targets).toEqual([
+      "generation-mix",
+      "wholesale-prices",
+      "reserve-prices",
+      "energy-flow",
+      "fuel-plants",
+    ]);
+    for (const id of targets) expect(html).toContain(`id="${id}"`);
+    // Catches: plants dropped when each fuel shows only its largest five.
+    const day = JSON.parse(
+      readFileSync(
+        fileURLToPath(
+          new URL("../../fixtures/days/2026-09-27.json", import.meta.url),
+        ),
+        "utf8",
+      ),
+    ) as {
+      generation: {
+        plants: Array<{
+          plant_id: string;
+          plant_name: string;
+          megawatt_hours: number;
+        }>;
+      };
+    };
+    const shown = day.generation.plants.filter(
+      (plant) => plant.megawatt_hours > 0,
+    );
+    const rows = [...html.matchAll(/<th scope="row"[^>]*>([^<]+)<\/th>/g)].map(
+      (m) => m[1],
+    );
+    for (const plant of shown) {
+      expect(rows).toContain(
+        (plant.plant_name.trim() || plant.plant_id).replaceAll("_", " "),
+      );
+    }
+    expect(html).toMatch(/<summary[^>]*>Show 28 more hydro plants<\/summary>/);
     expect(html).toContain('id="word-wholesale-price"');
     expect(html).toContain('id="word-megawatt-hour"');
     expect(html).toContain('id="word-cents-per-kwh"');
