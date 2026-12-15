@@ -62,6 +62,8 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain("Words on this page");
     expect(html).toContain('id="word-wholesale-price"');
     expect(html).toContain('id="word-megawatt-hour"');
+    expect(html).toContain('id="word-cents-per-kwh"');
+    expect(html).toContain('href="#word-cents-per-kwh"');
     expect(html).toMatch(/wholesale price/i);
     expect(html).toMatch(/household bill/);
     expect(html).toMatch(/kilowatt-hours/);
