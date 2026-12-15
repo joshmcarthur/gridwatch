@@ -325,7 +325,7 @@ test("pageLead uses the first episode line when the day has episodes", () => {
         periods: CLOCK_PERIODS,
         episodes: { items: [otahuhuHigh] },
       },
-      "Wholesale prices were one of the highest.",
+      "Wholesale prices were among the highest.",
     ),
   ).toBe(
     "From 4:00pm to 6:30pm, wholesale prices at Ōtāhuhu reached 41c per kWh, compared with about 8.0c on recent days.",
@@ -382,8 +382,8 @@ test("a quiet day uses the history lead, then the kind of day", () => {
     periods: CLOCK_PERIODS,
     episodes: { items: [] },
   };
-  expect(pageLead(quiet, "Wholesale prices were one of the highest.")).toBe(
-    "Wholesale prices were one of the highest.",
+  expect(pageLead(quiet, "Wholesale prices were among the highest.")).toBe(
+    "Wholesale prices were among the highest.",
   );
   expect(pageLead(quiet, null)).toBe(
     "Hydro made most of the power, and wholesale prices stayed close across Ōtāhuhu, Haywards and Benmore.",

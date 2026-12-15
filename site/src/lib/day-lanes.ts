@@ -439,7 +439,13 @@ export function reserveLaneSentence(
 export function cableLaneSentence(flow: Array<number | null>): string {
   const north = flow.filter((value) => value !== null && value > 0.5).length;
   const south = flow.filter((value) => value !== null && value < -0.5).length;
-  if (south === 0) return `The cable ran north for ${north} half-hours.`;
-  if (north === 0) return `The cable ran south for ${south} half-hours.`;
-  return `The cable ran north for ${north} half-hours and south for ${south}.`;
+  const halfHours = (count: number) =>
+    `${count} half-hour${count === 1 ? "" : "s"}`;
+  if (south === 0 && north === flow.length)
+    return "The cable ran north all day.";
+  if (north === 0 && south === flow.length)
+    return "The cable ran south all day.";
+  if (south === 0) return `The cable ran north for ${halfHours(north)}.`;
+  if (north === 0) return `The cable ran south for ${halfHours(south)}.`;
+  return `The cable ran north for ${halfHours(north)} and south for ${south}.`;
 }

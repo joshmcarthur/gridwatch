@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import {
+  cableLaneSentence,
   generationLaneSentence,
   isSqueezed,
   LANE_CAP,
@@ -100,4 +101,17 @@ test("a small negative low does not get a tick on top of zero", () => {
   ]);
   const deep = priceLane([-200, 170, 120]);
   expect(laneScale(deep).ticks.map((tick) => tick.value)).toContain(-200);
+});
+
+test("the cable lane sentence uses the singular for one half-hour and says all day when the cable never turned", () => {
+  expect(cableLaneSentence([500, -20, -30])).toBe(
+    "The cable ran north for 1 half-hour and south for 2.",
+  );
+  expect(cableLaneSentence([500, null, 0])).toBe(
+    "The cable ran north for 1 half-hour.",
+  );
+  expect(cableLaneSentence([500, 400, 300])).toBe(
+    "The cable ran north all day.",
+  );
+  expect(cableLaneSentence([-500, -400])).toBe("The cable ran south all day.");
 });

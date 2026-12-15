@@ -21,6 +21,8 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain("<main");
     expect(html).toContain('aria-label="Other days"');
     expect(html).not.toContain("completeness-heading");
+    // A daily page is about a finished day, so it never says "today".
+    expect(html).not.toMatch(/\btoday\b/i);
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toMatch(/\bEMI\b/);

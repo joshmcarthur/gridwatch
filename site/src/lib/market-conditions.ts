@@ -263,7 +263,7 @@ const BAND_SHORT: Record<RankBand, string> = {
   "lower than most days in the past year": "lower than most",
   "about usual": "about usual",
   "higher than most": "higher than most",
-  "one of the highest": "one of the highest",
+  "one of the highest": "among the highest",
 };
 
 export function leadFinding(
@@ -584,8 +584,8 @@ function bandPhrase(band: RankBand, earlierCount: number): string {
       : `higher than most of ${span}`;
   }
   return period
-    ? `one of the highest in ${span}`
-    : `one of the highest of ${span}`;
+    ? `among the highest in ${span}`
+    : `among the highest of ${span}`;
 }
 
 /** A share that rounds to 0% but is not zero reads as "under 1%". */
@@ -601,7 +601,7 @@ export interface RecentDayGroup {
 
 /**
  * Runs of consecutive days with the same finding become one group, so five days of
- * "Reserve prices: one of the highest" read as one line, not five (ADR-0029).
+ * "Reserve prices: among the highest" read as one line, not five (ADR-0029).
  */
 export function groupRecentDays(days: RecentDay[]): RecentDayGroup[] {
   const groups: RecentDayGroup[] = [];

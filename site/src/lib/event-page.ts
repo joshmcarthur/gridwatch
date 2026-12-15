@@ -261,7 +261,7 @@ export function eventWindowChart(event: SiteEvent): {
   );
   const pricePlot: LinePlot = {
     id: `event-${event.episode_id}-price-chart`,
-    title: "Wholesale price at three places, this evening",
+    title: "Wholesale price at three places",
     yLabel: "Wholesale price ($ per megawatt-hour, $/MWh)",
     domain: [Math.min(0, ...priceValues), Math.max(0, ...priceValues, 1)],
     lines: priceLines,
@@ -269,7 +269,7 @@ export function eventWindowChart(event: SiteEvent): {
   const priceSvg = renderLinePlot(
     pricePlot,
     { periods, ticks },
-    "Wholesale prices at Ōtāhuhu, Haywards, and Benmore during the evening.",
+    "Wholesale prices at Ōtāhuhu, Haywards, and Benmore.",
   );
   const sir = event.window.reserves.find(
     (row) => row.reserve_class === "SIR" && row.island === "NI",
@@ -282,7 +282,7 @@ export function eventWindowChart(event: SiteEvent): {
       : renderLinePlot(
           {
             id: `event-${event.episode_id}-reserve-chart`,
-            title: "North Island reserve price, this evening",
+            title: "North Island reserve price",
             yLabel: "Reserve price ($/MWh)",
             domain: [
               Math.min(0, ...reserveValues),
@@ -298,7 +298,7 @@ export function eventWindowChart(event: SiteEvent): {
             ],
           },
           { periods, ticks },
-          "North Island 60-second reserve prices during the evening.",
+          "North Island 60-second reserve prices.",
         );
   const headers = [
     "Time",

@@ -115,6 +115,28 @@ test("the beat that overlaps a written-up event links to it", () => {
   expect(linked?.title).toBe("Evening price peak");
 });
 
+test("two fuels near their peak at the cheapest half-hour take a plural verb", () => {
+  const day = fixture(july27);
+  const low = dayBeats(day).beats.find((b) => b.rule === "price_low");
+  expect(low).toBeDefined();
+  const index = day.periods.findIndex((p) => p.period === low?.at);
+  for (const fuel of ["wind", "solar"]) {
+    const rows = day.generation.series.filter((row) => row.fuel === fuel);
+    const top = Math.max(
+      ...day.periods.map((_, i) =>
+        rows.reduce((sum, row) => sum + (row.megawatt_hours[i] ?? 0), 0),
+      ),
+    );
+    for (const row of rows) row.megawatt_hours[index] = 0;
+    const first = rows[0];
+    if (first) first.megawatt_hours[index] = 0.95 * top;
+  }
+  const text = dayBeats(day).beats.find((b) => b.rule === "price_low")?.text;
+  expect(text).toContain(
+    "Wind and solar were close to their peaks for the day.",
+  );
+});
+
 test("the cable beat says what was sent and what arrived", () => {
   const cable = dayBeats(fixture(july27)).beats.find((b) => b.rule === "cable");
   expect(cable?.text).toMatch(

@@ -15,7 +15,7 @@ const view = fuelPlants(day);
     <div class="plants">
       <h3 id="fuel-plants">Which plants made it</h3>
       <p>
-        How much each <a href="#word-plant">plant</a> generated today, in{" "}
+        How much each <a href="#word-plant">plant</a> generated on this day, in{" "}
         <a href="#word-megawatt-hour">megawatt-hours</a>, grouped by fuel.
       </p>
       {
@@ -28,7 +28,7 @@ const view = fuelPlants(day);
               ) : (
                 <div class="table-scroll">
                   <p class="table-caption" id={table.captionId}>
-                    {table.label} plants today.
+                    {table.label} plants on this day.
                   </p>
                   <table aria-labelledby={table.captionId}>
                     <thead>

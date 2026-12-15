@@ -5,6 +5,7 @@ import {
   eventHeadline,
   eventPath,
   eventPathsForIndex,
+  eventWindowChart,
   findEvent,
   legacyEventPath,
   linkClaims,
@@ -150,4 +151,12 @@ test("linkClaims wraps money in a claim anchor and does not link a stray zero", 
   expect(why).not.toContain("SIR");
   expect(why).not.toContain(".NI.");
   expect(why).not.toContain(".SI.");
+});
+
+test("event chart titles name no fixed time of day", () => {
+  const day = loadSiteDay("2026-07-27");
+  const chart = eventWindowChart(findEvent(day, "394f75a3bfa948a3"));
+  const svg = `${chart?.priceSvg ?? ""}${chart?.reserveSvg ?? ""}`;
+  expect(svg).toContain("Wholesale price at three places<");
+  expect(svg).not.toMatch(/evening|stretch/i);
 });

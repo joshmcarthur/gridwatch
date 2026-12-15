@@ -373,8 +373,12 @@ export function dayBeats(day: SiteDay): DayStory {
       `The cheapest half-hour was ${clocks.start(cheapest.index)} at ${PLACE[cheapest.poc]}, ${centsPerKwh(cheapest.value)} per kWh${compare}.`,
     ];
     if (atHigh.length > 0) {
+      const fuels = joinAnd(atHigh.map(fuelWord));
+      const subject = `${fuels.charAt(0).toUpperCase()}${fuels.slice(1)}`;
       parts.push(
-        `${joinAnd(atHigh.map((fuel) => FUEL_LABELS[fuel]))} was close to its peak for the day.`,
+        atHigh.length > 1
+          ? `${subject} were close to their peaks for the day.`
+          : `${subject} was close to its peak for the day.`,
       );
     }
     beats.push(
