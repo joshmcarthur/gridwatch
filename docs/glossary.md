@@ -8,15 +8,21 @@ Plain-language meanings of the terms used in this repository. Each entry says wh
 
 **Cleared offer.** A generator or reserve provider offers to supply energy or reserve. The cleared quantity is the part the market accepted. The Cleared Offers dataset gives it for each 5-minute interval and unit. See [sources 3.4](sources.md#34-cleared-offers).
 
+**Contract for differences (CfD).** A hedge contract in which no electricity changes hands. The two sides agree a price and a quantity. In each trading period, if the wholesale price is above the agreed price, the seller pays the buyer the difference; if it is below, the buyer pays the seller. Either way, the buyer pays the agreed price and the seller gets it. The code is `CfD`. About 9 in 10 hedge disclosure rows traded in the year to 14 Dec 2026 are CfDs (14,236 of 15,868).
+
 **Dispatch energy prices.** The price in dollars per megawatt-hour at each point of connection, published at irregular times. Gridwatch uses it for "the price at a node in a trading period". See [sources 3.1](sources.md#31-dispatch-energy-prices).
 
 **Dry year.** A year with low inflows to the hydro lakes. New Zealand relies on hydro, so a dry year needs more thermal generation, and prices rise. The Huntly Rankine units are kept as dry-year cover.
 
 **FIR and SIR.** The two reserve classes in the reserve price and cleared offer files. FIR is 6-second reserve. SIR is 60-second reserve. The daily page calls them fast reserve and slow reserve, and shows a daily summary, not a per-period series. Gold reserve tables have one row per class, island and trading period. See [sources 3.2](sources.md#32-dispatch-reserve-prices).
 
+**Fixed price variable volume (FPVV).** A hedge contract where the buyer pays a fixed price for whatever amount it uses. The amount is not set in advance. The code is `FPVV`.
+
 **Frequency keeping.** A service that keeps the system frequency at 50 Hz from moment to moment. The brief lists it as an ancillary service for a later phase.
 
 **Gentailer.** A company that both generates and retails electricity, such as Genesis, Meridian, Mercury or Contact.
+
+**Hedge contract.** An agreement, made before delivery, to buy or sell electricity at a set price for a set time. It protects both sides from changes in the market price. Parties must report these contracts to the Authority, which publishes them without names. See [sources 3.8](sources.md#38-hedge-arrangement-disclosures).
 
 **Interim and final prices.** Dispatch prices are interim. The Authority declares them final by 2pm on the next business day, unless someone lodges a pricing error claim. Settled prices are in a separate dataset. See [sources 3.1](sources.md#31-dispatch-energy-prices).
 
@@ -71,7 +77,7 @@ Plain-language meanings of the terms used in this repository. Each entry says wh
 
 **Site.** The first three letters of a POC code, such as `HAY`. Several POCs can share one site. Generation_MD calls it `Site_Code`. See [ADR-0008](adr/0008-entity-model.md).
 
-**Zone.** A column in the NSP table with 5 values. It is too coarse to use as a region, so the model ignores it. See [ADR-0008](adr/0008-entity-model.md).
+**Zone.** A column in the NSP table with 5 values. It is too coarse to use as a region, so the entity model ignores it. See [ADR-0008](adr/0008-entity-model.md). The hedge disclosures use the same five zone codes (`ZoneCode`). See [sources 3.8](sources.md#38-hedge-arrangement-disclosures).
 
 ## Generation
 

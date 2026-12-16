@@ -6,7 +6,7 @@ Research for [issue #2](https://github.com/joshmcarthur/gridwatch/issues/2). Che
 
 Shorthand: `BLOB` = `https://emidatasets.blob.core.windows.net/publicdata`, `WH` = `BLOB/Datasets/Wholesale`.
 
-## 1. Recommended download method (all seven datasets)
+## 1. Recommended download method (all eight datasets)
 
 **Use the public Azure blob container over HTTPS. Do not scrape the HTML catalogue pages.** Listing and download are anonymous. The pages also publish a SAS token for Storage Explorer and AzCopy; we do not need it, so keep it out of the repository.
 
@@ -14,7 +14,7 @@ Shorthand: `BLOB` = `https://emidatasets.blob.core.windows.net/publicdata`, `WH`
 |---|---|---|
 | Backing store | Container `publicdata` on account `emidatasets`. | [forum: access arrangements](https://www.emi.ea.govt.nz/Forum/thread/new-access-arrangements-to-emi-datasets-retirement-of-anonymous-ftp/), [EA: how to access datasets](https://www.ea.govt.nz/data-and-insights/how-to-access-our-downloadable-datasets/) |
 | Listing | `GET BLOB?restype=container&comp=list&prefix=<folder>/` returns XML with `Name`, `Content-Length`, `Last-Modified`, `Etag`, `Content-MD5`. Max 5000 per call; follow `NextMarker` as `marker=`. Skip zero-byte "folder" blobs such as `.../DispatchEnergyPrices/2022`. | [example listing](https://emidatasets.blob.core.windows.net/publicdata?restype=container&comp=list&prefix=Datasets/Wholesale/DispatchAndPricing/DispatchEnergyPrices/2026/) |
-| Change detection | `Last-Modified`, `ETag`, `Content-Length` on every file. `Content-MD5` only on Cleared Offers (matched my download), 262 of 351 Generation_MD files (up to 201912) and the static 2017-2018 mappings files. | list XML per dataset |
+| Change detection | `Last-Modified`, `ETag`, `Content-Length` on every file. `Content-MD5` only on Cleared Offers (matched my download), the hedge disclosures file (section 3.8), 262 of 351 Generation_MD files (up to 201912) and the static 2017-2018 mappings files. | list XML per dataset |
 | HTTP behaviour | `If-None-Match` and `If-Modified-Since` return 304. `Range` returns 206. No gzip on the wire. Plain HTTP returns 400. | `curl` on [20261119_DispatchEnergyPrices.csv](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/DispatchAndPricing/DispatchEnergyPrices/2026/20261119_DispatchEnergyPrices.csv) |
 
 Parallel download throughput is **unknown** (not tried).
@@ -34,6 +34,7 @@ Parallel download throughput is **unknown** (not tried).
 | Generation_MD | `Generation/Generation_MD/` | calendar month | CSV, wide (`TP1`..`TP50`) | 1997-08 |
 | HVDC Flows | `Metered_data/HVDC_Flows/` | calendar month | CSV, wide (`TP1`..`TP50`) | 1996-10 |
 | Mappings and Geospatial | `MappingsAndGeospatial/` | dated snapshot or static file | CSV, ZIP, PDF | static 2017/2018; snapshots from 2026-01-06 |
+| Hedge arrangement disclosures | `BLOB/Datasets/Forward markets/Hedge arrangement disclosures/` | the whole history in one file, overwritten each Wednesday | CSV, long | trades from 2008-07-30 |
 
 File names: `yyyymmdd_DispatchEnergyPrices.csv`, `yyyymmdd_DispatchReservePrices.csv`, `yyyymmdd_DispatchNodalPricesAndVolumes.csv` (extra word `Dispatch`), `yyyymmdd_ClearedOffers.csv`, `yyyymm_Generation_MD.csv`, `yyyymm_HVDC_flows.csv` (lower-case `flows`), `yyyymmdd_NetworkSupplyPointsTable.csv`. Only the meshblocks file starts with a UTF-8 byte-order mark.
 
@@ -233,6 +234,47 @@ Catalogue: [EMI](https://www.emi.ea.govt.nz/Wholesale/Datasets/Metered_data/HVDC
 | Earliest | 1996-10. Not fetched. |
 | Lag | Measured: the `202610` file has a `Last-Modified` of 10 Nov 2026, the same lag as Generation_MD (section 3.5). No November file exists on 21 Nov 2026. Revisions: **unknown**. |
 
+### 3.8 Hedge arrangement disclosures
+
+Catalogue: [hub page](https://www.ea.govt.nz/data-and-insights/datasets/forward-markets/hedge-arrangement-disclosures/). File: [`Hedge-disclosures.csv`](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Forward%20markets/Hedge%20arrangement%20disclosures/Hedge-disclosures.csv), under `BLOB/Datasets/Forward markets/`, not under `WH/`. Checked 16 December 2026 (NZ time). Used by [#266](https://github.com/joshmcarthur/gridwatch/issues/266) and [ADR-0006](adr/0006-mapping-datasets-snapshots.md).
+
+A hedge contract is a deal made ahead of time to fix a price for electricity (see the glossary). Parties must report their deals to the Authority. This file lists them without names.
+
+| Question | Answer |
+|---|---|
+| Pattern | One CSV. The source overwrites it in place and it holds every trade since 2008, so the 12-month backfill does not apply. The collector checks it once a day and keeps a new bronze version only when the bytes change. Silver has one partition per check date. |
+| Cadence | The hub page says "We publish an updated dataset every Wednesday". The `Last-Modified` of 15 Dec 2026 23:09 UTC is Wednesday 12:09 NZ time, which agrees. A daily check gets a 304 on about six days in seven. A second run of the collector right after the first stored nothing new (measured). |
+| Headers | `200`, `Content-Length` 10,204,878, `Content-MD5` served, `ETag`, `Last-Modified`. `Range` returns 206 and `If-None-Match` returns 304. |
+| Size | 10 MB, 63,732 rows and 33 columns. No byte-order mark, LF line endings. 0.9 MB gzipped. About 10 MB for each weekly version, which is about 0.5 GB a year in bronze. The silver partition is 1.1 MB, so one partition a day is about 0.4 GB a year. |
+| Key | `(HedgeContractID, ContractComponent)`. There are no duplicates: 63,732 keys, 61,351 contracts. `ContractComponent` is a number that stands in for the node, which the source hides. |
+| Columns | `TradingDate`, `HedgeContractID`, `ContractComponent`, `InstrumentCode`, `Instrument`, `OptionTypeCode`, `OptionType`, `ContractStatus`, `EnergyTypeCode`, `VolumeTypeCode`, `FuelCode`, `Fuel`, `TechnologyCode`, `Technology`, `EffectiveStartDate`, `EffectiveEndDate`, nine Y/N flags (`OptionSwaptionFlag`, `DemandResponseFlag`, `AdjustmentClauseFlag`, `ForceMajeureClauseFlag`, `SuspensionClauseFlag`, `SpecialCreditClauseFlag`, `OtherClausesFlag`, `ISDAScheduleUsedFlag`, `ForAllTradingPeriodsFlag`), `ZoneCode`, `Zone`, `IslandCode`, `SubmittedMegawattHours`, `CalculatedMegawattHours`, `TimeWeightedDollarsPerMegawattHour`, `LoadWeightedDollarsPerMegawattHour`, `PremiumDollars`. |
+| Dates | `TradingDate` is the day the deal was made, not a delivery day. It runs from 2008-07-30 to 2026-12-14. Effective start dates run from 2008-09-01 to 2065-10-01 and effective end dates from 2009-02-10 to 2065-12-31. Both dates are inclusive: `2027-04-01` to `2027-06-30` covers all of April, May and June. The fleet file (section 3.6) is different, because its end is exclusive. 184 rows have neither effective date. Most are not `Deleted`: 73 are `Not disputed` and 56 `Verified`. |
+| Prices | Time-weighted price: each trading period counts the same. Load-weighted price: each period counts by its quantity. Both are in dollars per megawatt-hour. `PremiumDollars` is set on 152 rows: 64 `CfD`, 47 `C`, 28 `P`, 11 `CC` and 2 `FPVV`. |
+| Blanks | `CalculatedMegawattHours` is blank on 30,684 rows: all 1,109 traded before 2010 (for example contract `12006`) and 29,575 later ones. The time-weighted price is blank on 30,771 rows and the load-weighted price on 4,487. |
+
+**Codes (measured on 63,732 rows).**
+
+| Column | Values and counts |
+|---|---|
+| `InstrumentCode` | `CfD` contract for differences 53,181; `FPVV` fixed price variable volume 6,295; `OPT` option not elsewhere specified 3,614; `C300` cap at $300 539; `C` call option 48; `P` put option 28; `FPFV` fixed price fixed volume 14; `CC` call option with a cap price 13. |
+| `ContractStatus` | `Not disputed` 39,642; `Verified` 22,709; `Deleted` 840; `Unverified` 272; `Pending verification` 237; `Long term dispute` 29; `Disputed` 3. |
+| `ZoneCode` | `UNI` 25,841; `LSI` 25,310; blank 4,417; `CNI` 3,501; `LNI` 3,484; `USI` 1,179. These are the same five zones as the NSP table. |
+| `IslandCode` | `NI` 32,826; `SI` 26,489; blank 4,417. The blank rows are the same rows that have no zone. |
+| `VolumeTypeCode` | Blank 40,793; `F` (flat) 22,384; `V` (variable, legacy contracts only) 555. |
+| `EnergyTypeCode` | `N/A` 30,868; blank 30,036; `C` (consumption) 2,644; `G` (generation) 184. |
+
+The 840 `Deleted` rows are still in the file. Silver keeps them, and gold decides whether to count them.
+
+**Traps.**
+
+- The text `N/A` is a published value in `EnergyTypeCode` and `FuelCode`. It is not a blank. Silver keeps it.
+- `SubmittedMegawattHours` is the total for the whole contract "over all nodes for a given HedgeContractID" (hub page). It repeats on every component. Never add it up across components. `CalculatedMegawattHours` is per component.
+- 184 rows have no effective dates. A filter on `start <= day <= end` drops them without a sign, so gold must decide what they mean.
+- Zone and island are blank on 4,417 rows, including 679 `CfD` rows, so a count by island does not cover every row.
+- Some text fields contain quoted commas (the long option descriptions). Read the file with a CSV reader, not with `awk -F,`.
+
+**Licence.** CC BY 4.0, as in section 5. The parties are not named, and the Authority removes commercially sensitive data.
+
 ## 4. Backfill start dates and sizes
 
 The owner limited the backfill to the last 12 months for now ([#13](https://github.com/joshmcarthur/gridwatch/issues/13#issuecomment-7025571389)). The default start for every dataset is 12 months before the run date. The runner computes it; it is not a fixed date. Older bronze is not deleted, and `collect --from` can fetch earlier data later.
@@ -248,9 +290,10 @@ Sizes below are derived from the measured growth per year in the blob listings (
 | Generation_MD | 0.01 GB | 12 monthly files | under 0.01 GB | 1997-08 |
 | HVDC Flows | under 0.01 GB | 12 monthly files | under 0.01 GB | 1996-10 |
 | Mappings | 0.09 GB | all NSP snapshots (first 2026-01-06) and static files | 0.02 GB | 2026-01-06 |
-| **Total** | **about 6.9 GB** | **about 1,700** | **about 0.7 GB** | |
+| Hedge disclosures | 0.5 GB | one file, about 52 weekly versions | 0.05 GB | 2008-07-30 (all in one file) |
+| **Total** | **about 7.4 GB** | **about 1,750** | **about 0.75 GB** | |
 
-One 11.5 MB nodal file downloaded at about 1.6 MB/s on a single stream (one measurement), so the 12-month backfill is about 1.2 hours (nodal about 45 minutes). Growth after that is about 6.8 GB raw per year.
+One 11.5 MB nodal file downloaded at about 1.6 MB/s on a single stream (one measurement), so the 12-month backfill is about 1.2 hours (nodal about 45 minutes). Growth after that is about 7.3 GB raw per year.
 
 ## 5. Licence and attribution
 
