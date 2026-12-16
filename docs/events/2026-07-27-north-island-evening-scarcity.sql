@@ -125,7 +125,7 @@ UNION ALL SELECT 'energy_balance_period', bool_and(inputs_complete), count(*) FR
 UNION ALL SELECT 'price_periods_proxy', bool_or(has_proxy_price), count(*) FILTER (WHERE has_proxy_price) FROM price_periods;
 
 -- =====================================================================
--- Q2 Daily reference-node prices (ADR-0012)
+-- Q2 Daily reference-node prices
 -- min_price / max_price are extrema of published rows, not of period prices.
 -- =====================================================================
 SELECT 'Q2 price daily summary' AS figure;
@@ -292,7 +292,7 @@ WHERE island = 'NI' AND reserve_class = 'SIR' AND trading_period = 36
 ORDER BY source_published_at;
 
 -- =====================================================================
--- Q9 HVDC transfer (ADR-0016). Positive is northward at Haywards.
+-- Q9 HVDC transfer. Positive is northward at Haywards.
 -- average_megawatts is the 30-minute average (north received × 2).
 -- =====================================================================
 SELECT 'Q9 HVDC day' AS figure;
@@ -434,7 +434,7 @@ ORDER BY plant_id, trading_period;
 
 -- =====================================================================
 -- Q12 Grid load (modelled) and energy balance
--- Load is RTD model load, not metered consumption (ADR-0018).
+-- Load is RTD model load, not metered consumption.
 -- Residual is generation + HVDC import − load. It is not the system operator's
 -- generation-balance residual.
 -- =====================================================================

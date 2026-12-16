@@ -24,7 +24,7 @@ export const DATASET = "generation_md";
  * Missing (nothing written): no bronze file; or the file has no rows for this date, or every
  * cell of the date is blank. Live data shows whole months only (every file holds all its
  * days), so this is a defence against a month published part way or a revised file that drops
- * a date. The collector lists every date of the month (ADR-0007).
+ * a date. The collector lists every date of the month.
  * Invalid day (nothing written): the file has no rows at all; a trading date that does not
  * parse; a blank site, point of connection, network or generation code; a duplicate
  * (site, point of connection, network, generation code) unit; a value that is not a finite

@@ -29,7 +29,7 @@ export interface CollectResult {
  * Archive the dated snapshots from `from` to `to` (inclusive) into bronze, and the newest
  * snapshot before `from`. The first days of the range need that snapshot. The source does not
  * publish a snapshot every day, so there is no list of missing dates. The snapshot date from the
- * file name is the manifest `trading_dates` value (ADR-0006).
+ * file name is the manifest `trading_dates` value.
  */
 export async function collectNetworkSupplyPoints(
   options: CollectOptions,

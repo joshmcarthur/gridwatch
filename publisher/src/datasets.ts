@@ -144,7 +144,7 @@ export const datasets: PublisherDataset[] = [
   reserves,
   hvdc,
   gridLoad,
-  // After the gold tables it reads: generation, HVDC and grid load (ADR-0011, ADR-0018).
+  // After the gold tables it reads: generation, HVDC and grid load (ADR-0011).
   energyBalance,
   // After gold_prices: the detector reads price_periods (ADR-0019).
   priceAnomaly,
@@ -155,10 +155,10 @@ export const datasets: PublisherDataset[] = [
   // After gold_generation: plant and fuel generation-change detectors (ADR-0019).
   plantGenerationChange,
   fuelGenerationChange,
-  // After gold_grid_load: demand-deviation reads grid_load_period (ADR-0020).
+  // After gold_grid_load: demand-deviation reads grid_load_period.
   demandDeviation,
   // After the detectors it reads: grouping of observations (ADR-0021).
   episodes,
-  // After gold_episodes: scores and ranks episodes against 90 days of history (ADR-0024).
+  // After gold_episodes: scores and ranks episodes against 90 days of history.
   episodeRanking,
 ];

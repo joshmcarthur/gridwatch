@@ -17,14 +17,14 @@ export const DATASET = "hvdc_flows";
  * The bronze file holds a whole month in wide form (`TP1`..`TP50`), four rows a day: each of
  * `BEN2201` and `HAY2201` with `Flow_Direction` `X` (offtake from the AC grid into the link) and
  * `I` (injection from the link into the AC grid). Silver is long: one row per point of
- * connection, flow direction and trading period, in kWh (ADR-0016). A blank cell writes no row.
+ * connection, flow direction and trading period, in kWh. A blank cell writes no row.
  * A zero is a value, not a blank. Negative values are kept.
  *
  * A day that fails validation writes nothing and any earlier partition stays as it was.
  * There is no `processed_at` column: it would change on every run (ADR-0003, ADR-0005).
  *
  * Missing (nothing written): no bronze file; or the file has no rows for this date, or every
- * cell of the date is blank. The collector lists every date of the month (ADR-0007).
+ * cell of the date is blank. The collector lists every date of the month.
  * Invalid day (nothing written): the file has no rows at all; a trading date that does not
  * parse; a blank point of connection or flow direction; a unit of measure other than `kWh`; a
  * flow direction other than `X` or `I`; a duplicate (point of connection, flow direction) unit;

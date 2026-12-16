@@ -18,7 +18,7 @@ export const DATASET = "generation_fleet";
  * operator periods share a date (one ends on 2021-10-01 and the next starts on it). The source
  * uses 1900-01-01 and 2099-12-31 for "always", and we keep those values. To find the operator
  * and fuel for a day, take the newest snapshot on or before that day, then the rows in force on
- * the day (ADR-0006). There is no `processed_at` column: it would change on every run
+ * the day. There is no `processed_at` column: it would change on every run
  * (ADR-0003, ADR-0005).
  *
  * Invalid snapshot (nothing written): the file cannot be read or lacks a column; no rows; a row

@@ -14,7 +14,7 @@ export type SectionState = "complete" | "incomplete" | "missing";
 /** The same words as the `_completeness` status (ADR-0010). */
 export type DatasetState = "complete" | "partial" | "missing" | "invalid";
 export type Island = "NI" | "SI";
-/** Instantaneous reserve class (ADR-0013). FIR is 6-second reserve, SIR is 60-second. */
+/** Instantaneous reserve class. FIR is 6-second reserve, SIR is 60-second. */
 export type ReserveClass = "FIR" | "SIR";
 export type FuelCategory =
   | "hydro"
@@ -26,7 +26,7 @@ export type FuelCategory =
   | "battery"
   | "other"
   | "unmapped";
-/** Gold generation path. Absence means metered (ADR-0014, ADR-0028). */
+/** Gold generation path. Absence means metered (ADR-0014). */
 export type GenerationSource = "metered" | "dispatch";
 
 /** One trading period. The end is `start_utc` plus 30 minutes. */
@@ -108,7 +108,7 @@ export interface GenerationSection extends SectionBase {
   } | null;
   /**
    * Optional. Absence means metered Generation_MD. `dispatch` is nodal unit megawatts for
-   * days the monthly meter file has not reached (ADR-0028).
+   * days the monthly meter file has not reached.
    */
   source?: GenerationSource;
 }
@@ -151,7 +151,7 @@ export interface PricesSection extends SectionBase {
   };
 }
 
-/** One island row of the daily energy balance (ADR-0018). Null terms are not zeros. */
+/** One island row of the daily energy balance. Null terms are not zeros. */
 export interface SankeyIsland {
   island: Island;
   /** Metered generation of the island, all fuels, battery included. */
@@ -161,7 +161,7 @@ export interface SankeyIsland {
   /**
    * MWh the island receives over the link in each half-hour, negative when it sends. Aligned
    * to `SiteDay.periods`; null where gold has no value. Optional so older site files still
-   * validate (ADR-0014, ADR-0031).
+   * validate (ADR-0014).
    */
   hvdc_import_by_period?: Array<number | null>;
   /** Grid load (modelled), not metered consumption. */
@@ -174,7 +174,7 @@ export interface SankeyIsland {
 }
 
 /**
- * Daily energy balance and HVDC transfer (ADR-0014, ADR-0016, ADR-0018). Optional: absence
+ * Daily energy balance and HVDC transfer (ADR-0014). Optional: absence
  * means the exporter has not built it. A day with no gold balance row is `missing`, never zeros.
  */
 export interface SankeySection extends SectionBase {
@@ -228,7 +228,7 @@ export interface EpisodesSection extends SectionBase {
   items: SiteEpisode[];
 }
 
-/** One reserve class and island's daily prices (ADR-0013). */
+/** One reserve class and island's daily prices. */
 export interface ReservesClassDay {
   reserve_class: ReserveClass;
   island: Island | null;
@@ -248,14 +248,14 @@ export interface ReservesClassDay {
 }
 
 /**
- * Daily reserve prices by class and island (ADR-0013, ADR-0014). Optional: absence means
+ * Daily reserve prices by class and island (ADR-0014). Optional: absence means
  * the exporter has not built it. A day with no gold partition is `missing`, never zeros.
  */
 export interface ReservesSection extends SectionBase {
   classes: ReservesClassDay[];
 }
 
-/** A priced POC with WGS84 coordinates, for the nodal map (ADR-0023). */
+/** A priced POC with WGS84 coordinates, for the nodal map. */
 export interface NodalMapPoc {
   point_of_connection: string;
   latitude: number;
@@ -267,7 +267,7 @@ export interface NodalMapPoc {
   proxy_periods: number[];
 }
 
-/** A priced POC with no coordinates. It is in the table, not on the map (ADR-0023). */
+/** A priced POC with no coordinates. It is in the table, not on the map. */
 export interface NodalMapUnlocated {
   point_of_connection: string;
   island: Island | null;
@@ -276,7 +276,7 @@ export interface NodalMapUnlocated {
 }
 
 /**
- * Nodal prices for the map page (ADR-0023). Optional: absence means the exporter has not
+ * Nodal prices for the map page. Optional: absence means the exporter has not
  * built it. `pocs` is only POCs with coordinates. `unlocated` is every other priced POC.
  */
 export interface NodalMapSection extends SectionBase {
@@ -284,7 +284,7 @@ export interface NodalMapSection extends SectionBase {
   unlocated: NodalMapUnlocated[];
 }
 
-/** ADR-0022. Default at publish is `unreviewed`. */
+/** Default at publish is `unreviewed` (ADR-0030). */
 export type ReviewStatus = "unreviewed" | "reviewed";
 
 /** Brief §7.2. The evidence builder writes `confirmed`; the other two stay for later interpretation. */
@@ -341,7 +341,7 @@ export interface SiteEvent {
 }
 
 /**
- * Ranked candidates that have a stored narrative (issue #42, ADR-0022). Optional: absence
+ * Ranked candidates that have a stored narrative (issue #42). Optional: absence
  * means the exporter has not built it. A day with no ranking gold is `missing`. Candidates
  * without a narrative are omitted, not invented. A failing number check warns; it does not omit.
  */
@@ -377,7 +377,7 @@ export interface SiteDay {
   /** Optional. Absence means not built. The exporter writes it on every day, `missing` when ranking gold is absent. */
   events?: EventsSection;
   /**
-   * The day write-up by AI (ADR-0031). Optional: absent when there is none, or when the text
+   * The day write-up by AI. Optional: absent when there is none, or when the text
    * was over its length budget. Adding it did not change the contract version (ADR-0014).
    */
   narrative?: SiteDayNarrative;
@@ -408,9 +408,9 @@ export interface SiteIndexDay {
     sankey?: SectionState;
     /** Optional. Detected episodes for the day (ADR-0021). */
     episodes?: SectionState;
-    /** Optional. Daily reserve prices (ADR-0013). Older index files omit it. */
+    /** Optional. Daily reserve prices. Older index files omit it. */
     reserves?: SectionState;
-    /** Optional. Nodal price map for the day (ADR-0023). */
+    /** Optional. Nodal price map for the day. */
     nodal_map?: SectionState;
     /** Optional. Published events for the day (issue #42). */
     events?: SectionState;
@@ -440,7 +440,7 @@ export interface SiteIndex {
     /** Optional. Latest day whose events section is complete. */
     events?: string | null;
   };
-  /** Optional. The "This week" paragraph by AI, for the week ending on the latest day (ADR-0031). */
+  /** Optional. The "This week" paragraph by AI, for the week ending on the latest day. */
   week?: SiteWeekNarrative;
 }
 

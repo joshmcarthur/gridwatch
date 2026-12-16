@@ -1,7 +1,7 @@
 import { centsPerKwh } from "@gridwatch/publisher/story/price-regions.ts";
 
 /**
- * Lanes beside the day map (ADR-0031): small charts that share the slider's time axis,
+ * Lanes beside the day map: small charts that share the slider's time axis,
  * its cursor and the beat shading. Pure functions, so the page renders the SVG and the
  * client builds tooltips from the same data.
  */

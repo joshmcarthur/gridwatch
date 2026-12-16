@@ -6,7 +6,7 @@
 
 ## Context
 
-One plant or place has a different identifier in each dataset. Dispatch energy prices and nodal prices use a point of connection (POC). Generation_MD uses a site, a POC, a network code and a plant name. The fleet file uses a unit code and a plant name per unit. The NSP table uses an NSP code, a POC, a region and an island. Brief section 5 asks for one mapping layer that keeps the source IDs. See [#10](https://github.com/joshmcarthur/gridwatch/issues/10), [ADR-0006](0006-mapping-datasets-snapshots.md) and [`docs/sources.md`](../sources.md) sections 3.5 and 3.6.
+One plant or place has a different identifier in each dataset. Dispatch energy prices and nodal prices use a point of connection (POC). Generation_MD uses a site, a POC, a network code and a plant name. The fleet file uses a unit code and a plant name per unit. The NSP table uses an NSP code, a POC, a region and an island. Brief section 5 asks for one mapping layer that keeps the source IDs. See [#10](https://github.com/joshmcarthur/gridwatch/issues/10) and [`docs/sources.md`](../sources.md) sections 3.5 and 3.6.
 
 ## Decision
 
@@ -56,7 +56,7 @@ One plant or place has a different identifier in each dataset. Dispatch energy p
 
 ### Mapping tables
 
-One publisher call, `publishEntityMappings`, writes all tables for one trading date. The partitions follow ADR-0005: `silver/<table>/trading_date=YYYY-MM-DD/data.parquet`. Each table holds the mapping that applies on that day. The tables are not snapshots of one source. A reader joins on the day without the snapshot lookup of ADR-0006. Every table also has `inputs_sha256` (see the runner contract).
+One publisher call, `publishEntityMappings`, writes all tables for one trading date. The partitions follow ADR-0005: `silver/<table>/trading_date=YYYY-MM-DD/data.parquet`. Each table holds the mapping that applies on that day. The tables are not snapshots of one source. A reader joins on the day without a snapshot lookup. Every table also has `inputs_sha256` (see the runner contract).
 
 | Table | One row per | Source columns kept |
 | --- | --- | --- |
@@ -69,11 +69,11 @@ One publisher call, `publishEntityMappings`, writes all tables for one trading d
 
 Rules for the day:
 
-- **NSP.** Take the newest snapshot on or before the day (ADR-0006). A day with no such snapshot has no mapping, and the call returns `missing`. Keep rows with `start_date <= day <= end_date` (inclusive; a blank end is open).
-- **Closed POCs.** A POC with no row in force on the day keeps its newest closed row that started on or before the day (`nsp_row_status` is `last_closed`). Six POCs that carry a price exist only in closed rows. Four of them, such as `HWB1101`, closed before 2026-10-15 and still carry a price. The range lookup of ADR-0006 alone loses these four, and the owner's note on #10 expects the lookup to find all six. The place of a POC does not change when its NSP closes, so we keep the last row. A POC with two islands in its chosen rows fails the build.
+- **NSP.** Take the newest snapshot on or before the day. A day with no such snapshot has no mapping, and the call returns `missing`. Keep rows with `start_date <= day <= end_date` (inclusive; a blank end is open).
+- **Closed POCs.** A POC with no row in force on the day keeps its newest closed row that started on or before the day (`nsp_row_status` is `last_closed`). Six POCs that carry a price exist only in closed rows. Four of them, such as `HWB1101`, closed before 2026-10-15 and still carry a price. A plain range lookup alone loses these four, and the owner's note on #10 expects the lookup to find all six. The place of a POC does not change when its NSP closes, so we keep the last row. A POC with two islands in its chosen rows fails the build.
 - **POCs missing from the NSP table.** A priced POC with no NSP island takes its island from the `Island` column of the dispatch energy prices partitions with `trading_date <= day`. A blank on one day does not matter if another day up to the mapping day has a value. A POC that is blank on every day up to the mapping day has no island, and the report lists it. These POCs have no region and no coordinates (owner decision on [#7](https://github.com/joshmcarthur/gridwatch/issues/7)).
 - **Island checks.** The build fails when a dispatch `Island` is not NI, SI or blank. It fails when a POC without an NSP island has two different islands in the window. It fails when a POC has an island in the NSP table and a different island in the dispatch files.
-- **Fleet.** Take the newest fleet snapshot on or before the day. If none is that old, take the oldest one. The collector labels the fleet file with the day of the check, so a backfill of past days has no older snapshot. The fleet file keeps its own history in the effective dates, so the oldest snapshot still gives the rows in force on a past day. Keep rows with `effective_start_date <= day < effective_end_date`. This amends ADR-0006, which carries a "Changed by ADR-0008" note.
+- **Fleet.** Take the newest fleet snapshot on or before the day. If none is that old, take the oldest one. The collector labels the fleet file with the day of the check, so a backfill of past days has no older snapshot. The fleet file keeps its own history in the effective dates, so the oldest snapshot still gives the rows in force on a past day. Keep rows with `effective_start_date <= day < effective_end_date`.
 - **Plants.** Read every Generation_MD partition up to the day. The fuel code comes from the newest day of each key. Generation_MD lags the market by weeks, so recent days read earlier partitions. Generation_MD writes no row for a plant that does not generate, so a plant appears from the first day it has a row.
 - **Build failures.** The call also fails when one region ID has two names. It writes nothing then, and an older partition stays as it was.
 

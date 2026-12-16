@@ -103,7 +103,7 @@ export const INPUTS: GoldInput[] = uniqueByTable(
 
 /**
  * Publish the generation gold tables for one trading date, one partition for each table in
- * `TABLES`: `<goldDir>/<table>/trading_date=<date>/data.parquet` (ADR-0011, ADR-0028).
+ * `TABLES`: `<goldDir>/<table>/trading_date=<date>/data.parquet` (ADR-0011).
  *
  * Prefer silver Generation_MD when that partition exists. Otherwise use nodal unit dispatch
  * megawatts. Each row has `source` `metered` or `dispatch`.

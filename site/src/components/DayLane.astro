@@ -1,7 +1,7 @@
 ---
 import { isSqueezed, type Lane, type LaneTick, laneSvg } from "../lib/day-lanes";
 
-/** One lane of the day map (ADR-0031): a name, one sentence, a key and the chart. */
+/** One lane of the day map: a name, one sentence, a key and the chart. */
 interface Props {
   lane: Lane;
   beats: Array<{ from: number; to: number }>;

@@ -6,7 +6,7 @@ import { loadCompleteness } from "../silver/completeness.ts";
 import { buildEvidencePackage, serializeEvidencePackage } from "./evidence.ts";
 
 // npm run build:evidence -- --date YYYY-MM-DD --episode <episode_id>
-// Writes <gold>/evidence/<date>/<episode_id>.json. It is not published to the site (ADR-0025).
+// Writes <gold>/evidence/<date>/<episode_id>.json. It is not published to the site.
 const {
   values: { date, episode: episodeId },
 } = parseArgs({

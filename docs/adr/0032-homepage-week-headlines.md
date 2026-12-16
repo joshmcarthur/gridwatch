@@ -3,11 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-16
 
-Amends the "Homepage" part of [ADR-0031](0031-day-page-layout-g.md) ("one row of compact date links").
-
 ## Context
 
-After ADR-0031, the homepage showed the last 7 days as one row of short date links under the "In the last 7 days" paragraph. Readers found the recent days hard to see. The owner asked for more weight on the latest days with full data, as well as the newest day (2026-12-16).
+Before this change, the homepage showed the last 7 days as one row of short date links under the "In the last 7 days" paragraph. Readers found the recent days hard to see. The owner asked for more weight on the latest days with full data, as well as the newest day (2026-12-16).
 
 The first plan put each day's short finding beside its date and joined runs of days with the same finding (`groupRecentDays`). With the November 2026 data, five of the seven days had the same finding ("Reserve prices: one of the highest"), so the week became two lines. The day headlines differ by their numbers.
 
@@ -22,7 +20,7 @@ The first plan put each day's short finding beside its date and joined runs of d
 - The incomplete-day mark stays.
 - When a newer, incomplete day sits above the lead day, the lead day's row says "(shown above)".
 - When generation numbers are late for the lead day, the latest day with generation numbers gets its own row above the list, labelled "Latest day with generation numbers", with its `dayBeats` headline. The muted note under the write-up keeps only its sentence.
-- The AI texts stay where ADR-0031 put them: the lead day's write-up and the "In the last 7 days" paragraph (owner, 2026-12-16).
+- The AI texts stay where they were: the lead day's write-up and the "In the last 7 days" paragraph (owner, 2026-12-16).
 
 ## Rationale
 

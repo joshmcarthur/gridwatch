@@ -42,7 +42,7 @@ const POINTS_OF_CONNECTION: GoldInput = {
 export const INPUTS: GoldInput[] = [NODAL, POINTS_OF_CONNECTION];
 
 /**
- * Publish grid load (modelled) for each island for one trading date (ADR-0018):
+ * Publish grid load (modelled) for each island for one trading date:
  * `<goldDir>/grid_load_period/trading_date=<date>/data.parquet` and
  * `<goldDir>/grid_load_day/trading_date=<date>/data.parquet` (ADR-0011).
  *

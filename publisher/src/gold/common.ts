@@ -114,7 +114,7 @@ export interface GoldGoldInput extends GoldInputBase {
   /**
    * The date is still wanted when the subject date has no partition of this input, and the
    * fingerprint then leaves the input out. Not allowed on the first input, which sets the dates.
-   * For an input that adds context but does not decide which dates exist (ADR-0024).
+   * For an input that adds context but does not decide which dates exist.
    */
   optional?: boolean;
 }

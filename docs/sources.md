@@ -205,7 +205,7 @@ Catalogue: [EMI](https://www.emi.ea.govt.nz/Wholesale/Datasets/MappingsAndGeospa
 Each NSP snapshot is a full table with history in `Start date`/`End date`/`Current flag`, so the latest snapshot rebuilds history; archive every snapshot because old ones are dropped. Coverage gap: section 6, item 7.
 
 
-**Files chosen for [#7](https://github.com/joshmcarthur/gridwatch/issues/7)** (silver pattern: [ADR-0006](adr/0006-mapping-datasets-snapshots.md)):
+**Files chosen for [#7](https://github.com/joshmcarthur/gridwatch/issues/7)**:
 
 | Silver table | Source file | Gives |
 |---|---|---|
@@ -218,7 +218,7 @@ Not chosen: `NetworkRegionShapefiles/` (region polygons are for the map issue) a
 
 ### 3.7 HVDC Flows
 
-Catalogue: [EMI](https://www.emi.ea.govt.nz/Wholesale/Datasets/Metered_data/HVDC_Flows). Example file: [202610](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/Metered_data/HVDC_Flows/202610_HVDC_flows.csv). Checked 21 November 2026 (NZ time) with the blob listing and three files fetched anonymously (202604, 202609, 202610). Used by [#19](https://github.com/joshmcarthur/gridwatch/issues/19) and [ADR-0016](adr/0016-hvdc-flows.md).
+Catalogue: [EMI](https://www.emi.ea.govt.nz/Wholesale/Datasets/Metered_data/HVDC_Flows). Example file: [202610](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Wholesale/Metered_data/HVDC_Flows/202610_HVDC_flows.csv). Checked 21 November 2026 (NZ time) with the blob listing and three files fetched anonymously (202604, 202609, 202610). Used by [#19](https://github.com/joshmcarthur/gridwatch/issues/19).
 
 | Question | Answer |
 |---|---|
@@ -228,8 +228,8 @@ Catalogue: [EMI](https://www.emi.ea.govt.nz/Wholesale/Datasets/Metered_data/HVDC
 | Meaning of the rows | `BEN2201` (Benmore) and `HAY2201` (Haywards) are the two HVDC terminals ([#7](https://github.com/joshmcarthur/gridwatch/issues/7)). `X` is offtake from the AC grid into the link. `I` is injection from the link into the AC grid. **Inferred** from the data: on 31 Oct 2026 TP1, Benmore `X` is 204.554 MWh and Haywards `I` is 198.323 MWh. The other two cells are zero. The source gives no legend in the file. |
 | Resolution | Half-hour. `TP49`/`TP50` are blank on 48-period days and `TP47`..`TP50` on the 46-period day. 5 Apr 2026 has 50 values. A period can carry both directions on one POC: Benmore on 24 Oct 2026 TP27 has `X` 55,845 kWh and `I` 3,170 kWh (measured). |
 | Idle periods | Zero, not blank. For example 26 Apr 2026 TP21 to TP35 are zero on all four rows (measured). |
-| Disagreement | The two ends can disagree in a period. 12 Apr 2026 TP38 gives a net of +1.115 MWh at Benmore and -0.486 MWh at Haywards (measured). The cause is **unknown**. Gold marks such a period as `none` ([ADR-0016](adr/0016-hvdc-flows.md)). |
-| Units | kWh per period. The gold table converts to MWh ([ADR-0016](adr/0016-hvdc-flows.md)). |
+| Disagreement | The two ends can disagree in a period. 12 Apr 2026 TP38 gives a net of +1.115 MWh at Benmore and -0.486 MWh at Haywards (measured). The cause is **unknown**. Gold marks such a period as `none`. |
+| Units | kWh per period. The gold table converts to MWh. |
 | Earliest | 1996-10. Not fetched. |
 | Lag | Measured: the `202610` file has a `Last-Modified` of 10 Nov 2026, the same lag as Generation_MD (section 3.5). No November file exists on 21 Nov 2026. Revisions: **unknown**. |
 
@@ -256,7 +256,7 @@ One 11.5 MB nodal file downloaded at about 1.6 MB/s on a single stream (one meas
 
 Website content, including these datasets, is licensed under Creative Commons Attribution 4.0 International unless an item says otherwise. You may copy, store, distribute and adapt it "as long as you attribute it to the Electricity Authority and abide by the other license terms". Logos, trade marks, site design and third-party works are excluded. The Authority accepts no liability for accuracy and may change or delete content without notice. Source: [copyright, disclaimer and transparency statement](https://www.ea.govt.nz/copyright-disclaimer-transparency/). I found no dataset-level licence text that differs ([example page](https://www.emi.ea.govt.nz/Wholesale/Datasets/DispatchAndPricing/DispatchEnergyPrices)).
 
-**Map coastline (LINZ, [#49](https://github.com/joshmcarthur/gridwatch/issues/49)).** The nodal price map uses a simplified coastline of the North Island, South Island and Rakiura / Stewart Island, committed as `site/src/data/nz-coastline.json`. Source family: [NZ Coastlines and Islands Polygons (Topo 1:250k)](https://data.linz.govt.nz/layer/51559-nz-coastlines-and-islands-polygons-topo-1250k/), LINZ Data Service layer 51559, mean high water, [CC BY 4.0](https://www.linz.govt.nz/products-services/data/licensing-and-using-data/attributing-linz-data). Required credit on the map page and Terms: "Contains data sourced from the LINZ Data Service licensed for reuse under CC BY 4.0". The committed file is clipped (mainland + Stewart Island; no Chatham or subantarctic islands), interiors dropped, and simplified for a national SVG. No tile server. See [ADR-0023](adr/0023-nodal-price-map.md).
+**Map coastline (LINZ, [#49](https://github.com/joshmcarthur/gridwatch/issues/49)).** The nodal price map uses a simplified coastline of the North Island, South Island and Rakiura / Stewart Island, committed as `site/src/data/nz-coastline.json`. Source family: [NZ Coastlines and Islands Polygons (Topo 1:250k)](https://data.linz.govt.nz/layer/51559-nz-coastlines-and-islands-polygons-topo-1250k/), LINZ Data Service layer 51559, mean high water, [CC BY 4.0](https://www.linz.govt.nz/products-services/data/licensing-and-using-data/attributing-linz-data). Required credit on the map page and Terms: "Contains data sourced from the LINZ Data Service licensed for reuse under CC BY 4.0". The committed file is clipped (mainland + Stewart Island; no Chatham or subantarctic islands), interiors dropped, and simplified for a national SVG. No tile server.
 
 ## 6. Surprises that change the plan
 
@@ -273,7 +273,7 @@ Website content, including these datasets, is licensed under Creative Commons At
 11. The 12-month backfill is about 6.9 GB raw (more than half Nodal) and about 0.7 GB gzip; it takes about 1.2 hours on one stream. Affects #5, #13 and the hosting spike.
 12. The backfill covers the last 12 months only (owner direction). If it is extended, start the dispatch datasets no earlier than 2022-11-01: Nodal exists from 2020-09-10 and Cleared Offers from 2022-04-01, but the settlement relevance of earlier data is inferred (see 3.3). Affects #9, #12, #13.
 13. Trading days can have 46 or 50 periods (checked in energy prices, Generation_MD and cleared offers; other datasets unchecked), so never assume 48. Affects #6, #8, #9, #11, #12.
-14. HVDC_Flows lags metered data by the same month as Generation_MD (the 202610 file is stamped 10 Nov 2026, section 3.7). Gold transfer is therefore a month behind. A live estimate from island residuals is 60 to 90 MW off the metered flow, so it is not used ([ADR-0016](adr/0016-hvdc-flows.md)). Affects #19, #23.
+14. HVDC_Flows lags metered data by the same month as Generation_MD (the 202610 file is stamped 10 Nov 2026, section 3.7). Gold transfer is therefore a month behind. A live estimate from island residuals is 60 to 90 MW off the metered flow, so it is not used. Affects #19, #23.
 15. Generation_MD and real-time dispatch disagree on several plants (section 3.5 coverage table): Matahina omitted since about 2021, Waipori metered at an embedded POC, Generation_MD about 4% to 5% above RTD at large stations. Affects #16, #20, #23, #27, #99.
 
 ## 7. Generator outage information
@@ -454,7 +454,7 @@ Keep native resolution: **daily** HMD storage/inflows, **weekly** water values. 
 
 ## 10. Frequency keeping and other ancillary services
 
-Research for [issue #48](https://github.com/joshmcarthur/gridwatch/issues/48). Checked on 21 November 2026 (NZ time). Beyond reserve prices ([#11](https://github.com/joshmcarthur/gridwatch/issues/11), [ADR-0013](adr/0013-gold-reserve-prices.md)). **Measured** means I saw it directly.
+Research for [issue #48](https://github.com/joshmcarthur/gridwatch/issues/48). Checked on 21 November 2026 (NZ time). Beyond reserve prices ([#11](https://github.com/joshmcarthur/gridwatch/issues/11)). **Measured** means I saw it directly.
 
 **Finding.** Instantaneous reserve (FIR/SIR) prices are already gold. Frequency keeping is a separate daily CSV pair on the blob. Other ancillary products (constrained on/off, black start, voltage support) have **no live dataset** in the wholesale blob.
 

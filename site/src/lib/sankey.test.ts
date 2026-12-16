@@ -21,7 +21,7 @@ const fixtureUnknown: unknown = fixtureJson;
 assertSiteDay(fixtureUnknown);
 const fixture: SiteDay = fixtureUnknown;
 
-/** The #23 / ADR-0018 base-case gold day table, in MWh. */
+/** The #23 base-case gold day table, in MWh. */
 const GOLD = {
   NI: {
     generation: 288,

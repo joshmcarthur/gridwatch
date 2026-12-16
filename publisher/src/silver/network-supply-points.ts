@@ -78,7 +78,7 @@ function nztmToWgs84(): string {
  * A row is in force from (`start_date`, `start_trading_period`) to (`end_date`,
  * `end_trading_period`), both inclusive. A blank end means it is still open. To find the
  * mapping for a day, take the newest snapshot on or before that day, then the rows in force
- * on the day (ADR-0006). There is no `processed_at` column: it would change on every run
+ * on the day. There is no `processed_at` column: it would change on every run
  * (ADR-0003, ADR-0005).
  *
  * Invalid snapshot (nothing written): the file cannot be read or lacks a column; no rows; a

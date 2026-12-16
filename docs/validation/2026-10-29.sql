@@ -55,7 +55,7 @@ SELECT * FROM (VALUES
     ('CLG', 'coal_gas')
 ) AS t(fuel_code, fuel_category);
 
--- Reference nodes of ADR-0012 (publisher/src/gold/prices.ts).
+-- Reference nodes (publisher/src/gold/prices.ts).
 CREATE TEMP TABLE reference_nodes AS
 SELECT * FROM (VALUES
     ('OTA2201', 'upper_north_island'),
@@ -288,7 +288,7 @@ JOIN generation_md_poc_day m USING (poc);
 
 -- =====================================================================
 -- HVDC transfer: gold hvdc_transfer_day / hvdc_transfer_period vs EMI W_HVDC_C
--- Sign convention (ADR-0016): positive is northward at Haywards, matching W_HVDC_C.
+-- Sign convention: positive is northward at Haywards, matching W_HVDC_C.
 -- Gold energy is MWh; EMI energy is GWh. Gold period average_megawatts is north
 -- received x 2. EMI peak flow may be a finer-resolution peak than the period average.
 -- =====================================================================
@@ -328,7 +328,7 @@ ORDER BY p.point_of_connection;
 
 -- =====================================================================
 -- Daily prices: gold price_daily_summary vs EMI G42MES (Regional prices, daily table)
--- Gold min/max are published-row extrema (ADR-0012). The G42MES average is compared to gold mean_price.
+-- Gold min/max are published-row extrema. The G42MES average is compared to gold mean_price.
 -- =====================================================================
 SELECT g.point_of_connection AS node,
        round(g.mean_price, 3) AS gold_mean_price,
@@ -384,7 +384,7 @@ FROM w_p_c w
 JOIN w2qjha_period e USING (point_of_connection, trading_period);
 
 -- Worked example: Ōtāhuhu periods 7, 13, 15 and 28. EMI W2QJHA case rows by effective start.
--- The first silver publish is the rule B price (ADR-0012). The report quotes these numbers.
+-- The first silver publish is the rule B price. The report quotes these numbers.
 SELECT "Trading period" AS tp, "Effective start time" AS effective_start,
        "Duration (seconds)" AS duration_s, "Price ($/MWh)" AS emi_case_price, "Case ID"
 FROM w2qjha

@@ -1252,7 +1252,7 @@ test("reserves is incomplete when a class-island period has no price", async () 
 });
 
 test("sankey carries the gold day table, with residual sign and percent of load", async () => {
-  // Hand values from the #23 / ADR-0018 base case: 48 periods, NI 6+1-5=2 per period,
+  // Hand values from the #23 base case: 48 periods, NI 6+1-5=2 per period,
   // SI 4-1.2-2.5=0.3, link losses 0.2. Day sums: NI 288, 48, 240, 96 (40% of load);
   // SI 192, -57.6, 120, 14.4 (12% of load); losses 9.6.
   await writeSankeyGold(DATE, {
@@ -1305,7 +1305,7 @@ test("sankey carries the gold day table, with residual sign and percent of load"
       residual_megawatt_hours: 96,
       residual_percent_of_load: 40,
       inputs_complete: true,
-      // Half-hourly cable for the slider (ADR-0031): what each island received, by period.
+      // Half-hourly cable for the slider: what each island received, by period.
       hvdc_import_by_period: [1, ...new Array(47).fill(null)],
     },
     {

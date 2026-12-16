@@ -17,11 +17,11 @@ The site must read prepared data and must not query the lake ([brief 4.2 and 9.3
 - **Datasets.** `datasets` lists each silver dataset that a section reads, with its `_completeness` status, missing periods and provenance. A dataset with no row reads `missing`.
 - **Totals (provisional).** `generation.totals` sums the island rows. Battery is reported apart and is not in the primary total. `unmapped` is in the primary total. This follows [ADR-0011](0011-gold-table-pattern.md) while the national-total question is open. The per-island series stay, so a change to the rule edits only `publisher/src/site/export-generation.ts`.
 - **Order.** `prices.nodes` follow `REFERENCE_NODES` and `prices.spreads` follow `SPREAD_PAIRS`, north to south. The order does not depend on the order of the gold files.
-- **Rounding.** Megawatt-hours and megawatts keep 3 decimals. Prices and spreads keep 2 decimals. Silver holds kWh, so the 3 decimals lose nothing. Units are in the field names, and the price is $/MWh ([ADR-0012](0012-gold-prices.md)).
+- **Rounding.** Megawatt-hours and megawatts keep 3 decimals. Prices and spreads keep 2 decimals. Silver holds kWh, so the 3 decimals lose nothing. Units are in the field names, and the price is $/MWh.
 - **No run timestamps.** A day has no `generated_at` or `processed_at`. A repeat export writes the same bytes.
 - **Rebuild.** `export_sha256` in each index entry is the held version. It hashes the export version, the contract version, the gold fingerprint of each section and the full `_completeness` status of each input dataset. A day is rebuilt when its held version differs from the wanted one. `EXPORT_VERSION` in `export.ts` is bumped by hand when the export logic changes, like `ANALYSIS_VERSION`. `--from` and `--to` limit only which days rebuild. The manual rebuild is `publisher --force --dataset site_days`.
 - **The index.** It lists every gold trading date, even outside a `--from` and `--to` range. It is written last, through a temporary file and a rename. A day that leaves gold drops out of the index. Its file stays on disk. `latest_complete` gives, for each silver dataset in the registry (partition root not set), the latest trading date whose `_completeness` status is `complete`, or null. Gold datasets are not in it. `latest_complete_sections` gives, for `generation`, `prices`, `reserves`, `sankey`, `episodes` and `nodal_map`, the latest index day whose section state is `complete`, or null. `sankey`, `episodes`, `reserves` and `nodal_map` on the index are optional so older files still validate.
-- **Extension points.** `reserves`, `sankey`, `observations`, `episodes`, `events` and `nodal_map` are optional. A consumer treats absence as "not built". Adding an optional field is not a breaking change. A breaking change bumps `SITE_CONTRACT_VERSION`, and that rebuilds every day. Each event carries `review_status` ([ADR-0022](0022-editorial-review-and-publish-flow.md)).
+- **Extension points.** `reserves`, `sankey`, `observations`, `episodes`, `events` and `nodal_map` are optional. A consumer treats absence as "not built". Adding an optional field is not a breaking change. A breaking change bumps `SITE_CONTRACT_VERSION`, and that rebuilds every day. Each event carries `review_status`.
 
 ### Amendment (#36): detected episodes
 
@@ -63,7 +63,7 @@ Amended 2026-11-21. The exporter writes a `sankey` section on every day. The con
 
 Amended 2026-11-22. The exporter writes a `nodal_map` section on every day. The contract version stays 1. `EXPORT_VERSION` is 5.
 
-- **Shape.** `pocs` is every priced POC with WGS84 coordinates: code, lat, lon, island, period prices, proxy periods. `unlocated` is every other priced POC, with a blank location on the table. Coordinates join at export from silver `entity_points_of_connection`. Gold `nodal_price_periods` has no lat/lon ([ADR-0023](0023-nodal-price-map.md)).
+- **Shape.** `pocs` is every priced POC with WGS84 coordinates: code, lat, lon, island, period prices, proxy periods. `unlocated` is every other priced POC, with a blank location on the table. Coordinates join at export from silver `entity_points_of_connection`. Gold `nodal_price_periods` has no lat/lon.
 - **State.** `missing` when gold has no `nodal_price_periods` partition. `incomplete` when gold `inputs_complete` is false or an input dataset is not `complete`. `complete` otherwise.
 - **`complete` on the day.** Still generation and prices only.
 - **Index.** `sections.nodal_map` and `latest_complete_sections.nodal_map` are optional so older files still validate.
@@ -93,14 +93,14 @@ Amended 2026-11-23. `generation.plants` is optional. The contract version stays 
 
 Amended 2026-11-23. The exporter writes an `events` section on every day. The contract version stays 1. `EXPORT_VERSION` is 10.
 
-- **List.** `is_candidate` on `episode_scores` is the event list. There is no second filter and no allow-list ([ADR-0022](0022-editorial-review-and-publish-flow.md), [ADR-0024](0024-episode-ranking.md)).
+- **List.** `is_candidate` on `episode_scores` is the event list. There is no second filter and no allow-list.
 - **Shape.** Each item is a ranked candidate that has a stored narrative: episode times and types, `review_status` (default `unreviewed`), the three prose fields, claims with source path and confidence, the daily-page path, and the evidence window (reference-node prices and North Island 60-second reserve). `checkNarrative` warns; it does not omit the item.
 - **State.** `missing` when gold has no `episode_ranking_days` partition. `incomplete` when that stamp has `inputs_complete` false. `complete` otherwise. A candidate with no narrative is omitted. It is not invented. Missing narratives do not fail the export.
 - **`complete` on the day.** Still generation and prices only.
 - **Index.** `sections.events` and `latest_complete_sections.events` are optional so older files still validate.
 - **Rebuild.** The day hash includes the ranking parquet bytes and the narrative JSON files for the date, so a later narrative rebuilds the day.
 
-### Amendment: generation.source (ADR-0028)
+### Amendment: generation.source
 
 Amended 2026-11-23. `generation.source` is optional: `metered` or `dispatch`. The contract version stays 1. `EXPORT_VERSION` is 11 so published days rebuild.
 
@@ -108,7 +108,7 @@ Amended 2026-11-23. `generation.source` is optional: `metered` or `dispatch`. Th
 - **Dispatch.** Gold built the mix from nodal unit megawatts because that day's Generation_MD partition was absent. The exporter lists the dispatch inputs (`nodal_prices_and_volumes`, `entity_units`, `entity_points_of_connection`) so a complete nodal day is a complete generation section. Energy balance and the Sankey stay on the HVDC month lag.
 - **`complete` on the day.** Still generation and prices only.
 
-### Amendment: half-hourly cable (ADR-0031)
+### Amendment: half-hourly cable
 
 Amended 2026-11-25. Each `SankeyIsland` may carry `hvdc_import_by_period`: the MWh the island received over the HVDC link in each half-hour, negative when it sent, aligned to `SiteDay.periods` and null where gold has no value. It comes from gold `energy_balance_period`, so the half-hours sum to the day's `hvdc_import_megawatt_hours`. The contract version stays 1: the field is optional. `EXPORT_VERSION` is 12 so published days rebuild.
 

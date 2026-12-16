@@ -78,7 +78,7 @@ test("the day prompt is pinned: a changed prompt without a DAY_PROMPT_VERSION bu
   );
   expect(daySystemPrompt()).toContain("# Site copy");
   expect(createHash("sha256").update(daySystemPrompt()).digest("hex")).toBe(
-    "3a3441e5175ff0d62d95aa529134b8c027b5e649098356008b34dc6c198f48a6",
+    "3a4056ca6e4f16222e706c28cd75d80350ba90a4b98f7957c48c80dfba4d232b",
   );
 });
 

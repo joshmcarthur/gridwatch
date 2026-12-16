@@ -12,7 +12,7 @@ export const OUTLIER_RADIUS = 5.5;
 
 /**
  * Fixed price bands in $/MWh, so a colour means the same thing at every time of day
- * (ADR-0029). `below` is exclusive; the last band has no upper limit.
+ *. `below` is exclusive; the last band has no upper limit.
  */
 export const PRICE_BANDS = [
   { label: "Very low", range: "under 3c", below: 30, fill: "#72bcae" },
@@ -37,7 +37,7 @@ export interface NodalMapPayloadPoc {
   proxy_periods: number[];
 }
 
-/** One beat as the browser needs it (ADR-0029). Text only; the page renders it. */
+/** One beat as the browser needs it. Text only; the page renders it. */
 export interface NodalMapBeat {
   at: number;
   from: number;
@@ -67,7 +67,7 @@ export interface NodalMapPayload {
   islands: NodalMapIsland[];
   /** Average MW sent over the cable in each half-hour, positive north. */
   cable?: Array<number | null> | null;
-  /** The lanes beside the map, for tooltips (ADR-0031). */
+  /** The lanes beside the map, for tooltips. */
   lanes?: Lane[];
   p05: Array<number | null>;
   p95: Array<number | null>;

@@ -5,7 +5,7 @@
 
 ## Context
 
-[#13](https://github.com/joshmcarthur/gridwatch/issues/13) adds one command to bring `data/` up to date, for the collector and for the publisher. The cron job runs `docker compose run --rm collector` and then `publisher` ([ADR-0002](0002-daily-run-data-and-site-hosting.md)). Both must be idempotent. The source rewrites recent files and rewrites monthly files weeks later ([`docs/sources.md`](../sources.md), [ADR-0007](0007-generation-md-monthly-files.md)). The owner limited the first backfill to 12 months.
+[#13](https://github.com/joshmcarthur/gridwatch/issues/13) adds one command to bring `data/` up to date, for the collector and for the publisher. The cron job runs `docker compose run --rm collector` and then `publisher` ([ADR-0002](0002-daily-run-data-and-site-hosting.md)). Both must be idempotent. The source rewrites recent files and rewrites monthly files weeks later ([`docs/sources.md`](../sources.md)). The owner limited the first backfill to 12 months.
 
 ## Decision
 
@@ -20,7 +20,7 @@ The runner stores no "last run" value. It derives it.
 
 The entity mappings have no bronze file. Their silver tables carry `inputs_sha256` instead, and the runner compares it the same way. See the runner contract in [ADR-0008](0008-entity-model.md).
 
-The publisher does not call `tradingDatesChangedSince` ([ADR-0004](0004-bronze-archive-and-manifest.md), [ADR-0007](0007-generation-md-monthly-files.md)). That function lived in the collector and needed the time of the last publish. We removed it. ADR-0004 and ADR-0007 keep their text, with a note that points here. A stored time is a second state file. It also loses a day for good when one publish fails after the time moves. Comparing SHA values needs no state, publishes exactly the days whose input changed, and tries an invalid day again on each run. The publisher keeps its own manifest reader (`bronzeVersions` next to `findBronze`), as the manifest field names are the contract between the two packages.
+The publisher does not call `tradingDatesChangedSince` ([ADR-0004](0004-bronze-archive-and-manifest.md)). That function lived in the collector and needed the time of the last publish. We removed it. ADR-0004 keeps its text, with a note that points here. A stored time is a second state file. It also loses a day for good when one publish fails after the time moves. Comparing SHA values needs no state, publishes exactly the days whose input changed, and tries an invalid day again on each run. The publisher keeps its own manifest reader (`bronzeVersions` next to `findBronze`), as the manifest field names are the contract between the two packages.
 
 ### Collector default range
 
@@ -56,7 +56,7 @@ A dataset can fail without stopping the others: a thrown error, a failed downloa
 - Deleting a silver partition republishes it on the next run. A folder with no `data.parquet` counts as "not held". Deleting `manifest.jsonl` makes the collector backfill 12 months again, and it downloads every file again, as conditional requests need records.
 - An explicit publisher range leaves out the NSP snapshot dated before `--from`. Default mode publishes it.
 - The collector asks again for dates the source never published. This is cheap (see above).
-- The fleet file gets one silver partition for each run date, even when the file did not change. This follows ADR-0006.
+- The fleet file gets one silver partition for each run date, even when the file did not change.
 - A row in silver whose `bronze_sha256` equals the manifest is trusted. A hand-edited partition is not detected. Use `--force`.
 - `compose.yml` sets `entrypoint`, so arguments after the service name reach the runner. This also means `docker compose up` runs the real job (a backfill on a new data folder), not a no-op.
 

@@ -21,12 +21,11 @@ Reuse: `publisher/src/gold/generation.ts`, `grid-load.ts` latest-case SQL, `fuel
 - Modify: `publisher/src/site/contract.ts`, `export-generation.ts`, `export.ts` (`EXPORT_VERSION`)
 - Modify: site daily copy and `market-conditions.ts` lag note
 - Amend: `docs/adr/0008-entity-model.md`, `docs/adr/0011-gold-table-pattern.md`, `docs/adr/0014-site-json-contract.md`
-- Create: `docs/adr/0028-dispatch-generation.md`
 
 ## Commit boundaries
 
 1. Entity unit→plant join and `UNIT_PLANT_OVERRIDES` (ADR-0008 amendment). Testable without gold. Done in working tree.
-2. Gold overlay: metered if MD exists, else dispatch from nodal. ADR-0011 amendment, ADR-0028. Done in working tree.
+2. Gold overlay: metered if MD exists, else dispatch from nodal. ADR-0011 amendment. Done in working tree.
 3. Site contract `generation.source`, copy, lag note. ADR-0014 amendment. Done in working tree.
 
 ## Closed Considerations

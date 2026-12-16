@@ -10,7 +10,7 @@ The daily energy Sankey shows each island's own generation and load, and the day
 
 ## Background
 
-Gold already has signed HVDC import per island ([ADR-0018](../adr/0018-energy-balance.md), [ADR-0016](../adr/0016-hvdc-flows.md)). Positive import means the island receives over the link. On a typical northward day the South Island figure is negative (net export) and the North Island figure is positive (net receipt). Link losses equal minus the two imports.
+Gold already has signed HVDC import per island. Positive import means the island receives over the link. On a typical northward day the South Island figure is negative (net export) and the North Island figure is positive (net receipt). Link losses equal minus the two imports.
 
 The site chart already turns those signs into links (`island → cable` for export, `cable → island` for import). Two layout choices hide that story:
 
