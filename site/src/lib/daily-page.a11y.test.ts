@@ -238,8 +238,11 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
     expect(july).toContain("data-agreed-price");
     expect(july).toContain('href="#word-agreed-price"');
     expect(july).toContain('id="word-agreed-price"');
+    expect(july).toContain('href="/prices/deals/"');
     // The 27 September file has no agreed prices, so it shows no sentence.
-    expect(readFileSync(builtPage, "utf8")).not.toContain("data-agreed-price");
+    const september = readFileSync(builtPage, "utf8");
+    expect(september).not.toContain("data-agreed-price");
+    expect(september).not.toContain('href="/prices/deals/"');
   },
 );
 

@@ -207,8 +207,8 @@ function rangeLabel(chart: AgreedPriceChart): string {
 
 const place = (panel: AgreedPanel) => placeName(panel.poc);
 
-export function agreedPanelLabel(panel: AgreedPanel): string {
-  return `${panel.region}, with the price at ${place(panel)}`;
+function agreedPanelLabel(panel: AgreedPanel): string {
+  return `${panel.region}, price at ${place(panel)}`;
 }
 
 /** Days in months with a band, and how many of them were higher or lower than nine in ten deals. */
@@ -221,6 +221,7 @@ function dayCounts(panel: AgreedPanel) {
   };
 }
 
+const count = (n: number) => (n === 0 ? "none" : String(n));
 const daysOf = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
 
 /** The text alternative for one panel. Numbers come from the data. */
@@ -238,7 +239,7 @@ export function agreedPriceSummary(
     low === high
       ? `was ${centsPerKwh(low.p50 as number)} per kWh in ${low.label}`
       : `ranged from ${centsPerKwh(low.p50 as number)} (${low.label}) to ${centsPerKwh(high.p50 as number)} (${high.label}) per kWh`;
-  return `From ${rangeLabel(chart)}, the middle deal for the ${panel.region} ${middle}. The daily average at ${place(panel)} was lower than nine in ten deals on ${below} of ${daysOf(total)} and higher on ${above}.`;
+  return `From ${rangeLabel(chart)}, the middle deal for the ${panel.region} ${middle}. The daily average at ${place(panel)} was lower than nine in ten deals on ${count(below)} of ${daysOf(total)} and higher on ${count(above)}.`;
 }
 
 /** One sentence from the data, with no reason given. Null when no panel has a month with a band. */
@@ -251,12 +252,12 @@ export function agreedPriceCaption(chart: AgreedPriceChart): string | null {
     if (first === null) {
       first = total;
       parts.push(
-        `Over these months the daily price at ${place(panel)} was lower than nine in ten deals on ${below} of ${daysOf(total)}, and higher on ${above}.`,
+        `From ${rangeLabel(chart)}, the daily price at ${place(panel)} was lower than nine in ten deals on ${count(below)} of ${daysOf(total)}, and higher on ${count(above)}.`,
       );
     } else {
       const of = total === first ? "" : ` of ${daysOf(total)}`;
       parts.push(
-        `At ${place(panel)} it was lower on ${below} and higher on ${above}${of}.`,
+        `At ${place(panel)} it was lower on ${count(below)} and higher on ${count(above)}${of}.`,
       );
     }
   }
@@ -302,15 +303,15 @@ export function agreedPriceChartSvg(
   const marginLeft = 40;
   return renderPlot(
     {
-      height: 210,
+      height: 224,
+      marginBottom: 30,
       marginTop,
       marginLeft,
       marginRight: 12,
       x: {
         type: "utc",
         domain: chart.range,
-        label: rangeLabel(chart),
-        labelArrow: "none",
+        label: null,
         ticks,
         tickFormat: (value: Date) => monthShort.format(value),
       },

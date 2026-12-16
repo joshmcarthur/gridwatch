@@ -43,6 +43,11 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain(
       "At Ōtāhuhu, Haywards and Benmore, wholesale prices averaged",
     );
+    // The deals chart is linked once, after the condition cards, only when it has a band.
+    expect(html).toContain('href="/prices/deals/"');
+    expect(html.indexOf('href="/prices/deals/"')).toBeGreaterThan(
+      html.indexOf('id="conditions-heading"'),
+    );
     expect(html).toContain("Reserves");
     expect(html).toContain("Regional price differences");
     expect(html).toContain("Gas and coal");
