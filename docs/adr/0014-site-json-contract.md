@@ -123,5 +123,5 @@ Amended 2026-12-17. The exporter writes an `agreed_prices` section on every day.
 - **State.** `missing` when gold has no partition, with no islands, never zeros. Otherwise `complete` or `incomplete` from the stamp. Neither input has a completeness dataset, so in practice it is `complete`.
 - **Validation.** The month must be the first day of a month. An island with `enough_trades` false must have null prices: "missing" is never a number.
 - **`complete` on the day and the index.** Unchanged. The section does not take part in `complete`, and `sections` and `latest_complete_sections` have no entry for it.
-- **Rebuild.** The section is in the day hash through its gold `inputs_sha256`, so a new hedge snapshot rebuilds the day.
-- **Absence.** An older day file omits the field. The site will build the sentence from this section and skip it when the field is absent.
+- **Rebuild.** The section is in the day hash through its gold `inputs_sha256`, so a hedge snapshot that changes the day's gold rebuilds the day.
+- **Absence.** An older day file omits the field. The day page builds one paragraph from this section and `prices.nodes[].daily.mean_price` (`agreedPriceSentence`), under the totals sentence in the map slot. It shows nothing when the field is absent, the section is `missing`, or no island has both a price and an average.

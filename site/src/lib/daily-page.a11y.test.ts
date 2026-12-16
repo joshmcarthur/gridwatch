@@ -227,3 +227,16 @@ test.skipIf(!existsSync(julyPage))(
     expect(html).not.toMatch(/Wholesale prices for this day are missing/);
   },
 );
+
+test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
+  "built daily pages compare the agreed price with the day's average only when the file has it",
+  () => {
+    const july = readFileSync(julyPage, "utf8");
+    expect(july).toContain("Before July began");
+    expect(july).toContain("data-agreed-price");
+    expect(july).toContain('href="#word-agreed-price"');
+    expect(july).toContain('id="word-agreed-price"');
+    // The 27 September file has no agreed prices, so it shows no sentence.
+    expect(readFileSync(builtPage, "utf8")).not.toContain("data-agreed-price");
+  },
+);

@@ -9,6 +9,7 @@ import PriceChart from "../../../../components/PriceChart.astro";
 import ReserveChart from "../../../../components/ReserveChart.astro";
 import Layout from "../../../../layouts/Layout.astro";
 import {
+  agreedPriceSentence,
   dailyPath,
   dailyStaticPaths,
   dateFromParams,
@@ -46,6 +47,7 @@ const day = loadSiteDay(date, index);
 const titleDate = formatTradingDate(date);
 const loadEarlier = (earlier: string) => loadSiteDayCached(earlier, index);
 const totals = totalsSentence(day);
+const agreed = agreedPriceSentence(day);
 const lead = leadFact(index, date, loadEarlier);
 const story = dayBeats(day);
 const gap = gapNote(day);
@@ -108,6 +110,7 @@ const eventLink = firstEvent
     <section class="slot" id="map" aria-label="Wholesale prices on the map">
       {gap && <p class="gap">{gap}</p>}
       {totals && <p class="totals">{totals}</p>}
+      {agreed && <p class="totals" data-agreed-price>{agreed}{" "}More on <a href="#word-agreed-price">deals made before the month</a>.</p>}
       <NodalPriceMap day={day} story={story} />
     </section>
 
@@ -281,6 +284,22 @@ const eventLink = firstEvent
             South Island) are the three places this page reports prices for.
             Two are in the North Island and one is in the South Island, and
             the two islands are joined by a cable. More on <a href="/about/#islands">About</a>.
+          </dd>
+        </div>
+        <div id="word-agreed-price">
+          <dt>Deals made before the month</dt>
+          <dd>
+            Before each month, buyers and sellers make deals that fix a price
+            for electricity for every half-hour of that month, or of its
+            three-month quarter, and report them to the Electricity
+            Authority. This page counts the deals made in the 90 days before
+            the month began. The middle deal is the one with half the deals
+            cheaper and half more expensive. Most deals means the middle
+            eight in ten, leaving out the cheapest and the most expensive
+            tenth. Deals for the Upper North Island are compared with
+            Ōtāhuhu, and deals for the Lower South Island with Benmore. A
+            deal covers a whole month or more, so one day's wholesale price
+            can end up well above or below it.
           </dd>
         </div>
         <div id="word-reserve-price">
