@@ -271,7 +271,7 @@ export function totalsSentence(day: TotalsSource): string | null {
   return parts.length > 0 ? parts.join(" ") : null;
 }
 
-const ZONE_REGION: Record<string, string> = {
+export const ZONE_REGION: Record<string, string> = {
   UNI: "Upper North Island",
   LSI: "Lower South Island",
 };
