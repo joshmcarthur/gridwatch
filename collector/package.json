@@ -13,6 +13,7 @@
     "collect:generation-md": "node src/electricity-authority/generation-md.cli.ts",
     "collect:hvdc-flows": "node src/electricity-authority/hvdc-flows.cli.ts",
     "collect:weather-hourly": "node src/open-meteo/weather-hourly.cli.ts",
+    "collect:weather-normals": "node src/open-meteo/weather-normals.cli.ts",
     "typecheck": "tsc -p ."
   }
 }

@@ -188,3 +188,5 @@ Plain-language meanings of the terms used in this repository. Each entry says wh
 **Snapshot.** A dated copy of a mapping table, such as one NSP file. Mapping datasets have one silver partition for each snapshot date.
 
 **Unmapped report.** The `entity_unmapped` table. It lists identifiers in dispatch prices, nodal prices and Generation_MD that do not resolve to an entity. It lists them and does not drop them. See [ADR-0008](adr/0008-entity-model.md).
+
+**Weather normal.** The 1991–2020 ERA5 mean for the same NZ calendar month at the same cell, built from NZ days. A day page says "a normal July day". See [sources section 12](sources.md#12-historical-weather).
