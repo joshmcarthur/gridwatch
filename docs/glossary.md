@@ -4,6 +4,8 @@ Plain-language meanings of the terms used in this repository. Each entry says wh
 
 ## Electricity market
 
+**Agreed contract price.** What buyers and sellers agreed to pay for electricity in one island and month, before that month began. Gold counts contracts for differences that cover every half-hour of the month, or of the quarter that holds it, agreed in the 90 days before the month began. It gives three prices: P10, P50 and P90. One trade in ten was below P10, half were below P50, and nine in ten were below P90. Prices are in dollars per megawatt-hour. A month with fewer than 30 trades has no agreed contract price. The month's wholesale price can end up well above or below it. See [sources 3.8](sources.md#38-hedge-arrangement-disclosures).
+
 **Case (RTD case).** One run of real-time dispatch (RTD), the system operator's schedule for a 5-minute interval, with a `CaseID`. A re-run about two minutes later can give a second case for the same interval. Silver keeps every case. See [ADR-0005](adr/0005-dataset-pattern.md) and [sources 3.3](sources.md#33-nodal-prices-and-volumes).
 
 **Cleared offer.** A generator or reserve provider offers to supply energy or reserve. The cleared quantity is the part the market accepted. The Cleared Offers dataset gives it for each 5-minute interval and unit. See [sources 3.4](sources.md#34-cleared-offers).

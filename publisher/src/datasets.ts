@@ -8,6 +8,7 @@ import {
   plantGenerationChange,
 } from "./gold/generation-change.ts";
 import { gridLoad } from "./gold/grid-load.ts";
+import { hedgePrices } from "./gold/hedge-prices.ts";
 import { hvdc } from "./gold/hvdc.ts";
 import { priceAnomaly } from "./gold/price-anomaly.ts";
 import { priceSeparation } from "./gold/price-separation.ts";
@@ -167,4 +168,6 @@ export const datasets: PublisherDataset[] = [
   episodes,
   // After gold_episodes: scores and ranks episodes against 90 days of history.
   episodeRanking,
+  // After gold_prices: the dates come from price_daily_summary.
+  hedgePrices,
 ];

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { existsSync, readdirSync } from "node:fs";
 import { mkdir, rename, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { DuckDBConnection } from "@duckdb/node-api";
@@ -93,13 +94,65 @@ interface GoldInputBase {
   table: string;
 }
 
-/** A silver input. `completenessDataset` is null when the table has no `_completeness` row. */
-export interface GoldSilverInput extends GoldInputBase {
+/**
+ * A silver input: one partition for each trading date, or (`partitionKey: "snapshot_date"`) one
+ * for each snapshot.
+ */
+export type GoldSilverInput = GoldDateSilverInput | GoldSnapshotSilverInput;
+
+/** A silver input with one partition for each trading date. `completenessDataset` is null when the table has no `_completeness` row. */
+interface GoldDateSilverInput extends GoldInputBase {
   layer: "silver";
   /** `bronze_sha256` for a dataset with a bronze file, `inputs_sha256` for a derived table. */
   versionColumn: VersionColumn;
   completenessDataset: string | null;
+  partitionKey?: "trading_date";
 }
+
+/**
+ * A silver input with one partition for each snapshot (`snapshot_date=<date>`). A date reads the
+ * newest snapshot on or before it, or the oldest when none is that old (`snapshotDate`). The
+ * input has no `_completeness` row and never sets which dates are wanted. Not allowed on the
+ * first input. A table with no snapshot leaves every date unwanted.
+ */
+interface GoldSnapshotSilverInput extends GoldInputBase {
+  layer: "silver";
+  versionColumn: "bronze_sha256";
+  completenessDataset: null;
+  partitionKey: "snapshot_date";
+}
+
+const isSnapshotInput = (input: GoldInput): input is GoldSnapshotSilverInput =>
+  input.layer === "silver" && input.partitionKey === "snapshot_date";
+
+/** The snapshot to read for a date: the newest on or before it, else the oldest. */
+const pickSnapshot = (
+  sortedDates: readonly string[],
+  date: string,
+): string | undefined =>
+  sortedDates.findLast((d) => d <= date) ?? sortedDates[0];
+
+/**
+ * The snapshot of a silver table for a date, from the `snapshot_date=` folders that hold a
+ * `data.parquet` (the rule of ADR-0008 for the fleet). Undefined when the table has none.
+ */
+export const snapshotDate = (
+  silverDir: string,
+  table: string,
+  date: string,
+): string | undefined => {
+  const dir = join(silverDir, table);
+  if (!existsSync(dir)) return undefined;
+  const dates = readdirSync(dir)
+    .filter(
+      (name) =>
+        name.startsWith("snapshot_date=") &&
+        existsSync(join(dir, name, "data.parquet")),
+    )
+    .map((name) => name.slice("snapshot_date=".length))
+    .sort(byString);
+  return pickSnapshot(dates, date);
+};
 
 /**
  * A gold input. The type enforces `inputs_sha256` and no `_completeness` row. `windowDays` N
@@ -266,6 +319,27 @@ const dateFingerprint = (
   );
 
 /**
+ * The version map of an input, as the fingerprint reads it. A snapshot input is turned into one
+ * entry for each of `dates`: the snapshot that the date reads and its hash. It is empty when the
+ * table has no snapshot. Both fingerprint functions use it, so they read the same snapshot list.
+ */
+const versionsByDate = (
+  input: GoldInput,
+  versions: Map<string, string>,
+  dates: Iterable<string>,
+): Map<string, string> => {
+  if (!isSnapshotInput(input)) return versions;
+  const snapshots = [...versions.keys()].sort(byString);
+  const byDate = new Map<string, string>();
+  for (const date of dates) {
+    const picked = pickSnapshot(snapshots, date);
+    if (picked !== undefined)
+      byDate.set(date, `${picked} ${versions.get(picked)}`);
+  }
+  return byDate;
+};
+
+/**
  * The fingerprint that a build would write, for each date on which every input has a
  * partition. A windowed gold input still wants a date only when the subject date has a
  * partition; earlier window days are optional. The runner compares it with the value that gold
@@ -278,15 +352,20 @@ export async function wantedFingerprints(
   inputs: readonly GoldInput[],
   completeness: CompletenessView,
 ): Promise<Map<string, string>> {
-  const versions = await Promise.all(
+  if (inputs[0] && isSnapshotInput(inputs[0]))
+    throw new Error(`${inputs[0].table}: the first input sets the dates`);
+  const read = await Promise.all(
     inputs.map((input) =>
       partitionVersions(
         inputRoot(silverDir, goldDir, input),
         input.table,
-        "trading_date",
+        isSnapshotInput(input) ? "snapshot_date" : "trading_date",
         input.versionColumn,
       ),
     ),
+  );
+  const versions = read.map((v, i) =>
+    versionsByDate(inputs[i] as GoldInput, v, read[0]?.keys() ?? []),
   );
   const wanted = new Map<string, string>();
   const [first, ...rest] = versions;
@@ -327,6 +406,16 @@ export async function inputFingerprint(
 ): Promise<string> {
   const versions = new Map<GoldInput, Map<string, string>>();
   for (const input of inputs) {
+    if (isSnapshotInput(input)) {
+      const snapshots = await partitionVersions(
+        silverDir,
+        input.table,
+        "snapshot_date",
+        input.versionColumn,
+      );
+      versions.set(input, versionsByDate(input, snapshots, [date]));
+      continue;
+    }
     const windowDays = goldInputWindowDays(input);
     versions.set(
       input,

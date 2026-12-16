@@ -273,6 +273,24 @@ The 840 `Deleted` rows are still in the file. Silver keeps them, and gold decide
 - Zone and island are blank on 4,417 rows, including 679 `CfD` rows, so a count by island does not cover every row.
 - Some text fields contain quoted commas (the long option descriptions). Read the file with a CSV reader, not with `awk -F,`.
 
+**Gold use.** Gold table `hedge_price_by_island_month` gives an agreed contract price (P10, P50 and P90, in $/MWh) for each island and month, for each trading date that has a daily price summary. The rules:
+
+- A trade is one source row. It counts when `InstrumentCode` is `CfD`, `ForAllTradingPeriodsFlag` is true, the status is not `Deleted` and the time-weighted price is set.
+- Zone `UNI` is the North Island, compared with `OTA2201`. Zone `LSI` is the South Island, compared with `BEN2201`. Zones `CNI`, `LNI` and `USI` are left out. Mapping them by island moves the P50 by at most $0.9/MWh in any island-month.
+- The contract covers exactly the month, or exactly the calendar quarter that holds it. Years, days, weeks and other three-month spans are left out.
+- The trade was made in the 90 days before the month began. The issue proposed no lower limit. Without one, the NI September 2026 P50 is $194/MWh. With 90 days it is $72, and the month averaged $44.
+- P10, P50 and P90 are `quantile_cont` over trades, one vote each. With fewer than 30 trades they are null and `enough_trades` is false. A null is "missing", never zero.
+- `megawatt_hours` is the month's share of `CalculatedMegawattHours` (days in the month over days in the contract). `SubmittedMegawattHours` is never used.
+- Gold reads the newest silver snapshot on or before the date. For a date before the first snapshot it reads the first snapshot, because the only snapshot is dated 2026-12-16 and every priced day in the backfill is earlier. A row can therefore show a deal disclosed after its date.
+
+These facts shaped the rules.
+
+- Two prices. On flat CfDs where both are set, the time-weighted and load-weighted prices differ on 24 of 28,946 rows. Every flat CfD row traded after 2024-10-24 that has a price has a time-weighted one. Before then, only 82 of 10,205 do. Gold uses the time-weighted one, which matches the day's mean in `price_daily_summary`.
+- Far more trades from November 2024. Before then it holds about 40 to 450 trades a month (median about 165). From then on it holds about 950 to 1,700 a month. The file does not say why.
+- Lead times differ by contract shape. For the monthly and calendar-quarter trades made before each of the 13 months, quarterly trades were made a median 205 days before the month and monthly trades 69 days (monthly means the contract starts on the first day of the month and ends on its last). Old trades carry old prices, so gold counts only trades made in the 90 days before the month began.
+- 13% of flat `UNI` and `LSI` CfD rows since 2025 share trade date, period, zone, price and MWh with another row (1,693 groups). The file does not say whether they are two sides of one deal or separate deals. Gold does not remove them.
+- Results on real data (367 priced days, 2025-11-20 to 2026-11-21): 209 to 294 trades in each island-month, 165,917 to 274,310 MWh.
+
 **Licence.** CC BY 4.0, as in section 5. The parties are not named, and the Authority removes commercially sensitive data.
 
 ## 4. Backfill start dates and sizes
