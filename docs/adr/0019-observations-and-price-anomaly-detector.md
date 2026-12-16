@@ -5,7 +5,7 @@
 
 ## Context
 
-The brief asks for observations: deterministic facts that episodes and explanations are built on (sections 6.1, 6.4 and 12). [#22](https://github.com/joshmcarthur/gridwatch/issues/22) defines the observation shape that every detector shares, and builds the first detector, a price anomaly detector over the three reference nodes of [ADR-0012](0012-gold-prices.md). Detectors [#32](https://github.com/joshmcarthur/gridwatch/issues/32) to [#35](https://github.com/joshmcarthur/gridwatch/issues/35) follow the same rules. Episodes ([#36](https://github.com/joshmcarthur/gridwatch/issues/36)) join observations across trading dates. The tables follow the gold pattern of [ADR-0011](0011-gold-table-pattern.md).
+The brief asks for observations: deterministic facts that episodes and explanations are built on (sections 6.1, 6.4 and 12). [#22](https://github.com/joshmcarthur/gridwatch/issues/22) defines the observation shape that every detector shares, and builds the first detector, a price anomaly detector over the three reference nodes. Detectors [#32](https://github.com/joshmcarthur/gridwatch/issues/32) to [#35](https://github.com/joshmcarthur/gridwatch/issues/35) follow the same rules. Episodes ([#36](https://github.com/joshmcarthur/gridwatch/issues/36)) join observations across trading dates. The tables follow the gold pattern of [ADR-0011](0011-gold-table-pattern.md).
 
 ## Decision
 
@@ -25,7 +25,7 @@ Every observation table has these columns, in this order:
 | `event_start_utc`, `event_end_utc` | UTC instants. The end is exclusive ([ADR-0003](0003-time-column-naming.md)). |
 | `subject_type`, `subject_id` | The subject kind (`point_of_connection`, `point_of_connection_pair`, `plant`, `fuel_category`, `reserve_class` or `island`) and its canonical ID ([ADR-0008](0008-entity-model.md)). |
 | `point_of_connection`, `island`, `region_id`, `plant_id`, `fuel_category`, `reserve_class` | Typed subject columns. Null when they do not apply. A pair subject (#32) leaves `point_of_connection`, `island` and `price_region` null. |
-| `price_region` | The [ADR-0012](0012-gold-prices.md) label of a reference node. It is not `region_id`. |
+| `price_region` | The label of a reference node. It is not `region_id`. |
 | `measured_value`, `measured_unit` | The extreme of the run: the maximum for a high run, the minimum for a low run. |
 | `baseline_value`, `threshold_value`, `baseline_sample_count`, `baseline_window_start`, `baseline_window_end` | The baseline median, the threshold that the run crossed, and the baseline used. |
 | `severity` | Unitless. It is 1 at the threshold and larger further out. |
@@ -52,7 +52,7 @@ The shared kit lives in `publisher/src/gold/observation.ts` (`createRunTables`, 
 
 ### Price anomaly detector
 
-- **Series.** The gold `price_periods` rows of `OTA2201`, `HAY2201` and `BEN2201`, the reference nodes of ADR-0012. The subject type is `point_of_connection`. `price_region` is set. `region_id` is null in version 1. Other points of connection are out of scope. Island comes from a local map in the detector file. `REFERENCE_NODES` stays `{ pointOfConnection, priceRegion }`.
+- **Series.** The gold `price_periods` rows of `OTA2201`, `HAY2201` and `BEN2201`, the three reference nodes. The subject type is `point_of_connection`. `price_region` is set. `region_id` is null in version 1. Other points of connection are out of scope. Island comes from a local map in the detector file. `REFERENCE_NODES` stays `{ pointOfConnection, priceRegion }`.
 - **Baseline.** The complete period prices of the node on the 28 days before the date. The date under test is not in the baseline. All periods of a day form one set of samples, not one set for each time of day. The baseline needs at least 672 samples (14 days), or `baseline_ready` is false.
 - **Thresholds.** The high threshold is the larger of the 99th percentile and the median plus 25 $/MWh. The low threshold is the smaller of the 1st percentile and the median minus 25 $/MWh. A price is a hit when it is strictly above the high threshold or strictly below the low threshold. A null price is never a hit.
 - **Runs.** Consecutive period numbers that hit make one run. A run needs at least two periods. A missing period ends a run. There is no gap bridging. Runs are made within one trading date, so a run that crosses midnight is split.
@@ -102,12 +102,12 @@ The shared kit lives in `publisher/src/gold/observation.ts` (`createRunTables`, 
 
 [#34](https://github.com/joshmcarthur/gridwatch/issues/34) adds a third run detector. It is a thin adapter over the same kit. The config object is `RESERVE_PRICE_ANOMALY_CONFIG` in `publisher/src/gold/reserve-price-anomaly.ts`.
 
-- **Series.** The gold `reserve_by_class_island_period` rows of ADR-0013. The value is `dollars_per_megawatt_hour`. A null price is never a hit and ends a run. The four subjects are FIR/NI, FIR/SI, SIR/NI and SIR/SI.
+- **Series.** The gold `reserve_by_class_island_period` rows. The value is `dollars_per_megawatt_hour`. A null price is never a hit and ends a run. The four subjects are FIR/NI, FIR/SI, SIR/NI and SIR/SI.
 - **Rule.** The same as for energy prices. The baseline is the complete non-null period prices of that class and island on the 28 days before the date. All periods of a day form one set of samples, not one set for each time of day. Reserve has no solar-style diurnal trap, so the all-periods window is the right one. The high threshold is the larger of the 99th percentile and the median plus 10 $/MWh. The low threshold is the smaller of the 1st percentile and the median minus 10 $/MWh. A hit is strictly beyond a threshold. A run is at least 2 consecutive periods inside one trading date.
 - **Observation types.** `reserve_price_high` and `reserve_price_low`. They are in the observation ID. Severity is as for prices, and is at least 1. The measured unit is `$/MWh`.
 - **Subject.** The subject type is `reserve_class`. The subject ID is `reserve_class|island`, for example `FIR|NI`. Typed columns `reserve_class` and `island` are filled. `point_of_connection` and `price_region` are null.
 - **Completeness.** `inputs_complete` is the class-island-day: every gold reserve row of that subject on the date is complete. A subject with no row on the date is incomplete. `missingPeriods` lists the periods with `rows_present = 0`. A date with no `reserve_by_class_island_period` partition is `missing`.
-- **Config.** The values are provisional. They are checked against the backfill and changed by a version bump. `minDeviationFromMedian` is $10, not energy's $25: reserve prices sit at $0 for long stretches (ADR-0013's FIR example is about $0.55), so a $25 floor would hide most genuine spikes, and a $0 floor would flag every $0.01 wiggle when the percentiles sit on the median. $5 was considered; $10 is the more conservative of the two. In a $0-median window the low rule can only fire on a negative price.
+- **Config.** The values are provisional. They are checked against the backfill and changed by a version bump. `minDeviationFromMedian` is $10, not energy's $25: reserve prices sit at $0 for long stretches (one FIR example is about $0.55), so a $25 floor would hide most genuine spikes, and a $0 floor would flag every $0.01 wiggle when the percentiles sit on the median. $5 was considered; $10 is the more conservative of the two. In a $0-median window the low rule can only fire on a negative price.
 
 | Key | Value | Why |
 | --- | --- | --- |

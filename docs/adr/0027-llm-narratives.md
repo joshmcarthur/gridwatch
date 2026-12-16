@@ -7,7 +7,7 @@
 
 [#39](https://github.com/joshmcarthur/gridwatch/issues/39) asks the LLM to turn one evidence package into readable prose. The model communicates the analysis; it does not invent it ([brief §7, §17 principle 7](../brief.md)). The three sections are what happened, why it happened (facts apart from inference), and what it means ([brief §7.1](../brief.md)). Text may vary between runs; the facts must not ([brief §12](../brief.md)).
 
-The package is already a JSON file ([ADR-0025](0025-evidence-packages.md)). This ADR is the provider, the default model, where the API key lives, the prompt, and where the generated text is stored.
+The package is already a JSON file. This ADR is the provider, the default model, where the API key lives, the prompt, and where the generated text is stored.
 
 Owner comment on #39, 2026-11-23: use a provider-neutral library (TanStack AI) so providers can be swapped by config. The owner picked `openai/gpt-6-luna` after live 27 July drafts. A light number-and-link check is required before text is stored or published; that checker is [#40](https://github.com/joshmcarthur/gridwatch/issues/40). The first narrative is the 27 July 2026 event ([#21](https://github.com/joshmcarthur/gridwatch/issues/21)).
 
@@ -70,7 +70,7 @@ The CLI and the daily run write `<gold>/narratives/<date>/<episode_id>.json`. Th
 
 The file holds `schema_version`, `prompt_version`, `package_id`, `episode_id`, `trading_date`, `model`, `generated_at`, and the three section strings. `package_id` is the SHA-256 of the evidence JSON bytes, so a checker can tell which package produced the text. `generated_at` is the run time in UTC. The same package can yield different prose on a second run; the claims must still match.
 
-`generateNarrative` returns the record. `checkNarrative` walks the prompt payload for numbers, ISO dates, clock times, and links, then scans `what_happened`, `why`, and `what_it_means`. A number may use `$`, thousands separators, fewer decimal places, or integer rounding of a package value. Number tokens do not match inside codes (`OTA2201` is not `2201`). Clock times in the payload (`5:30pm`) are allowed. If a figure, date, clock, or URL is missing from the payload, the process prints the mismatches as a warning. It still writes the file. It does not check plant names, place names, or inference. [#42](https://github.com/joshmcarthur/gridwatch/issues/42) calls the same function and still publishes. Editorial review ([ADR-0022](0022-editorial-review-and-publish-flow.md)) is the remaining gate.
+`generateNarrative` returns the record. `checkNarrative` walks the prompt payload for numbers, ISO dates, clock times, and links, then scans `what_happened`, `why`, and `what_it_means`. A number may use `$`, thousands separators, fewer decimal places, or integer rounding of a package value. Number tokens do not match inside codes (`OTA2201` is not `2201`). Clock times in the payload (`5:30pm`) are allowed. If a figure, date, clock, or URL is missing from the payload, the process prints the mismatches as a warning. It still writes the file. It does not check plant names, place names, or inference. [#42](https://github.com/joshmcarthur/gridwatch/issues/42) calls the same function and still publishes. Editorial review is the remaining gate.
 
 ## Owner questions
 
@@ -86,7 +86,7 @@ Each has a default. The default is what the code does now.
 - **Vercel AI SDK, or a raw `fetch` to OpenRouter.** Rejected. The owner named TanStack AI so the provider is a config string.
 - **One TanStack adapter package per provider (`@tanstack/ai-openai`, `@tanstack/ai-anthropic`, ...).** Rejected. Extra packages and extra keys. OpenRouter is the swap.
 - **Local Ollama on the home server.** Rejected for v1. No extra service, and the first narrative needs a model that follows the fact list. Ollama stays possible later through TanStack's Ollama adapter.
-- **A gold Parquet table of narratives.** Rejected. Same reason as ADR-0025: the record is a small tree.
+- **A gold Parquet table of narratives.** Rejected. Same reason as the evidence package: the record is a small tree.
 - **Always call the model, even with no key.** Rejected. A host without a key still publishes gold and the site. The skip is the empty env var, not a separate flag.
 
 ## Consequences

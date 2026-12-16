@@ -24,7 +24,7 @@ const OTA = "OTA2201";
 const HAY = "HAY2201";
 const BEN = "BEN2201";
 
-/** The reference nodes of ADR-0012. */
+/** The three reference nodes gold tracks. */
 export const REFERENCE_NODES = [
   { pointOfConnection: OTA, priceRegion: "upper_north_island" },
   { pointOfConnection: HAY, priceRegion: "lower_north_island" },
@@ -61,7 +61,7 @@ export const INPUTS: GoldInput[] = [DISPATCH];
 /**
  * Publish the gold price tables for one trading date, from the silver dispatch energy prices
  * of that date: `<goldDir>/<table>/trading_date=<date>/data.parquet` for each of `TABLES`
- * (ADR-0011, ADR-0012, ADR-0023).
+ * (ADR-0011).
  *
  * Rule B (owner decision, 2026-11-20): silver's `trading_period` is the period a row belongs
  * to. Within one POC and period, rows sort by `source_published_at`. A price applies from its
@@ -218,7 +218,7 @@ export async function publishGoldPrices(
        GROUP BY s.trading_period, s.event_start_utc, s.event_end_utc
        ORDER BY s.trading_period`,
       // Every POC that had a silver row that day, on every expected period. Null price when
-      // that POC has no silver row in the period (ADR-0023). No coordinates: those join at export.
+      // that POC has no silver row in the period. No coordinates: those join at export.
       nodal_price_periods: `SELECT ${tradingDate}, e.point_of_connection, s.trading_period,
          s.event_start_utc, s.event_end_utc,
          p.price, p.min_price, p.max_price,

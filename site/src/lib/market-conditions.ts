@@ -568,7 +568,7 @@ function bandLabel(band: RankBand | null, earlierCount: number): string | null {
 
 /**
  * Where a figure sits, in plain words. The span is "the past year" once a year of
- * earlier days exists, else the past N months (ADR-0029: no day counts in prose).
+ * earlier days exists, else the past N months (no day counts in prose).
  */
 function spanPhrase(earlierCount: number): string {
   const days = Math.min(earlierCount, RANK_WINDOW);
@@ -612,7 +612,7 @@ export interface RecentDayGroup {
 
 /**
  * Runs of consecutive days with the same finding become one group, so five days of
- * "Reserve prices: among the highest" read as one line, not five (ADR-0029).
+ * "Reserve prices: among the highest" read as one line, not five.
  */
 export function groupRecentDays(days: RecentDay[]): RecentDayGroup[] {
   const groups: RecentDayGroup[] = [];

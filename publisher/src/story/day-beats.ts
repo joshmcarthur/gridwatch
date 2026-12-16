@@ -12,7 +12,7 @@ import { centsPerKwh } from "./price-regions.ts";
 export { centsPerKwh };
 
 /**
- * A day's story as beats (ADR-0029). Every sentence comes from the day file by a fixed rule.
+ * A day's story as beats. Every sentence comes from the day file by a fixed rule.
  * No sentence states a cause: explainers and the LLM narratives do that.
  */
 
@@ -64,7 +64,7 @@ export interface DayStory {
   beats: Beat[];
 }
 
-/** Rule thresholds (ADR-0029). */
+/** Rule thresholds. */
 export const BEAT_THRESHOLDS = {
   peakShareOfTop: 0.4,
   peakTimesMedian: 3,

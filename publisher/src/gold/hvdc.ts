@@ -31,14 +31,14 @@ const HVDC: GoldInput = {
 };
 export const INPUTS: GoldInput[] = [HVDC];
 
-/** The two HVDC terminals. Any other point of connection flags the date (ADR-0016). */
+/** The two HVDC terminals. Any other point of connection flags the date. */
 const BENMORE = "BEN2201";
 const HAYWARDS = "HAY2201";
 
 /**
  * The direction of the transfer. `north` when both ends agree on a net flow north, `south` when
  * both agree south, otherwise `none` (idle, or the ends disagree). The inputs are signed MWh,
- * positive north (ADR-0016). A null input gives `none`.
+ * positive north. A null input gives `none`.
  */
 const DIRECTION = (southIslandSent: string, northIslandReceived: string) =>
   `CASE WHEN ${southIslandSent} > 0 AND ${northIslandReceived} > 0 THEN 'north'
@@ -46,7 +46,7 @@ const DIRECTION = (southIslandSent: string, northIslandReceived: string) =>
      ELSE 'none' END`;
 
 /**
- * Publish the HVDC transfer gold tables for one trading date (ADR-0016):
+ * Publish the HVDC transfer gold tables for one trading date:
  * `<goldDir>/hvdc_transfer_period/trading_date=<date>/data.parquet` and
  * `<goldDir>/hvdc_transfer_day/trading_date=<date>/data.parquet` (ADR-0011).
  *
@@ -75,7 +75,7 @@ const DIRECTION = (southIslandSent: string, northIslandReceived: string) =>
  * - each period has all four series (for the period row) and every period has them (for the day).
  *
  * Missing (nothing written): no `hvdc_flows` silver for the date. Gold uses only silver for the
- * date. It does not estimate from island residuals (ADR-0016).
+ * date. It does not estimate from island residuals.
  * Repeatable: no `processed_at`. A total `ORDER BY` and one thread make the same inputs give the
  * same bytes.
  */

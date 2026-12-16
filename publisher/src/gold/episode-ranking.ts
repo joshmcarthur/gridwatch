@@ -21,13 +21,13 @@ import {
 } from "./generation-change.ts";
 
 /**
- * Bump by hand when a rule or a config value changes (ADR-0011, ADR-0024).
+ * Bump by hand when a rule or a config value changes (ADR-0011).
  */
 export const ANALYSIS_VERSION = 4;
 
 export const TABLES = ["episode_ranking_days", "episode_scores"] as const;
 
-/** Owner values from #181. Weights stay as after #180. Reasons are in ADR-0024. */
+/** Owner values from #181. Weights stay as after #180. */
 export const EPISODE_RANKING_CONFIG = {
   weights: {
     severity: 0.3,
@@ -63,7 +63,7 @@ export const INPUTS: GoldGoldInput[] = [
     completenessDataset: null,
     windowDays: EPISODE_RANKING_CONFIG.historyDays,
   },
-  // Corroboration reads these observations for the episode's own date only (ADR-0024).
+  // Corroboration reads these observations for the episode's own date only.
   ...[
     FUEL_GENERATION_CHANGE_TABLES[0],
     DEMAND_DEVIATION_TABLES[0],
@@ -138,7 +138,7 @@ const severityCap = (
       );
 
 /**
- * Score the episodes of one date (ADR-0024). `history` is one set of shape keys for each prior
+ * Score the episodes of one date. `history` is one set of shape keys for each prior
  * day in the window that has an `episode_days` partition. Pure.
  */
 export function scoreEpisodes(
@@ -235,7 +235,7 @@ const scoreValuesSql = (row: ScoredEpisode): string =>
     ${lit(row.candidate_reason)}, ${row.history_sample_size}::INTEGER, ${row.inputs_complete})`;
 
 /**
- * Publish the ranking of one trading date (ADR-0024):
+ * Publish the ranking of one trading date:
  * `gold/episode_ranking_days/trading_date=<date>/data.parquet` and
  * `gold/episode_scores/trading_date=<date>/data.parquet`.
  *
@@ -302,7 +302,7 @@ export async function publishEpisodeRanking(
           }
         >)
       : [];
-    // Corroborating observations: same date, overlapping span, same island (ADR-0024). Each rule
+    // Corroborating observations: same date, overlapping span, same island. Each rule
     // counts once per episode, so the count is the number of distinct rules that matched.
     const corroboration = new Map<string, number>();
     if (todayRows.length > 0)

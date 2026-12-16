@@ -70,7 +70,7 @@ export interface NarrateDaysResult {
 }
 
 /**
- * Write a package and a write-up for each day (ADR-0031). Skips a day whose write-up exists
+ * Write a package and a write-up for each day. Skips a day whose write-up exists
  * unless `force` is set, and a day without prices or generation. Over-budget text is kept
  * on disk so it is not paid for again; the export leaves it off the page.
  */
@@ -136,7 +136,7 @@ export async function narrateDays(options: {
 
 /**
  * Write the "This week" package and paragraph for the seven days that end on the latest
- * day (ADR-0031). Skips a week that already has one unless `force` is set.
+ * day. Skips a week that already has one unless `force` is set.
  */
 export async function narrateWeek(options: {
   goldDir: string;

@@ -209,8 +209,8 @@ function overrideTableSql(
  * (ADR-0003, ADR-0005).
  *
  * Inputs: the newest NSP snapshot on or before the date; the newest fleet snapshot on or before
- * the date, or the oldest fleet snapshot when none is that old (ADR-0008 amends ADR-0006 for
- * the fleet, whose file holds its own history); every Generation_MD and dispatch energy
+ * the date, or the oldest fleet snapshot when none is that old (the fleet file holds
+ * its own history); every Generation_MD and dispatch energy
  * prices partition up to the date; that day's nodal prices for the report.
  *
  * Every table has `inputs_sha256`: a SHA-256 over the `bronze_sha256` values of the partitions
@@ -271,8 +271,8 @@ export async function publishEntityMappings(options: {
       ),
     );
 
-    // NSP rows for the day. A row is in force when start_date <= day <= end_date (inclusive,
-    // ADR-0006). A POC with no row in force keeps its newest closed row: a closed POC can
+    // NSP rows for the day. A row is in force when start_date <= day <= end_date (inclusive).
+    // A POC with no row in force keeps its newest closed row: a closed POC can
     // still carry a price, and the island and region of a place do not change.
     await run(
       `CREATE TEMP TABLE nsp_start AS

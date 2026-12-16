@@ -70,7 +70,7 @@ function escapeHtml(text: string): string {
     .replaceAll('"', "&quot;");
 }
 
-/** The id of an event's write-up on its day page (ADR-0029: no nested pages). */
+/** The id of an event's write-up on its day page (no nested pages). */
 export function eventAnchor(episodeId: string): string {
   return `event-${episodeId}`;
 }

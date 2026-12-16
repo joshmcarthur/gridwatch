@@ -199,7 +199,7 @@ export type GapSource = Pick<SiteDay, "complete" | "periods"> & {
 };
 
 /**
- * One line naming what an incomplete day is missing, as clock ranges (ADR-0029). Null for a
+ * One line naming what an incomplete day is missing, as clock ranges. Null for a
  * complete day. It sits beside the map rather than leading the page: most gaps are a
  * half-hour or two of prices.
  */
@@ -241,7 +241,7 @@ export type TotalsSource = Pick<SiteDay, "sankey"> & {
 };
 
 /**
- * The day's totals in one or two sentences (ADR-0031): what was generated, and what the
+ * The day's totals in one or two sentences: what was generated, and what the
  * cable sent and what arrived. It replaces the stat cards. Null when there is nothing to say.
  */
 export function totalsSentence(day: TotalsSource): string | null {
@@ -465,7 +465,7 @@ function capitalize(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
-/** The list under "What this was written from" for a day write-up (ADR-0030, ADR-0031). */
+/** The list under "What this was written from" for a day write-up (ADR-0030). */
 export function daySources(narrative: SiteDayNarrative): string[] {
   const sources: string[] = [];
   if (narrative.moments.length > 0) {

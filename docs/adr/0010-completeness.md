@@ -9,7 +9,7 @@ A missing or partial dataset must not become a chart that looks complete. Each d
 
 Publish already returns `complete`, `partial` (with the missing periods), `missing` or `invalid` ([ADR-0005](0005-dataset-pattern.md)). Invalid and missing both leave no new partition. They differ only in that return value. A later scan of the lake cannot tell them apart.
 
-Dispatch energy and reserve prices have no files for 2025-09-11 to 2025-10-02 ([`docs/sources.md`](../sources.md)). Generation_MD arrives as a monthly file and lags by weeks ([ADR-0007](0007-generation-md-monthly-files.md)). Trading days have 46, 48 or 50 periods ([ADR-0003](0003-time-column-naming.md)). Snapshots and entity mappings do not have trading periods ([ADR-0006](0006-mapping-datasets-snapshots.md), [ADR-0008](0008-entity-model.md)).
+Dispatch energy and reserve prices have no files for 2025-09-11 to 2025-10-02 ([`docs/sources.md`](../sources.md)). Generation_MD arrives as a monthly file and lags by weeks. Trading days have 46, 48 or 50 periods ([ADR-0003](0003-time-column-naming.md)). Snapshots and entity mappings do not have trading periods ([ADR-0008](0008-entity-model.md)).
 
 Fact tables omit `processed_at` so a repeat publish is byte-identical ([ADR-0003](0003-time-column-naming.md), [ADR-0005](0005-dataset-pattern.md)).
 

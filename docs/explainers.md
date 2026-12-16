@@ -69,7 +69,7 @@ Numbers quoted from 27 July must match the reconstruction in [`docs/events/2026-
 
 **Slug:** `nodal-pricing`. **URL:** `/explainers/nodal-pricing/`.
 
-The page explains that New Zealand sets a wholesale price at each point of connection (a node), so Auckland, Wellington and the South Island can differ in the same half hour. The three reference nodes already on the daily chart are enough: Ōtāhuhu (`OTA2201`), Haywards (`HAY2201`) and Benmore (`BEN2201`) ([ADR-0012](adr/0012-gold-prices.md), [glossary](glossary.md)). Haywards minus Benmore is the North Island / South Island spread. Ōtāhuhu minus Haywards is the split inside the North Island. Ōtāhuhu minus Benmore is in the table and hover text, not drawn ([ADR-0017](adr/0017-static-svg-charts.md) amendment).
+The page explains that New Zealand sets a wholesale price at each point of connection (a node), so Auckland, Wellington and the South Island can differ in the same half hour. The three reference nodes already on the daily chart are enough: Ōtāhuhu (`OTA2201`), Haywards (`HAY2201`) and Benmore (`BEN2201`) ([glossary](glossary.md)). Haywards minus Benmore is the North Island / South Island spread. Ōtāhuhu minus Haywards is the split inside the North Island. Ōtāhuhu minus Benmore is in the table and hover text, not drawn ([ADR-0017](adr/0017-static-svg-charts.md) amendment).
 
 The visual is the same two SVGs the daily page already ships: period prices, then spreads. Reuse `PriceChart`. Do not add a map. Frontmatter: `chart: price`.
 

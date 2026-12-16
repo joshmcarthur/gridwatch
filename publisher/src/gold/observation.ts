@@ -46,7 +46,7 @@ export interface ObservationRow {
   plant_id: string | null;
   fuel_category: string | null;
   reserve_class: "FIR" | "SIR" | null;
-  /** ADR-0012 label of a reference node. It is not `region_id`. */
+  /** Label of a reference node. It is not `region_id`. */
   price_region: string | null;
   /** The extreme of the run: the maximum for a high run, the minimum for a low run. */
   measured_value: number;

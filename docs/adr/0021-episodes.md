@@ -109,8 +109,8 @@ Why they are not members. Plant `generation_low` and fuel `generation_low` are i
 
 What they do instead. They corroborate an episode without belonging to it. A fuel-level `generation_low`, a plant-level `generation_low`, or an NI/SI `demand_high` corroborates an episode when it is on the same trading date, overlaps the episode span and has one of the episode's islands. The list is `CORROBORATION_RULES` in `episodes.ts`. Two readers use it:
 
-- The evidence package lists matches as `related_observations`, beside the members ([ADR-0025](0025-evidence-packages.md)).
-- The ranking scores them as `corroboration_component` ([ADR-0024](0024-episode-ranking.md)).
+- The evidence package lists matches as `related_observations`, beside the members.
+- The ranking scores them as `corroboration_component`.
 
 Plant-level `generation_low` is on that list now that [#179](https://github.com/joshmcarthur/gridwatch/issues/179) has cut the noise ([#223](https://github.com/joshmcarthur/gridwatch/issues/223)). Whether any of these types should later become members is a separate decision, and it needs the grouping effect measured on the lake.
 
@@ -131,7 +131,7 @@ The rejected alternative is a hash of the sorted member `observation_id`s. That 
 
 ### Severity
 
-Member `severity` is unitless and equals 1 at that detector's threshold ([ADR-0019](0019-observations-and-price-anomaly-detector.md)). Episode `severity` is the maximum of the members. There are still no bands. Ranking which episodes become public events is [#37](https://github.com/joshmcarthur/gridwatch/issues/37), not this table. Once emitted, those events are public and Unreviewed ([ADR-0022](0022-editorial-review-and-publish-flow.md)).
+Member `severity` is unitless and equals 1 at that detector's threshold ([ADR-0019](0019-observations-and-price-anomaly-detector.md)). Episode `severity` is the maximum of the members. There are still no bands. Ranking which episodes become public events is [#37](https://github.com/joshmcarthur/gridwatch/issues/37), not this table. Once emitted, those events are public and Unreviewed.
 
 Max is biased toward a single extreme spike. A long moderate cluster can look quieter than a short spike. That is accepted for v1. Duration stays visible in `period_count` and the time span.
 
@@ -152,7 +152,7 @@ It would *not* be one episode if `generation_low` never fires (plant-size cutoff
 ### Out of v1
 
 - LLM prose (brief §7 step 5). Episodes are deterministic grouping.
-- Public events and `review_status` ([ADR-0022](0022-editorial-review-and-publish-flow.md), [#41](https://github.com/joshmcarthur/gridwatch/issues/41), brief §6.3). An event is an episode the pipeline explains publicly. There is no publish gate; emitted events are Unreviewed until a later moderation flag.
+- Public events and `review_status` ([#41](https://github.com/joshmcarthur/gridwatch/issues/41), brief §6.3). An event is an episode the pipeline explains publicly. There is no publish gate; emitted events are Unreviewed until a later moderation flag.
 - Evidence packages ([#38](https://github.com/joshmcarthur/gridwatch/issues/38)).
 - Constraint and SPD case grouping ([#44](https://github.com/joshmcarthur/gridwatch/issues/44)). No constraint observations exist.
 - Hydro observations and any window longer than 60 minutes.

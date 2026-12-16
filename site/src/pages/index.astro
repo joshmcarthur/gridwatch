@@ -55,7 +55,7 @@ const earlier = recent.slice(7);
 const episodes = recentEpisodes(index, loadDay);
 const events = recentEvents(index, loadDay);
 
-// The latest day's story leads the page (ADR-0029), with a still map at its main moment.
+// The latest day's story leads the page, with a still map at its main moment.
 const latestDay = update.date ? loadDay(update.date) : null;
 const story = latestDay ? dayBeats(latestDay) : null;
 const mapView = latestDay ? nodalMapView(latestDay) : null;

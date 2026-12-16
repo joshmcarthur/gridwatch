@@ -38,7 +38,7 @@ export async function loadMix(root: ParentNode, date: string): Promise<void> {
 
 /**
  * Offer a comparison with another day. Nothing loads until the reader asks, so the page
- * shows one generation chart by default (ADR-0029).
+ * shows one generation chart by default.
  */
 export async function bindDayCompare(
   root: ParentNode = document,

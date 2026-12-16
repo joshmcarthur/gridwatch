@@ -23,7 +23,7 @@ test.skipIf(!existsSync(builtPage))(
     );
     // The latest day's story leads, with a still map at its main moment.
     expect(html).toMatch(/<h2 id="latest-heading"[^>]*>[^<]+<\/h2>/);
-    // The latest day's write-up by AI leads, in place of the list of moments (ADR-0031).
+    // The latest day's write-up by AI leads, in place of the list of moments.
     expect(html).not.toContain('aria-label="Moments in the day"');
     expect(html).toContain(
       "Benmore was cheaper than Ōtāhuhu all day, and hydro made most",

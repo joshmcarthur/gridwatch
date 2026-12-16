@@ -405,7 +405,7 @@ ${cableSvg(cableAt(view, period))}
 </svg>`;
 }
 
-/** Average MW sent over the cable in each half-hour, positive north (ADR-0031). */
+/** Average MW sent over the cable in each half-hour, positive north. */
 export function cableFlow(day: SiteDay): Array<number | null> | null {
   const islands = day.sankey?.islands ?? [];
   const southSeries = islands.find(
@@ -576,7 +576,7 @@ function fuelTotals(
 }
 
 /**
- * The price and generation lanes beside the map (ADR-0031). Generation is null when the
+ * The price and generation lanes beside the map. Generation is null when the
  * day has no generation numbers.
  */
 export function dayLanes(
@@ -677,7 +677,7 @@ export function laneAxis(day: SiteDay): LaneTick[] {
 }
 
 /**
- * Lanes under the map that show only on days that call for them (ADR-0031). Reserve shows
+ * Lanes under the map that show only on days that call for them. Reserve shows
  * when an episode had high reserve prices. The cable shows when it ran south for part of the
  * day, or a cable beat covers part of the day (the all-day cable beat does not count).
  */

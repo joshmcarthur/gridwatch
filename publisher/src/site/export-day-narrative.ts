@@ -20,7 +20,7 @@ const asString = (value: unknown): string | null =>
   typeof value === "string" && value.trim() !== "" ? value : null;
 
 /**
- * The day write-up for the site file (ADR-0031), or null. Over-budget text stays off the
+ * The day write-up for the site file, or null. Over-budget text stays off the
  * page. A failed number check warns and still publishes (ADR-0030).
  */
 export function readDayNarrative(

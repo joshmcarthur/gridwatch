@@ -59,7 +59,7 @@ export async function narrateIfKeyed(ctx: {
     }`,
   );
   for (const line of result.failed) console.warn(`narratives: ${line}`);
-  // Day write-ups come after the events, so a day's package sees its events (ADR-0031).
+  // Day write-ups come after the events, so a day's package sees its events.
   const days = await narrateDays({
     ...ctx,
     complete: openRouterComplete(key, model),

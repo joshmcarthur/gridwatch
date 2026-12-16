@@ -12,7 +12,7 @@ import {
 } from "./narrative.ts";
 
 /**
- * Day write-ups (ADR-0031): two short sentences under a day's headline, written by a model
+ * Day write-ups: two short sentences under a day's headline, written by a model
  * from a package built from the day's beats. Same machinery as event narratives (ADR-0027):
  * the model sees only the package, `checkText` compares every number with it, and a failed
  * check warns but still publishes (ADR-0030).

@@ -15,7 +15,7 @@ import {
 } from "./run-detector.ts";
 
 /**
- * The demand-deviation detector (ADR-0020). It reads gold `grid_load_period` and flags runs
+ * The demand-deviation detector. It reads gold `grid_load_period` and flags runs
  * whose modelled grid load is far outside that subject's own same-weekday, same-period
  * history. The series is modelled RTD load, not consumption. Bump `ANALYSIS_VERSION` by hand
  * with any change to the logic or to a config value (ADR-0011). A test pins the config hash.

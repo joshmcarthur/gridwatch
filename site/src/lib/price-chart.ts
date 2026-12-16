@@ -21,7 +21,7 @@ export const PRICE_NOTICE =
 
 export type PriceIsland = "NI" | "SI";
 
-/** Island and line style for each reference node (ADR-0012, Landscape colour rules). */
+/** Island and line style for each reference node (Landscape colour rules). */
 export const NODE_STYLE: Record<
   string,
   { island: PriceIsland; dashed: boolean }

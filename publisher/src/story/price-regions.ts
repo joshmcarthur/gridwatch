@@ -43,7 +43,7 @@ const centsWhole = new Intl.NumberFormat("en-NZ", {
   maximumFractionDigits: 0,
 });
 
-/** A $/MWh price as cents per kWh: `6.9c` under 10c, `17c` from 10c (ADR-0029). */
+/** A $/MWh price as cents per kWh: `6.9c` under 10c, `17c` from 10c. */
 export function centsPerKwh(dollarsPerMwh: number): string {
   const cents = dollarsPerMwh / 10;
   if (Math.abs(cents) < 10) return `${centsOne.format(cents)}c`;

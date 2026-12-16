@@ -71,7 +71,7 @@ export async function buildSiteDay(options: {
   goldDir: string;
   date: string;
   completeness: CompletenessView;
-  /** Silver root. Coordinates for the nodal map are joined from it (ADR-0023). */
+  /** Silver root. Coordinates for the nodal map are joined from it. */
   silverDir?: string;
 }): Promise<SiteDay> {
   const { goldDir, date, completeness } = options;

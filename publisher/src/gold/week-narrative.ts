@@ -12,7 +12,7 @@ import {
 } from "./narrative.ts";
 
 /**
- * The "This week" paragraph on the homepage (ADR-0031): the same budget as a day write-up,
+ * The "This week" paragraph on the homepage: the same budget as a day write-up,
  * from a package that cuts each of the last seven days to a few figures.
  */
 

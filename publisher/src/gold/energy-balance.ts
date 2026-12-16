@@ -66,7 +66,7 @@ const hvdcImportSql = (islandExpr: string) =>
   }).join(" ")} END`;
 
 /**
- * Publish the energy balance of each island for one trading date (ADR-0018):
+ * Publish the energy balance of each island for one trading date:
  * `<goldDir>/energy_balance_period/trading_date=<date>/data.parquet` and
  * `<goldDir>/energy_balance_day/trading_date=<date>/data.parquet` (ADR-0011).
  *

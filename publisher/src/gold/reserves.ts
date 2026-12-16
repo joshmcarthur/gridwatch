@@ -36,12 +36,12 @@ export const INPUTS: GoldInput[] = [DISPATCH];
 
 /**
  * Publish the reserve gold tables for one trading date, one partition for each table in
- * `TABLES`: `<goldDir>/<table>/trading_date=<date>/data.parquet` (ADR-0011, ADR-0013).
+ * `TABLES`: `<goldDir>/<table>/trading_date=<date>/data.parquet` (ADR-0011).
  *
  * Inputs: Dispatch Reserve Prices silver for the date. Long form: one row per reserve class
  * (FIR, SIR), island (NI or SI), trading period and publish time.
  *
- * Rule B (owner decision, 2026-11-20, the same rule as gold prices, ADR-0012): silver's
+ * Rule B (owner decision, 2026-11-20, the same rule as gold prices): silver's
  * `trading_period` is the period a row belongs to. Within one reserve class, island and period,
  * rows sort by `source_published_at`, then price. A price applies from its publish time until
  * the next row's publish time. The first row applies from the period start and the last until
@@ -49,8 +49,7 @@ export const INPUTS: GoldInput[] = [DISPATCH];
  * periods. The period price is the time-weighted mean over the 30 minutes.
  *
  * There is one point of connection for each island and class (HAY2201 on NI, BEN2201 on SI).
- * Two on one island and class are not merged: the result is `invalid` and nothing is written
- * (ADR-0013).
+ * Two on one island and class are not merged: the result is `invalid` and nothing is written.
  *
  * Rows are flagged, not dropped: every class and island in silver has a row on every expected
  * period (46, 48 or 50), with null prices and `inputs_complete = false` where silver has none.

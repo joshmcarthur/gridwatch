@@ -14,7 +14,7 @@ export const BACKFILL_MONTHS = 12;
 /** Every run fetches this many days again. The source rewrites recent files (docs/sources.md). */
 export const TRAILING_DAYS = 5;
 /**
- * Monthly files are rewritten weeks after they appear (ADR-0007). A run fetches the months
+ * Monthly files are rewritten weeks after they appear. A run fetches the months
  * from this many months before the run month.
  */
 export const MONTHLY_REFRESH_MONTHS = 2;

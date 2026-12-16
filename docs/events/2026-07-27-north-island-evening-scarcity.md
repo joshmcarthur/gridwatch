@@ -8,7 +8,7 @@ Every number below comes from [`2026-07-27-north-island-evening-scarcity.sql`](2
 duckdb < docs/events/2026-07-27-north-island-evening-scarcity.sql
 ```
 
-Gold is the published analysis tables; silver is the cleaned files they read. Gold period prices are the time-weighted mean of dispatch publishes in that 30-minute trading period (a price applies until the next publish in the same period; [ADR-0012](../adr/0012-gold-prices.md) rule B). Dollars are New Zealand dollars per megawatt-hour ($/MWh). Average megawatts are energy in the half-hour, times two.
+Gold is the published analysis tables; silver is the cleaned files they read. Gold period prices are the time-weighted mean of dispatch publishes in that 30-minute trading period (a price applies until the next publish in the same period; rule B). Dollars are New Zealand dollars per megawatt-hour ($/MWh). Average megawatts are energy in the half-hour, times two.
 
 ## Confidence
 
@@ -46,7 +46,7 @@ The same half-hour contains an 85-second dispatch publish of **$21,000/MWh** at 
 
 ### Prices
 
-Gold tracks three reference nodes ([ADR-0012](../adr/0012-gold-prices.md)). Daily means on this date are ordinary next to the evening: Ōtāhuhu $248.67, Haywards $214.72, Benmore $70.60. The highest published *row* at Ōtāhuhu is $20,459.18, because `min_price` / `max_price` on the daily summary are extrema of dispatch publishes, not of period prices (Q2). **Confirmed.**
+Gold tracks three reference nodes. Daily means on this date are ordinary next to the evening: Ōtāhuhu $248.67, Haywards $214.72, Benmore $70.60. The highest published *row* at Ōtāhuhu is $20,459.18, because `min_price` / `max_price` on the daily summary are extrema of dispatch publishes, not of period prices (Q2). **Confirmed.**
 
 Reference-node period prices (Q3, Q4):
 
@@ -100,7 +100,7 @@ So two facts sit together. The period-weighted prices show island separation. Th
 
 ### Reserves
 
-FIR is 6-second instantaneous reserve. SIR is 60-second. Gold holds one period price per class and island ([ADR-0013](../adr/0013-gold-reserve-prices.md)).
+FIR is 6-second instantaneous reserve. SIR is 60-second. Gold holds one period price per class and island.
 
 | Period | NZST | FIR NI | SIR NI | FIR SI | SIR SI | SIR NI max row |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
@@ -162,7 +162,7 @@ There is no Generation_MD row for Huntly 5 (Q11d). Fleet nameplate for that unit
 
 ### HVDC transfer
 
-Gold transfer is metered HVDC_Flows, not an island residual ([ADR-0016](../adr/0016-hvdc-flows.md)). Positive is northward at Haywards.
+Gold transfer is metered HVDC_Flows, not an island residual. Positive is northward at Haywards.
 
 The day is northbound the whole way: 21,493.034 MWh received at Haywards, 895.5 MW day average (Q9). Highest 30-minute average: **1,098.0 MW** in period 34 (16:30–17:00). Period 36: **966.4 MW** (Q9b, Q9c). **Confirmed.**
 
@@ -172,7 +172,7 @@ Maximum transfer is period 34; the price spike is period 36. Transfer has alread
 
 ### Load
 
-Grid load in gold is the real-time dispatch *model* load at grid exit points, not metered consumption ([ADR-0018](../adr/0018-energy-balance.md)). Highest national modelled load: **7,098.8 MW** in period 16 (07:30–08:00), then 7,092.7 MW in period 17. Evening peak of the evening window: **6,954.0 MW** in period 37; period 36 is 6,879.7 MW (Q12b, Q12). **Confirmed** as modelled load.
+Grid load in gold is the real-time dispatch *model* load at grid exit points, not metered consumption. Highest national modelled load: **7,098.8 MW** in period 16 (07:30–08:00), then 7,092.7 MW in period 17. Evening peak of the evening window: **6,954.0 MW** in period 37; period 36 is 6,879.7 MW (Q12b, Q12). **Confirmed** as modelled load.
 
 The Authority report says Monday saw the highest half-hourly demand ever recorded, around 3.55 GWh (7.1 GW) at 7.30am. 7,098.8 MW × 0.5 h = 3.549 GWh. That matches. **Confirmed** against the report, with the caveat that gold is modelled load.
 
@@ -205,7 +205,7 @@ Energy-balance residual (generation + HVDC import − modelled load) in period 3
 | Named transmission constraints | Spreads show island separation. They do not name a branch or a limit. After real-time pricing, that list lives in RTD cases. | [#46](https://github.com/joshmcarthur/gridwatch/issues/46) |
 | Hydro storage, inflows, water values | Distinguishes a wet North Island squeeze from a dry-year shortage. The report’s 83% / 131% figures are the only storage numbers here. | [#47](https://github.com/joshmcarthur/gridwatch/issues/47) |
 | Full offer stacks and who was marginal | Cleared Offers give cleared MW, including reserve. They do not give tranche prices. High prices this week, the report says, were scarcity or high reserve, not high-priced energy clearing. | [#44](https://github.com/joshmcarthur/gridwatch/issues/44) (case `PERIOD` / `TRADERPERIOD`) |
-| Intra-period HVDC peak | Gold is a 30-minute metered average. 1,098 MW at 16:30 versus the report’s 1,170 MW. Island residuals must not be used as a substitute ([ADR-0016](../adr/0016-hvdc-flows.md)). | already in gold at period grain |
+| Intra-period HVDC peak | Gold is a 30-minute metered average. 1,098 MW at 16:30 versus the report’s 1,170 MW. Island residuals must not be used as a substitute. | already in gold at period grain |
 | Low-residual customer advice notices | The report: CAN at 9:38am Sunday for 07:30–08:30 and 18:00–19:00 Monday; another on Monday morning for Tuesday. Gold has the prices in those windows, not the notice. | notice text; residual in SPD ([#44](https://github.com/joshmcarthur/gridwatch/issues/44)) |
 | System-operator generation-balance residual | Report: 58 MW national, 1 MW North Island, 40 MW South Island at 5.30pm. Gold’s energy-balance residual is a different quantity (Q12c). | [#44](https://github.com/joshmcarthur/gridwatch/issues/44) `SOLUTION,ISLAND` |
 

@@ -40,7 +40,7 @@ Amended 2026-11-21. The price chart is the second figure on the daily page. Thes
 - **Shared frame.** `ChartFigure.astro` is the only figure frame. `chart-svg.ts` writes the SVG title, summary and `role="img"`. Styles are scoped to each component. There is no global chart stylesheet, because global table styles would reach every table on the site.
 - **Colour and dash for more than one node per island.** North Island is Tarn and South Island is amber. OTA2201 and HAY2201 are both North Island, so both are Tarn. OTA2201 is solid and HAY2201 is dashed. BEN2201 is solid amber. Spread lines use ink, not island colour: HAY-BEN is solid and OTA-HAY is dashed in muted ink.
 - **OTA-BEN is not drawn.** It is the sum of the other two spreads. The table and the hover text show it, taken from the contract.
-- **Y domain from period prices.** The price axis covers the plotted period prices, with zero included. It does not use `daily.max_price`, which is a raw row price ([ADR-0012](0012-gold-prices.md)). A short spike shows in the highest-price sentence and the table, not as the top of the axis.
+- **Y domain from period prices.** The price axis covers the plotted period prices, with zero included. It does not use `daily.max_price`, which is a raw row price. A short spike shows in the highest-price sentence and the table, not as the top of the axis.
 - **Gaps.** A null price breaks only its own node line. A valid period whose neighbours are both null gets a dot, because a line draws nothing for a single point. A proxy period gets an open marker.
 
 Consequence: a daily page with prices adds two SVGs. Each figure has one table, so the numbers are not repeated per SVG.
@@ -51,7 +51,7 @@ Amended 2026-11-23. A daily price or spread SVG may draw a static `Plot.rectX` b
 
 ## Amendment (#49): nodal map page may use a slider
 
-Amended 2026-11-22. The nodal price map ([ADR-0023](0023-nodal-price-map.md)) is a separate page, not a daily-page chart. These points extend the decisions above for that page only.
+Amended 2026-11-22. The nodal price map is a separate page, not a daily-page chart. These points extend the decisions above for that page only.
 
 - **Static first.** The build writes one SVG for the default period (largest `price_distribution` range, else period 1) and a table of every priced POC. Scripts off, that is the page.
 - **Client slider.** A small island of JavaScript on `/YYYY/MM/DD/map` (and `/prices/map`) may recolour the existing dots and re-sort the table as the reader moves a range input. It must not fetch EMI, silver or gold. The payload is the day's site JSON, inlined.
