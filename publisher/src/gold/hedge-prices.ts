@@ -17,15 +17,19 @@ import { REFERENCE_NODES } from "./prices.ts";
 
 /**
  * Bump by hand when the logic of any table in this file changes, and when `LOOKBACK_DAYS` or
- * `MIN_TRADES` change. The runner then rebuilds every date (ADR-0011, ADR-0034).
+ * `MIN_TRADES` change. The runner then rebuilds every date (ADR-0011).
  */
 export const ANALYSIS_VERSION = 1;
 
 export const TABLES = ["hedge_price_by_island_month"] as const;
 
-/** Only trades made in the 90 days before the month began count (ADR-0034). */
+/**
+ * Only trades made in the 90 days before the month began count. With no lower limit, old trades
+ * dominate and the spread measures when people traded, not how much they disagreed (NI September
+ * 2026: P50 $194/MWh without a limit, $72 with one). docs/sources.md 3.8 has the other rules.
+ */
 export const LOOKBACK_DAYS = 90;
-/** Below this many trades the percentiles are null and `enough_trades` is false (ADR-0034). */
+/** Below this many trades the percentiles are null and `enough_trades` is false. */
 export const MIN_TRADES = 30;
 
 const nodeOf = (priceRegion: string) => {
@@ -36,7 +40,7 @@ const nodeOf = (priceRegion: string) => {
 
 /**
  * The hedge zone of each island, and the reference node that the price is compared with. Other
- * zones (`CNI`, `LNI`, `USI`) are left out (ADR-0034).
+ * zones (`CNI`, `LNI`, `USI`) are left out.
  */
 export const HEDGE_ZONES: ReadonlyArray<{
   island: Island;
@@ -72,19 +76,19 @@ const HEDGES: GoldInput = {
 export const INPUTS: GoldInput[] = [PRICES, HEDGES];
 
 /**
- * Publish `hedge_price_by_island_month` for one trading date (ADR-0034): two rows, NI and SI,
+ * Publish `hedge_price_by_island_month` for one trading date: two rows, NI and SI,
  * each for the month that holds the date.
  *
  * A trade counts when it is a flat contract for differences (`CfD`, all trading periods, not
  * `Deleted`) with a time-weighted price, in the island's zone (`UNI` or `LSI`), made on or
  * after `month start - LOOKBACK_DAYS` and before the month began, and it covers the month: a
  * contract for exactly that month, or for the calendar quarter that holds it. Both effective
- * dates are inclusive (ADR-0006). A trade is one source row. Nothing is removed as a duplicate.
+ * dates are inclusive. A trade is one source row. Nothing is removed as a duplicate.
  *
  * `trade_count` and `megawatt_hours` are always written. `megawatt_hours` is the month's share
  * of each trade's `calculated_megawatt_hours`, never `submitted_megawatt_hours`. With fewer than
  * `MIN_TRADES` trades, `enough_trades` is false and P10, P50 and P90 are null: "missing" is
- * never a number. The percentiles are `quantile_cont` over trades, one vote each (ADR-0012).
+ * never a number. The percentiles are `quantile_cont` over trades, one vote each.
  *
  * The snapshot is the newest `hedge_disclosures` snapshot on or before the date, or the first
  * one for an earlier date. `snapshot_date` says which. `inputs_complete` is true whenever a row

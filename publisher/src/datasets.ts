@@ -168,6 +168,6 @@ export const datasets: PublisherDataset[] = [
   episodes,
   // After gold_episodes: scores and ranks episodes against 90 days of history.
   episodeRanking,
-  // After gold_prices: the dates come from price_daily_summary (ADR-0034).
+  // After gold_prices: the dates come from price_daily_summary.
   hedgePrices,
 ];
