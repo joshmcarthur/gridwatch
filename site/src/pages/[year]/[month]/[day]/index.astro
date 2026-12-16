@@ -110,7 +110,7 @@ const eventLink = firstEvent
     <section class="slot" id="map" aria-label="Wholesale prices on the map">
       {gap && <p class="gap">{gap}</p>}
       {totals && <p class="totals">{totals}</p>}
-      {agreed && <p class="totals" data-agreed-price>{agreed}{" "}More on <a href="#word-agreed-price">deals made before the month</a>.</p>}
+      {agreed && <p class="totals" data-agreed-price>{agreed}{" "}More on <a href="#word-agreed-price">pre-agreed electricity prices</a>.</p>}
       <NodalPriceMap day={day} story={story} />
     </section>
 
@@ -287,19 +287,20 @@ const eventLink = firstEvent
           </dd>
         </div>
         <div id="word-agreed-price">
-          <dt>Deals made before the month</dt>
+          <dt>Pre-agreed electricity prices</dt>
           <dd>
-            Before each month, buyers and sellers make deals that fix a price
-            for electricity for every half-hour of that month, or of its
-            three-month quarter, and report them to the Electricity
-            Authority. This page counts the deals made in the 90 days before
-            the month began. The average deal is the one in the middle: half
-            the deals were cheaper and half more expensive. Most deals means
-            the middle eight in ten, leaving out the cheapest and the most expensive
-            tenth. Deals for the Upper North Island are compared with
-            Ōtāhuhu, and deals for the Lower South Island with Benmore. A
-            deal covers a whole month or more, so one day's wholesale price
-            can end up well above or below it.
+            A buyer and a seller can make a contract before a future month
+            starts. The contract agrees a price for electricity in every
+            half-hour of that month, or its three-month quarter, and they
+            report it to the Electricity Authority. This page counts contracts
+            made in the 90 days before the month began. The typical pre-agreed
+            price has half the prices below it and half above it. Most
+            pre-agreed prices means the middle eight in ten, leaving out the
+            cheapest and most expensive tenth. Upper North Island contracts
+            are compared with Ōtāhuhu, and Lower South Island contracts with
+            Benmore. One day's wholesale price can end up well above or below
+            the pre-agreed range. More in{" "}
+            <a href="/explainers/pre-agreed-electricity-prices/">Pre-agreed electricity prices</a>.
           </dd>
         </div>
         <div id="word-reserve-price">

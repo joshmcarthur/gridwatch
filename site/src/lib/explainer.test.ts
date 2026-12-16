@@ -201,6 +201,7 @@ const mechanism = [
   "hydro-scarcity",
   "frequency-keeping",
   "wholesale-and-the-bill",
+  "pre-agreed-electricity-prices",
 ] as const;
 
 const illustratedDiagrams = {
@@ -252,4 +253,13 @@ test("frequency keeping points at reserves, not a stand-in price", () => {
 test("wholesale and the bill points at About", () => {
   const { body } = readExplainer("wholesale-and-the-bill");
   expect(body).toContain("/about/#wholesale");
+});
+
+test("pre-agreed prices explains future contracts without calling them deals", () => {
+  const { body } = readExplainer("pre-agreed-electricity-prices");
+  expect(body).toContain("before the electricity is supplied");
+  expect(body).toContain("half the other prices below it and half above it");
+  expect(body).toContain("not the arithmetic average");
+  expect(body).not.toMatch(/\bdeals?\b/i);
+  expect(body).toContain("/explainers/nodal-pricing/");
 });

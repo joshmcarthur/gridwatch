@@ -318,19 +318,19 @@ export function agreedPriceSentence(
       continue;
     const band =
       average < low
-        ? "lower than nine in ten of those deals"
+        ? "lower than nine in ten pre-agreed prices"
         : average > high
-          ? "higher than nine in ten of those deals"
-          : "inside the range of most of those deals";
+          ? "higher than nine in ten pre-agreed prices"
+          : "inside the range of most pre-agreed prices";
     islands.push(
-      `In the ${region} the average deal was about ${centsPerKwh(typical)} per kWh, and the wholesale price at ${placeName(row.point_of_connection)} averaged ${averageCents(average)} on this day, ${band}.`,
+      `In the ${region} the typical pre-agreed price was about ${centsPerKwh(typical)} per kWh, and the wholesale price at ${placeName(row.point_of_connection)} averaged ${averageCents(average)} on this day, ${band}.`,
     );
   }
   const first = section.islands[0];
   if (islands.length === 0 || !first) return null;
   const month = monthName.format(new Date(`${first.delivery_month}T00:00:00Z`));
   return [
-    `Before ${month} began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month.`,
+    `Before ${month} began, buyers and sellers agreed prices for future electricity through contracts that cover every half-hour of the month.`,
     ...islands,
   ].join(" ");
 }

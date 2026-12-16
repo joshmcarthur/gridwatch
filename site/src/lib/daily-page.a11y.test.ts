@@ -233,6 +233,8 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
   () => {
     const july = readFileSync(julyPage, "utf8");
     expect(july).toContain("Before July began");
+    expect(july).toContain("typical pre-agreed price");
+    expect(july).toContain('href="/explainers/pre-agreed-electricity-prices/"');
     expect(july).toContain("data-agreed-price");
     expect(july).toContain('href="#word-agreed-price"');
     expect(july).toContain('id="word-agreed-price"');
