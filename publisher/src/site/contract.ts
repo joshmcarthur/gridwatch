@@ -255,7 +255,7 @@ export interface ReservesSection extends SectionBase {
   classes: ReservesClassDay[];
 }
 
-/** The agreed contract price of one island for one delivery month (ADR-0034). */
+/** The agreed contract price of one island for one delivery month. */
 export interface AgreedPriceIsland {
   island: Island;
   /** The hedge zone: `UNI` for NI, `LSI` for SI. */
@@ -272,9 +272,10 @@ export interface AgreedPriceIsland {
 }
 
 /**
- * Agreed contract prices for the month that holds the day (ADR-0034, ADR-0014). Optional:
+ * Agreed contract prices for the month that holds the day (ADR-0014). Optional:
  * absence means the exporter has not built it. A day with no gold partition is `missing`
- * with no islands, never zeros.
+ * with no islands, never zeros. The state is `complete` or `incomplete` from the gold stamp.
+ * The section does not take part in `complete`.
  */
 export interface AgreedPricesSection extends SectionBase {
   islands: AgreedPriceIsland[];

@@ -117,11 +117,9 @@ Amended 2026-11-25. Each `SankeyIsland` may carry `hvdc_import_by_period`: the M
 
 ### Amendment (#268): agreed contract prices
 
-Amended 2026-12-17. The exporter writes an `agreed_prices` section on every day. The contract version stays 1. `EXPORT_VERSION` is 14 so published days rebuild.
+Amended 2026-12-17. The exporter writes an optional `agreed_prices` section: for each island, P10, P50 and P90 of the prices agreed before the day's month began, in $/MWh. The contract version stays 1. `EXPORT_VERSION` is 14, so published days rebuild.
 
-- **Shape.** `islands` holds NI then SI. Each entry has `zone_code` (`UNI` or `LSI`), `point_of_connection` (`OTA2201` or `BEN2201`), `delivery_month` (`YYYY-MM-01`), `enough_trades`, and `p10_price`, `p50_price` and `p90_price` in $/MWh to 2 dp. It is a copy of gold `hedge_price_by_island_month` for the date ([ADR-0034](0034-gold-hedge-prices.md)). The trade count, volume and snapshot date are left out.
-- **State.** `missing` when gold has no partition, with no islands, never zeros. Otherwise `complete` or `incomplete` from the stamp. Neither input has a completeness dataset, so in practice it is `complete`.
-- **Validation.** The month must be the first day of a month. An island with `enough_trades` false must have null prices: "missing" is never a number.
-- **`complete` on the day and the index.** Unchanged. The section does not take part in `complete`, and `sections` and `latest_complete_sections` have no entry for it.
-- **Rebuild.** The section is in the day hash through its gold `inputs_sha256`, so a hedge snapshot that changes the day's gold rebuilds the day.
-- **Absence.** An older day file omits the field. The day page builds one paragraph from this section and `prices.nodes[].daily.mean_price` (`agreedPriceSentence`), under the totals sentence in the map slot. It shows nothing when the field is absent, the section is `missing`, or no island has both a price and an average.
+- **Absence.** An older day file omits the field. A day with no gold partition has state `missing` and no islands, never zeros.
+- **Null is missing.** An island with `enough_trades` false has null prices, never a number.
+- **Not part of `complete`.** The section is not in `sections` or `latest_complete_sections`.
+- **Rebuild.** The section is in the day hash through its gold `inputs_sha256`, so a change in the underlying data rebuilds the day.

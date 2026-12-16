@@ -20,7 +20,7 @@ export const AGREED_PRICES_SECTION: Section = {
 };
 
 /**
- * The agreed contract price of each island for the month that holds the date (ADR-0034). A date
+ * The agreed contract price of each island for the month that holds the date. A date
  * with no gold partition is `missing` with no islands, never zeros.
  */
 export async function buildAgreedPrices(

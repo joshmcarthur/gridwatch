@@ -290,8 +290,8 @@ const averageCents = (dollarsPerMwh: number) =>
 
 /**
  * One paragraph that sets the agreed contract price of each island beside the day's
- * average price at its reference node (ADR-0034). The day's average is the time-weighted mean
- * in `prices` (ADR-0012). An island is left out when it has no price or no average. Null when
+ * average price at its reference node. The day's average is the time-weighted mean
+ * in `prices`. An island is left out when it has no price or no average. Null when
  * no island is left.
  */
 export function agreedPriceSentence(
