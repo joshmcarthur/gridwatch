@@ -13,6 +13,7 @@ export interface Section {
     | "sankey"
     | "episodes"
     | "reserves"
+    | "agreed_prices"
     | "nodal_map";
   /** The first gold table. Its partition holds the section's `inputs_sha256`. */
   sentinel: string;
