@@ -645,3 +645,80 @@ One flagged **interval** is ~264 KB. One flagged **trading period** is up to six
 **Do not** treat gold prices, spreads or reserve prices as a substitute for the case. They are the outcome. The case is the named constraints and the stack that produced them.
 
 **Owner question.** Approve a later targeted reader (not a collector) once #21 is chosen, or wait? I will not fetch RTD in the pipeline until you say so.
+
+## 12. Historical weather
+
+Research spike. Checked on 16 December 2026 (NZ time). No code. **Measured** means I made the call and saw the result. **Unknown** says what I tried. Calls were made from a scratch folder; no samples are committed.
+
+**Finding.** Use **Open-Meteo's archive API with `models=era5`**, fetched in **GMT**. It is free for a non-commercial site, needs no key, and returns hourly ERA5 reanalysis on a 0.25° (~25 km) grid, **6 days behind** (measured). Nine points for a full year cost about 95 weighted calls and about 3 MB of JSON. EMI has no weather data (only the HMD under `Datasets/Environment/`, section 9).
+
+### 12.1 Sources
+
+| Source | Licence and attribution | Access, limits, cost | Delay | Resolution | Verdict |
+|---|---|---|---|---|---|
+| [Open-Meteo historical API](https://open-meteo.com/en/docs/historical-weather-api) | CC BY 4.0 ([licence](https://open-meteo.com/en/licence)). Credit "Weather data by Open-Meteo.com" with a link, where the data shows. Free tier is non-commercial only: no ads, no subscriptions; donations are allowed ([terms](https://open-meteo.com/en/terms)). | No key. Free: 600 calls/min, 5,000/h, 10,000/day, 300,000/month ([pricing](https://open-meteo.com/en/pricing)). **Measured:** headers `X-RateLimit-Limit: 600`, `X-RateLimit-Window: 60`. Calls are weighted (12.4). | **Measured:** `era5` last value 10 Dec on 16 Dec. Docs say 5 days. | **Measured:** hourly, 0.25° cells. ERA5 from 1940. | **Use.** |
+| [ERA5 via Copernicus CDS](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview) | CC BY. Credit "Contains modified Copernicus Climate Change Service information [year]". | Free account, token in `~/.cdsapirc`, licence accepted by hand per dataset. Queued requests. GRIB or NetCDF; the [point timeseries](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels-timeseries?tab=overview) dataset also gives CSV. | ERA5T about 5 days; final ERA5 2–3 months later. | Same grid as Open-Meteo. | Fallback only. **Unknown:** not measured, needs an account. |
+| [Earth Sciences NZ DataHub](https://data.niwa.co.nz/pages/clidb-on-datahub) (replaced CliFlo, closed 31 Oct 2024) | Custom [licence](https://niwa.co.nz/about-niwa/datahub-non-commercial-use-licence). No passing data or large extracts to third parties without written consent (cl. 2a, 3a). Summary "reports" allowed (cl. 3b). Credit plus a disclaimer (cl. 8). | Account. Hourly and daily station data $0 non-commercial. One download is one parameter at one station for the whole record; no date range. VCSN 5 km grid $100. | About 1 month. | Station points, hourly or daily. | **Do not use.** Licence blocks a public lake; delay too long. **Unknown:** not measured, needs an account. |
+| [MetService Point Forecast API](https://data.metservice.com/product/point-forecast-api) | No data licence on the page. | Paid, units = requests × variables × points. Keeps only 5 days of history; longer archives by quote. | Forecast, not history. | Points. | **Do not use.** |
+| [ECan rainfall](https://www.ecan.govt.nz/data/rainfall-data), Waikato RC | ECan API: free, no sublicensing, credit "This work uses data sourced from Environment Canterbury" ([terms](https://apidevelopers.ecan.govt.nz/terms)). Waikato RC: two terms pages conflict (CC BY 4.0 vs written consent). | ECan API needs an account; the terms list no rainfall API. | **Unknown.** | Gauges, event-based. | Later option for real catchment rain. Not checked further. |
+
+### 12.2 Open-Meteo traps (measured)
+
+1. **Time zone.** With `timezone=Pacific/Auckland`, a July day comes back with `utc_offset_seconds: 46800` (+13, today's NZDT). Wellington GMT `2026-07-14T11:00` = 13.2 °C is returned as local `2026-07-15T00:00`. NZST is +12, so it should be `2026-07-14T23:00`: one hour wrong all winter. The DST-start day 2026-09-27 returns 24 hours, not 23. **Rule:** always request `timezone=GMT` and build NZ days ourselves (ADR-0003 time columns).
+2. **Model mix.** The default `best_match` fills the last 6 days with ECMWF IFS (9 km) and blends ERA5-Land. On 15 July 2026 at Wellington, `best_match` gave 15.0 °C, `era5` 15.2 °C and `era5_land` 13.8 °C at the same hour. **Rule:** pin `models=era5` so one series is one model. `era5_land` (0.1°) has no 100 m wind (measured: nulls).
+3. **Grid snap.** The API returns the cell it used. The cell can be offshore. Wellington snaps to −41.25, 175.0 at 3 m; Mākara snaps to −41.25, 174.5 at 0 m (Cook Strait). Store the returned cell, not the asked point.
+
+### 12.3 Places
+
+Each point answers one grid question. Coordinates are my approximate picks; the cell is **measured** (returned by a 9-point `era5` call, July 2026).
+
+| Point | Question | ERA5 cell (lat, lon, elev) | Tie to the entity model |
+|---|---|---|---|
+| Auckland | Temperature → demand | −36.75, 174.75, 35 m | Island `NI` (`grid_load_day`) |
+| Wellington | Temperature → demand | −41.25, 175.0, 3 m | Island `NI` |
+| Christchurch | Temperature → demand; solar | −43.5, 172.5, 11 m | Island `SI`; Kōwhai Park Solar `ISL0661` (150 MW) |
+| Manawatū | Wind → wind output | −40.25, 175.75, 309 m | Tararua `TWC2201`/`LTN0331`/`BPE0331`, Te Rere Hau `TWC2201`, Turitea `LTN2201`, Te Āpiti `WDV1101`: about 527 MW |
+| Mākara | Wind → wind output | −41.25, 174.5, 0 m | West Wind `WWD1102`/`WWD1103`, Mill Creek `WIL0331`: 220 MW |
+| Southland | Wind → wind output | −46.0, 169.0, 184 m | Kaiwera Downs `KIW2201`/`GOR0331`, White Hill `NMA0331`: 256 MW |
+| Pukaki / Aoraki | Rain → South Island hydro inflow | −43.75, 170.0, 831 m | HMD `PKI` (section 9.1) |
+| Taupō | Rain → Waikato hydro inflow | −39.0, 176.0, 356 m | HMD `TPO` |
+| Waikato | Solar irradiance | −37.5, 175.5, 38 m | Tauhei Solar `WHU1101` (147 MW) |
+
+MW figures are fleet `NameplateMegawatts` (`generation_fleet` bronze, measured). Demand points tie to the island, not a POC: `grid_load_day` is by island, so a city temperature sits next to an island load.
+
+**Caveats.** A 25 km cell is a weak proxy for a catchment. July 2026 rain in the Pukaki cell was 323 mm (measured), but inflow depends on snow, the whole catchment and lake operation. Rain sentences must say "rain near Aoraki", never "inflow". The Mākara cell is at sea, so its wind is not ridge-top wind. Wind output follows roughly the cube of wind speed and stops in storms, so do not state a linear link.
+
+### 12.4 Granularity
+
+ERA5 is **hourly**. Temperature and wind are values at the hour. Precipitation and radiation are totals or means over the preceding hour (Open-Meteo convention). Each UTC hour covers two trading periods. Keep the hourly series. Join to periods on the UTC hour. Do not interpolate (brief §5 "multiple time resolutions"; section 9.4).
+
+An NZ trading day is 23, 24 or 25 UTC hours. Day values (mean temperature, mean wind, rain sum) come from those hours. **Measured:** Wellington, NZ day 26 Jul 2026 = UTC 25 Jul 12:00 to 26 Jul 11:00, 24 hours, mean 7.3 °C. The UTC-day `daily` mean for 26 Jul was 6.5 °C. Do not use Open-Meteo's `daily` aggregates for NZ days.
+
+### 12.5 Cost
+
+| Job | Calls (weighted) | Size |
+|---|---|---|
+| One point, 12 months, hourly, 4 variables | **Measured:** 10.4 calls, 339 KB JSON, 14 s | 8,760 rows |
+| Backfill, 9 points, 12 months | About 95 calls. Under the 600/min limit. | About 3 MB JSON bronze; well under 1 MB Parquet (inferred) |
+| 30-year normal, one point, hourly temperature | **Measured:** 78 calls for a daily request, 196 KB. An hourly request costs more (weight not recorded). | Once. 9 points ≈ 700 calls, spread over 2 minutes. |
+| Daily run, 9 points, last 14 days | About 9 calls (one multi-point call; 3 points for one day measured at 3.0) | A few KB a day |
+
+Re-reading 14 days each run catches late ERA5T values. **Unknown:** whether Open-Meteo replaces ERA5T with final ERA5 after 2–3 months. The bronze manifest (ADR-0004) would see a changed file; a monthly re-read of the last 90 days would cover it for about 20 calls.
+
+### 12.6 What a day page could say
+
+Real numbers for Sunday 26 July 2026 (NZ day, measured):
+
+1. **"Christchurch averaged 2.6 °C on Sunday, about 4 °C colder than a normal July day. South Island grid load ran 12% above a usual Sunday."** Needs: ERA5 hourly temperature at the Christchurch cell; a 1991–2020 ERA5 July normal at that cell (measured 6.4 °C); gold `grid_load_day` against the same-weekday 8-week median (measured SI +12.4%, NI +18.7% with Wellington 2.7 °C below its 10.0 °C normal). The two facts sit side by side. The page does not say cold caused the load.
+2. **"Wind in Manawatū averaged X km/h, about half its usual; wind farms made Y% of a usual day."** Needs: ERA5 100 m wind at the Manawatū cell, a baseline (30-year month normal or recent weeks), gold wind generation by fuel. Not yet computed.
+3. **"Little rain fell near Aoraki this week: X mm, against about Y mm in a normal December week."** Needs: weekly rain sum at the Pukaki cell and its 30-year normal. Weekly, because one day of rain at one cell is too noisy for a clear statement.
+
+**Dropped.** "Wind dropped at 5:30 pm and the price spiked": hourly, 25 km data cannot place a half-hour event. A solar irradiance sentence: measured solar output already says it more directly, and one cell cannot speak for a fleet spread from Northland to Canterbury.
+
+### 12.7 Recommendation
+
+**Use Open-Meteo `era5`, in GMT, for the nine points above.** Keep hourly values. Build NZ days from UTC hours. Pin the model. Store the returned cell. Compute a 1991–2020 normal once per point. Credit Open-Meteo and Copernicus on every page that shows weather.
+
+**Do not use** DataHub (licence), MetService (no history) or CDS (same data, harder access) unless Open-Meteo goes away.
+
+**Owner questions.** (1) Accept Open-Meteo `era5` as the weather source? (2) Keep all nine points, or start smaller (three demand points only, or drop the solar point)? (3) Use 1991–2020 ERA5 as "normal", or a shorter recent window like the demand baseline (`demand_deviation_baselines`, last 8 weeks)? (4) Confirm the site stays non-commercial (no ads, no subscriptions); otherwise Open-Meteo needs a paid plan. (5) Section 9 says HMD runs to 31 Dec 2024; it now runs to 31 Dec 2025. Fix that in a separate change? I will not add a weather collector until you say so.
