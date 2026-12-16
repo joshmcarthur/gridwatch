@@ -11,7 +11,7 @@ export interface CollectOptions {
   bronzeDir: string;
   /**
    * Snapshot date, `YYYY-MM-DD`. The source file has no date and the source overwrites it in
-   * place. The CLI uses today's NZ date. Tests pass an explicit date (ADR-0006).
+   * place. The CLI uses today's NZ date. Tests pass an explicit date.
    */
   date: string;
   /** Override for tests. */

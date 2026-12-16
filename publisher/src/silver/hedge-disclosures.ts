@@ -74,7 +74,7 @@ const DATES = [
  * where the end is exclusive. `submitted_megawatt_hours` is the total for the whole contract and
  * repeats on every component, so never sum it across components. `calculated_megawatt_hours` is
  * per component. To find the contracts for a day, take the newest snapshot on or before that day
- * (ADR-0006). There is no `processed_at` column: it would change on every run (ADR-0003,
+ * . There is no `processed_at` column: it would change on every run (ADR-0003,
  * ADR-0005).
  *
  * Invalid snapshot (nothing written): the file cannot be read or lacks a column; no rows; a row

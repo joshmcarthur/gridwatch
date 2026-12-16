@@ -236,7 +236,7 @@ Catalogue: [EMI](https://www.emi.ea.govt.nz/Wholesale/Datasets/Metered_data/HVDC
 
 ### 3.8 Hedge arrangement disclosures
 
-Catalogue: [hub page](https://www.ea.govt.nz/data-and-insights/datasets/forward-markets/hedge-arrangement-disclosures/). File: [`Hedge-disclosures.csv`](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Forward%20markets/Hedge%20arrangement%20disclosures/Hedge-disclosures.csv), under `BLOB/Datasets/Forward markets/`, not under `WH/`. Checked 16 December 2026 (NZ time). Used by [#266](https://github.com/joshmcarthur/gridwatch/issues/266) and [ADR-0006](adr/0006-mapping-datasets-snapshots.md).
+Catalogue: [hub page](https://www.ea.govt.nz/data-and-insights/datasets/forward-markets/hedge-arrangement-disclosures/). File: [`Hedge-disclosures.csv`](https://emidatasets.blob.core.windows.net/publicdata/Datasets/Forward%20markets/Hedge%20arrangement%20disclosures/Hedge-disclosures.csv), under `BLOB/Datasets/Forward markets/`, not under `WH/`. Checked 16 December 2026 (NZ time). Used by [#266](https://github.com/joshmcarthur/gridwatch/issues/266).
 
 A hedge contract is a deal made ahead of time to fix a price for electricity (see the glossary). Parties must report their deals to the Authority. This file lists them without names.
 
