@@ -114,3 +114,13 @@ Amended 2026-11-25. Each `SankeyIsland` may carry `hvdc_import_by_period`: the M
 
 - **Absence.** An older day file omits the field. The site then draws the cable as the day's average.
 - **Sent and arrived.** The sending island's value is what it put on the cable. The receiving island's value is what arrived, after link losses. The day page uses the sent figure for the arrow and the cable lane, and both figures in the totals sentence.
+
+### Amendment: weather next to grid load and wind output
+
+Amended 2026-12-17. The exporter writes an optional `weather` section on every day. The contract version stays 1. `EXPORT_VERSION` is 14 so published days rebuild.
+
+- **Shape.** Numbers only, with the unit in the field name. `temperature[]` (`point_id`, `name`, `island`, `celsius`, `normal_celsius`, `difference_celsius`), `wind[]` (`point_id`, `name`, `kilometres_per_hour`, `normal_kilometres_per_hour`, `difference_percent`), `rain_week[]` (`point_id`, `name`, `days`, `millimetres`, `normal_millimetres`, `difference_percent`), `grid_load[]` for NI and SI (`island`, `megawatt_hours`, `usual_megawatt_hours`, `difference_percent`) and `wind_generation` (the same three numbers for both islands together, or null). Each row has `inputs_complete`. A normal is the 1991 to 2020 month normal ([ADR-0033](0033-weather-era5-open-meteo.md)). A usual comes from a gold baseline: `demand_deviation_baselines` for grid load, `fuel_generation_change_baselines` for wind output. The site writes the sentences.
+- **State.** `missing` when gold has no `weather_by_point_day` partition, with empty arrays and `wind_generation` null, never zeros. Otherwise `complete` or `incomplete` from the stamp. `datasets` is empty: every input is gold.
+- **Validation.** A row with `inputs_complete` true must have every number.
+- **`complete` on the day and the index.** Unchanged. `weather` is not in `SECTIONS`. It does not take part in `complete`, and `sections` and `latest_complete_sections` have no entry for it. The versions of its gold inputs enter the day hash, so a late weather fill rebuilds the day.
+- **Absence.** An older day file omits the field. The site then shows no weather.
