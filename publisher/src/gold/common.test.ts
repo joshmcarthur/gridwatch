@@ -12,6 +12,7 @@ import {
   listSql,
   shiftDate,
   silverPartitionPath,
+  snapshotDate,
   wantedFingerprints,
 } from "./common.ts";
 import { completenessView } from "./fixtures/completeness.ts";
@@ -66,6 +67,33 @@ const SILVER: GoldInput = {
 /** A one-row silver partition that holds only the version column. */
 async function writeSilver(table: string, date: string, sha: string) {
   const path = silverPartitionPath(silverDir, table, date);
+  await mkdir(dirname(path), { recursive: true });
+  const connection = await (await DuckDBInstance.create(":memory:")).connect();
+  try {
+    await connection.run(
+      `COPY (SELECT '${sha}' AS bronze_sha256) TO '${path}' (FORMAT parquet)`,
+    );
+  } finally {
+    connection.closeSync();
+  }
+}
+
+const SNAPSHOTS: GoldInput = {
+  table: "some_snapshots",
+  layer: "silver",
+  versionColumn: "bronze_sha256",
+  completenessDataset: null,
+  partitionKey: "snapshot_date",
+};
+
+/** A one-row snapshot partition that holds only the version column. */
+async function writeSnapshot(snapshot: string, sha: string) {
+  const path = join(
+    silverDir,
+    "some_snapshots",
+    `snapshot_date=${snapshot}`,
+    "data.parquet",
+  );
   await mkdir(dirname(path), { recursive: true });
   const connection = await (await DuckDBInstance.create(":memory:")).connect();
   try {
@@ -185,6 +213,95 @@ test("an optional gold input does not decide which dates are wanted, and its arr
   const withIt = (await wantedOf([UPSTREAM, optional])).get(date);
   expect(withIt).not.toBe(without);
   expect(await fingerprintOf([UPSTREAM, optional], date)).toBe(withIt);
+});
+
+// Catches: a date that reads a snapshot from after it while an older one exists, and a backfill
+// before the first snapshot that has no snapshot to read.
+test("a snapshot input takes the newest snapshot on or before the date, and the oldest for an earlier date", async () => {
+  await writeGold("upstream_gold", "2026-11-01", "g1");
+  await writeGold("upstream_gold", "2026-11-10", "g2");
+  await writeGold("upstream_gold", "2026-11-20", "g3");
+  await writeSnapshot("2026-11-05", "s-early");
+  await writeSnapshot("2026-11-15", "s-late");
+  expect(snapshotDate(silverDir, "some_snapshots", "2026-11-01")).toBe(
+    "2026-11-05",
+  );
+  expect(snapshotDate(silverDir, "some_snapshots", "2026-11-10")).toBe(
+    "2026-11-05",
+  );
+  expect(snapshotDate(silverDir, "some_snapshots", "2026-11-15")).toBe(
+    "2026-11-15",
+  );
+  const inputs = [UPSTREAM, SNAPSHOTS];
+  const wanted = await wantedOf(inputs);
+  expect([...wanted.keys()]).toEqual([
+    "2026-11-01",
+    "2026-11-10",
+    "2026-11-20",
+  ]);
+  for (const date of wanted.keys())
+    expect(await fingerprintOf(inputs, date)).toBe(wanted.get(date));
+  expect(wanted.get("2026-11-01")).not.toBe(wanted.get("2026-11-20"));
+});
+
+// Catches: every date rebuilding when a new snapshot arrives, and a date that needs the new
+// snapshot not rebuilding.
+test("a new snapshot changes the fingerprint of dates on or after it only", async () => {
+  await writeGold("upstream_gold", "2026-11-10", "g1");
+  await writeGold("upstream_gold", "2026-11-20", "g2");
+  await writeSnapshot("2026-11-05", "s-early");
+  const before = await wantedOf([UPSTREAM, SNAPSHOTS]);
+  await writeSnapshot("2026-11-15", "s-late");
+  const after = await wantedOf([UPSTREAM, SNAPSHOTS]);
+  expect(after.get("2026-11-10")).toBe(before.get("2026-11-10"));
+  expect(after.get("2026-11-20")).not.toBe(before.get("2026-11-20"));
+  expect(await fingerprintOf([UPSTREAM, SNAPSHOTS], "2026-11-20")).toBe(
+    after.get("2026-11-20"),
+  );
+});
+
+// Catches: snapshot dates setting the gold dates, a table with no snapshot throwing, and a
+// snapshot input accepted as the first input.
+test("a snapshot input does not decide which dates are wanted, and no snapshot wants no date", async () => {
+  await writeGold("upstream_gold", "2026-11-10", "g1");
+  expect((await wantedOf([UPSTREAM, SNAPSHOTS])).size).toBe(0);
+  expect(
+    snapshotDate(silverDir, "some_snapshots", "2026-11-10"),
+  ).toBeUndefined();
+  await writeSnapshot("2026-11-15", "s");
+  await writeSnapshot("2026-11-16", "s2");
+  expect([...(await wantedOf([UPSTREAM, SNAPSHOTS])).keys()]).toEqual([
+    "2026-11-10",
+  ]);
+  await expect(wantedOf([SNAPSHOTS, UPSTREAM])).rejects.toThrow(
+    "first input sets the dates",
+  );
+});
+
+// Catches: wanted and written fingerprints that read different snapshots when a snapshot file
+// has no version (the wanted one would not match the written one, so the date rebuilds forever).
+test("a snapshot with no version is skipped the same way in the wanted and the written fingerprint", async () => {
+  await writeGold("upstream_gold", "2026-11-20", "g1");
+  await writeSnapshot("2026-11-05", "s-early");
+  const path = join(
+    silverDir,
+    "some_snapshots",
+    "snapshot_date=2026-11-15",
+    "data.parquet",
+  );
+  await mkdir(dirname(path), { recursive: true });
+  const connection = await (await DuckDBInstance.create(":memory:")).connect();
+  try {
+    await connection.run(
+      `COPY (SELECT NULL::VARCHAR AS bronze_sha256) TO '${path}' (FORMAT parquet)`,
+    );
+  } finally {
+    connection.closeSync();
+  }
+  const inputs = [UPSTREAM, SNAPSHOTS];
+  expect(await fingerprintOf(inputs, "2026-11-20")).toBe(
+    (await wantedOf(inputs)).get("2026-11-20"),
+  );
 });
 
 test("asIso formats a Date and a string as an instant with Z", () => {

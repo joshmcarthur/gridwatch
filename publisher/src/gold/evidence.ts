@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { DuckDBInstance } from "@duckdb/node-api";
 import { lit } from "../silver/common.ts";
@@ -13,6 +13,7 @@ import {
   goldPartitionPath,
   listSql,
   silverPartitionPath,
+  snapshotDate,
 } from "./common.ts";
 import { CORROBORATION_RULES } from "./episodes.ts";
 import {
@@ -307,24 +308,6 @@ const SILVER_SNAPSHOT_TABLES = [
 
 const relativePath = (layer: "gold" | "silver", table: string, date: string) =>
   `${layer}/${table}/trading_date=${date}/data.parquet`;
-
-/**
- * The snapshot of a table for a date: the newest on or before the date, or the oldest when none
- * is that old (the rule of ADR-0008 for the fleet). Undefined when the table has no snapshot.
- */
-const snapshotDate = (
-  silverDir: string,
-  table: string,
-  date: string,
-): string | undefined => {
-  const dir = join(silverDir, table);
-  if (!existsSync(dir)) return undefined;
-  const dates = readdirSync(dir)
-    .filter((name) => name.startsWith("snapshot_date="))
-    .map((name) => name.slice("snapshot_date=".length))
-    .sort();
-  return [...dates].reverse().find((day) => day <= date) ?? dates[0];
-};
 
 /** One table that the builder reads: where it is and how complete it is. */
 interface Use extends CompletenessEntry {
