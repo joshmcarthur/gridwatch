@@ -238,6 +238,9 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
       "Contains modified Copernicus Climate Change Service",
     );
     expect(july).toContain('id="word-weather"');
+    expect(july).toContain(
+      "Where the energy went</a> shows as estimated demand",
+    );
     // The 27 September fixture has no weather: no sentence, no credit, no words entry.
     const september = readFileSync(builtPage, "utf8");
     expect(september).not.toContain("data-weather");

@@ -731,6 +731,15 @@ test("weatherSentences takes the weekday and month from the date, and handles a 
   expect(weatherSentences(day)[3]).toMatch(/^No rain fell near Taupō/);
 });
 
+test("weatherSentences keeps the first point of an island when two are equally far from normal", () => {
+  const section = measured();
+  for (const row of section.temperature.filter((r) => r.island === "NI"))
+    row.difference_celsius = -3;
+  expect(weatherSentences(weatherDay(section))[0]).toMatch(
+    /^Auckland averaged /,
+  );
+});
+
 test("weatherSentences never says inflow, consumption, load, because or due to", () => {
   const warmer = measured();
   for (const row of warmer.temperature) row.difference_celsius = 3;

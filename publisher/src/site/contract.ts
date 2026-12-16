@@ -303,7 +303,7 @@ export interface WeatherGridLoad {
   island: Island;
   megawatt_hours: number | null;
   usual_megawatt_hours: number | null;
-  /** Percent above (+) or below (-) the normal. */
+  /** Percent above (+) or below (-) the usual. */
   difference_percent: number | null;
   inputs_complete: boolean;
 }
@@ -312,7 +312,7 @@ export interface WeatherGridLoad {
 export interface WeatherWindGeneration {
   megawatt_hours: number | null;
   usual_megawatt_hours: number | null;
-  /** Percent above (+) or below (-) the normal. */
+  /** Percent above (+) or below (-) the usual. */
   difference_percent: number | null;
   inputs_complete: boolean;
 }
