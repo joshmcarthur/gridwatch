@@ -280,7 +280,7 @@ const invalidCases: Array<
               hourly: {
                 ...x.hourly,
                 time: x.hourly.time.map((t, j) =>
-                  j === 30 ? "2026-09-25T25:00" : t,
+                  j === 0 ? "2026-09-25T25:00" : t,
                 ),
               },
             }
