@@ -1,0 +1,13 @@
+TradingDate,HedgeContractID,ContractComponent,InstrumentCode,Instrument,OptionTypeCode,OptionType,ContractStatus,EnergyTypeCode,VolumeTypeCode,FuelCode,Fuel,TechnologyCode,Technology,EffectiveStartDate,EffectiveEndDate,OptionSwaptionFlag,DemandResponseFlag,AdjustmentClauseFlag,ForceMajeureClauseFlag,SuspensionClauseFlag,SpecialCreditClauseFlag,OtherClausesFlag,ISDAScheduleUsedFlag,ForAllTradingPeriodsFlag,ZoneCode,Zone,IslandCode,SubmittedMegawattHours,CalculatedMegawattHours,TimeWeightedDollarsPerMegawattHour,LoadWeightedDollarsPerMegawattHour,PremiumDollars
+2008-07-30,12006,1,CfD,Contract for Differences,,,Not disputed,,F,,,,,2008-09-01,2012-08-30,,,N,N,N,N,N,N,Y,UNI,Upper North Island,NI,42749.000,,,89.50,
+2026-10-14,1686851,2,FPVV,Fixed Price Variable Volume,,,Unverified,C,,N/A,,,,2027-05-01,2030-04-30,,N,N,Y,N,N,Y,N,Y,UNI,Upper North Island,NI,44839.210,4389.972,138.31,149.12,
+2026-02-05,1667009,1,CfD,Contract for Differences,,,Verified,N/A,,N/A,,,,2026-01-20,2026-01-20,,,N,N,N,N,N,Y,N,CNI,Central North Island,NI,18.000,9.000,106.22,106.22,
+2026-02-05,1667009,2,CfD,Contract for Differences,,,Verified,N/A,,N/A,,,,2026-01-20,2026-01-20,,,N,N,N,N,N,Y,N,CNI,Central North Island,NI,18.000,9.000,104.92,104.92,
+2026-10-14,1686851,1,FPVV,Fixed Price Variable Volume,,,Unverified,C,,N/A,,,,2027-05-01,2030-04-30,,N,N,Y,N,N,Y,N,Y,UNI,Upper North Island,NI,44839.210,33342.724,138.87,146.55,
+2025-01-23,1640769,1,CfD,Contract for Differences,,,Deleted,G,,,,,,,,,,N,N,N,N,N,Y,,,,,2142.720,,,,
+2026-11-11,1685213,1,CfD,Contract for Differences,,,Verified,N/A,,N/A,,,,2028-10-01,2028-10-31,,N,N,N,N,N,N,Y,Y,USI,Upper South Island,SI,2232.000,2232.000,73.70,73.70,
+2026-12-07,1686742,1,CfD,Contract for Differences,,,Not disputed,N/A,,N/A,,,,2027-07-01,2027-09-30,,N,N,N,N,N,N,N,Y,UNI,Upper North Island,NI,2648.400,2648.400,135.10,135.10,
+2026-12-08,1686746,1,CfD,Contract for Differences,,,Not disputed,N/A,,N/A,,,,2026-12-01,2026-12-31,,N,N,N,N,N,N,N,Y,LSI,Lower South Island,SI,892.800,892.800,5.25,5.25,
+2026-12-11,1686827,1,P,Put option,AM,American option (can be exercised at any time before or on the expiration date),Unverified,N/A,,N/A,,,,2027-04-01,2027-06-30,,N,N,N,N,N,N,N,Y,LSI,Lower South Island,SI,21850.000,21850.000,90.00,90.00,404225.00
+2026-12-09,1686838,1,CfD,Contract for Differences,,,Verified,N/A,,N/A,,,,2028-01-01,2028-12-31,,N,N,N,N,N,N,Y,N,UNI,Upper North Island,NI,11895.000,11895.000,110.02,110.02,
+2026-10-14,1686851,3,FPVV,Fixed Price Variable Volume,,,Unverified,C,,N/A,,,,2027-05-01,2030-04-30,,N,N,Y,N,N,Y,N,Y,UNI,Upper North Island,NI,44839.210,7037.714,138.43,151.10,

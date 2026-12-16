@@ -29,6 +29,7 @@ import {
 } from "./silver/entity-mappings.ts";
 import { publishGenerationFleet } from "./silver/generation-fleet.ts";
 import { publishGenerationMd } from "./silver/generation-md.ts";
+import { publishHedgeDisclosures } from "./silver/hedge-disclosures.ts";
 import { publishHvdcFlows } from "./silver/hvdc-flows.ts";
 import { publishNetworkSupplyPoints } from "./silver/network-supply-points.ts";
 import { publishNodalPricesAndVolumes } from "./silver/nodal-prices-and-volumes.ts";
@@ -127,6 +128,11 @@ export const datasets: PublisherDataset[] = [
     id: "generation_fleet",
     partitionKey: "snapshot_date",
     publish: publishGenerationFleet,
+  },
+  {
+    id: "hedge_disclosures",
+    partitionKey: "snapshot_date",
+    publish: publishHedgeDisclosures,
   },
   // Last: it reads the silver of the datasets above (ADR-0008).
   {
