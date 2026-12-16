@@ -1,5 +1,5 @@
-import { join } from "node:path";
-import { DuckDBInstance } from "@duckdb/node-api";
+import { basename, join } from "node:path";
+import { type DuckDBConnection, DuckDBInstance } from "@duckdb/node-api";
 import { periodsInTradingDate, periodToUtc } from "../trading-time.ts";
 import { WEATHER_POINTS } from "../weather-points.ts";
 import {
@@ -18,6 +18,126 @@ const UNITS = {
   shortwave_radiation: "W/m²",
 };
 const VARIABLES = Object.keys(UNITS);
+
+/**
+ * Read Open-Meteo responses into the temp table `source`: one row for each point and source
+ * hour, with the columns `idx`, `latitude`, `longitude`, `elevation`, `event_end_utc`, `t` and
+ * the four variables. It checks each file: a JSON array of nine objects, indexes 0 to 8 once
+ * each, GMT with a zero offset, the units, a cell, and hourly arrays of one length. It then
+ * checks all rows together: every time parses and does not repeat for a point, and every
+ * value is finite (a null is allowed). It returns the problems found. `source` exists only
+ * when there are none. The connection must have `TimeZone` set to UTC. The hourly and the
+ * normals publishers share it, so both apply the same checks. With more than one file, each
+ * problem of a file starts with the file name.
+ */
+export async function loadWeatherResponses(
+  connection: DuckDBConnection,
+  paths: string[],
+): Promise<string[]> {
+  // Explicit columns: a missing key is NULL and a value of the wrong type fails here.
+  try {
+    await connection.run(
+      `CREATE TEMP TABLE raw AS
+       SELECT coalesce(location_id, 0) AS idx, * EXCLUDE (location_id)
+       FROM read_json([${paths.map(lit).join(", ")}], filename = true, format = 'array', records = true, columns = {
+         latitude: 'DOUBLE', longitude: 'DOUBLE', elevation: 'DOUBLE',
+         utc_offset_seconds: 'BIGINT', timezone: 'VARCHAR', location_id: 'BIGINT',
+         hourly_units: 'STRUCT(time VARCHAR, ${VARIABLES.map((v) => `${v} VARCHAR`).join(", ")})',
+         hourly: 'STRUCT(time VARCHAR[], ${VARIABLES.map((v) => `${v} DOUBLE[]`).join(", ")})'
+       })`,
+    );
+  } catch (error) {
+    return [`cannot read the file: ${(error as Error).message}`];
+  }
+
+  const lengths = VARIABLES.map(
+    (v) => `len(hourly.${v}) IS DISTINCT FROM len(hourly.time)`,
+  ).join(" OR ");
+  const units = VARIABLES.map(
+    (v) =>
+      `hourly_units.${v} IS DISTINCT FROM ${lit(UNITS[v as keyof typeof UNITS])}`,
+  ).join(" OR ");
+  const checked = (
+    await connection.runAndReadAll(
+      `SELECT filename,
+         count(*) AS objects,
+         count(DISTINCT idx) AS indexes,
+         count(*) FILTER (WHERE idx NOT BETWEEN 0 AND ${WEATHER_POINTS.length - 1}) AS bad_indexes,
+         count(*) FILTER (WHERE utc_offset_seconds IS DISTINCT FROM 0
+           OR timezone IS DISTINCT FROM 'GMT') AS bad_zone,
+         count(*) FILTER (WHERE ${units}) AS bad_units,
+         count(*) FILTER (WHERE latitude IS NULL OR longitude IS NULL
+           OR elevation IS NULL) AS no_cell,
+         count(*) FILTER (WHERE hourly.time IS NULL OR ${lengths}) AS bad_lengths
+       FROM raw GROUP BY filename`,
+    )
+  ).getRowObjectsJson() as Array<Record<string, unknown>>;
+  const errors: string[] = [];
+  for (const path of paths) {
+    // A file with no objects has no group.
+    const file = checked.find((row) => row.filename === path);
+    const f = (key: string) => Number(file?.[key] ?? 0);
+    const found: string[] = [];
+    if (
+      f("objects") !== WEATHER_POINTS.length ||
+      f("indexes") !== WEATHER_POINTS.length ||
+      f("bad_indexes") > 0
+    )
+      found.push(
+        `expected ${WEATHER_POINTS.length} objects with location indexes 0 to ${WEATHER_POINTS.length - 1} once each, got ${f("objects")} objects and ${f("indexes")} distinct indexes`,
+      );
+    if (f("bad_zone") > 0)
+      found.push(
+        `${f("bad_zone")} objects are not in GMT with a zero UTC offset`,
+      );
+    if (f("bad_units") > 0)
+      found.push(`${f("bad_units")} objects have an unexpected unit`);
+    if (f("no_cell") > 0)
+      found.push(
+        `${f("no_cell")} objects have no latitude, longitude or elevation`,
+      );
+    if (f("bad_lengths") > 0)
+      found.push(
+        `${f("bad_lengths")} objects have hourly arrays of different lengths`,
+      );
+    errors.push(
+      ...found.map((m) => (paths.length > 1 ? `${basename(path)}: ${m}` : m)),
+    );
+  }
+  if (errors.length > 0) return errors;
+
+  // One row for each point and source hour. The arrays are the same length, so they zip.
+  await connection.run(
+    `CREATE TEMP TABLE source AS
+     SELECT idx, latitude, longitude, elevation,
+       TRY_CAST(t || ':00+00' AS TIMESTAMPTZ) AS event_end_utc, t,
+       temperature_2m, wind_speed_100m, precipitation, shortwave_radiation
+     FROM (
+       SELECT idx, latitude, longitude, elevation,
+         unnest(hourly.time) AS t,
+         ${VARIABLES.map((v) => `unnest(hourly.${v}) AS ${v}`).join(", ")}
+       FROM raw
+     )`,
+  );
+  const [times] = (
+    await connection.runAndReadAll(
+      `SELECT count(*) FILTER (WHERE event_end_utc IS NULL) AS bad_times,
+         count(*) - count(DISTINCT (idx, event_end_utc)) AS repeats,
+         count(*) FILTER (WHERE isnan(temperature_2m) OR isinf(temperature_2m)
+           OR isnan(wind_speed_100m) OR isinf(wind_speed_100m)
+           OR isnan(precipitation) OR isinf(precipitation)
+           OR isnan(shortwave_radiation) OR isinf(shortwave_radiation)) AS bad_values
+       FROM source`,
+    )
+  ).getRowObjectsJson() as Array<Record<string, unknown>>;
+  const tm = (key: string) => Number(times?.[key]);
+  if (tm("bad_times") > 0) errors.push(`${tm("bad_times")} times do not parse`);
+  if (tm("repeats") > 0)
+    errors.push(`${tm("repeats")} repeated times for a point`);
+  if (tm("bad_values") > 0)
+    errors.push(`${tm("bad_values")} values are not finite numbers`);
+  return errors;
+}
 
 /**
  * Publish silver Parquet for one NZ trading date:
@@ -69,105 +189,9 @@ export async function publishWeatherHourly(options: {
   try {
     await connection.run("SET TimeZone = 'UTC'");
 
-    // Explicit columns: a missing key is NULL and a value of the wrong type fails here.
-    try {
-      await connection.run(
-        `CREATE TEMP TABLE raw AS
-         SELECT coalesce(location_id, 0) AS idx, * EXCLUDE (location_id)
-         FROM read_json(${lit(bronze.path)}, format = 'array', records = true, columns = {
-           latitude: 'DOUBLE', longitude: 'DOUBLE', elevation: 'DOUBLE',
-           utc_offset_seconds: 'BIGINT', timezone: 'VARCHAR', location_id: 'BIGINT',
-           hourly_units: 'STRUCT(time VARCHAR, ${VARIABLES.map((v) => `${v} VARCHAR`).join(", ")})',
-           hourly: 'STRUCT(time VARCHAR[], ${VARIABLES.map((v) => `${v} DOUBLE[]`).join(", ")})'
-         })`,
-      );
-    } catch (error) {
-      return {
-        date,
-        status: "invalid",
-        errors: [`cannot read the file: ${(error as Error).message}`],
-      };
-    }
-
-    const lengths = VARIABLES.map(
-      (v) => `len(hourly.${v}) IS DISTINCT FROM len(hourly.time)`,
-    ).join(" OR ");
-    const units = VARIABLES.map(
-      (v) =>
-        `hourly_units.${v} IS DISTINCT FROM ${lit(UNITS[v as keyof typeof UNITS])}`,
-    ).join(" OR ");
-    const [file] = (
-      await connection.runAndReadAll(
-        `SELECT count(*) AS objects,
-           count(DISTINCT idx) AS indexes,
-           count(*) FILTER (WHERE idx NOT BETWEEN 0 AND ${WEATHER_POINTS.length - 1}) AS bad_indexes,
-           count(*) FILTER (WHERE utc_offset_seconds IS DISTINCT FROM 0
-             OR timezone IS DISTINCT FROM 'GMT') AS bad_zone,
-           count(*) FILTER (WHERE ${units}) AS bad_units,
-           count(*) FILTER (WHERE latitude IS NULL OR longitude IS NULL
-             OR elevation IS NULL) AS no_cell,
-           count(*) FILTER (WHERE hourly.time IS NULL OR ${lengths}) AS bad_lengths
-         FROM raw`,
-      )
-    ).getRowObjectsJson() as Array<Record<string, unknown>>;
-    const f = (key: string) => Number(file?.[key]);
-    const errors: string[] = [];
-    if (
-      f("objects") !== WEATHER_POINTS.length ||
-      f("indexes") !== WEATHER_POINTS.length ||
-      f("bad_indexes") > 0
-    )
-      errors.push(
-        `expected ${WEATHER_POINTS.length} objects with location indexes 0 to ${WEATHER_POINTS.length - 1} once each, got ${f("objects")} objects and ${f("indexes")} distinct indexes`,
-      );
-    if (f("bad_zone") > 0)
-      errors.push(
-        `${f("bad_zone")} objects are not in GMT with a zero UTC offset`,
-      );
-    if (f("bad_units") > 0)
-      errors.push(`${f("bad_units")} objects have an unexpected unit`);
-    if (f("no_cell") > 0)
-      errors.push(
-        `${f("no_cell")} objects have no latitude, longitude or elevation`,
-      );
-    if (f("bad_lengths") > 0)
-      errors.push(
-        `${f("bad_lengths")} objects have hourly arrays of different lengths`,
-      );
-    if (errors.length > 0) return { date, status: "invalid", errors };
-
-    // One row for each point and source hour. The arrays are the same length, so they zip.
-    await connection.run(
-      `CREATE TEMP TABLE source AS
-       SELECT idx, latitude, longitude, elevation,
-         TRY_CAST(t || ':00+00' AS TIMESTAMPTZ) AS event_end_utc, t,
-         temperature_2m, wind_speed_100m, precipitation, shortwave_radiation
-       FROM (
-         SELECT idx, latitude, longitude, elevation,
-           unnest(hourly.time) AS t,
-           ${VARIABLES.map((v) => `unnest(hourly.${v}) AS ${v}`).join(", ")}
-         FROM raw
-       )`,
-    );
-    const [times] = (
-      await connection.runAndReadAll(
-        `SELECT count(*) FILTER (WHERE event_end_utc IS NULL) AS bad_times,
-           count(*) - count(DISTINCT (idx, event_end_utc)) AS repeats,
-           count(*) FILTER (WHERE isnan(temperature_2m) OR isinf(temperature_2m)
-             OR isnan(wind_speed_100m) OR isinf(wind_speed_100m)
-             OR isnan(precipitation) OR isinf(precipitation)
-             OR isnan(shortwave_radiation) OR isinf(shortwave_radiation)) AS bad_values
-         FROM source`,
-      )
-    ).getRowObjectsJson() as Array<Record<string, unknown>>;
-    const tm = (key: string) => Number(times?.[key]);
-    if (tm("bad_times") > 0)
-      errors.push(`${tm("bad_times")} times do not parse`);
-    if (tm("repeats") > 0)
-      errors.push(`${tm("repeats")} repeated times for a point`);
-    if (tm("bad_values") > 0)
-      errors.push(`${tm("bad_values")} values are not finite numbers`);
-    if (errors.length > 0) return { date, status: "invalid", errors };
+    const problems = await loadWeatherResponses(connection, [bronze.path]);
+    if (problems.length > 0)
+      return { date, status: "invalid", errors: problems };
 
     // The hours of the date, for every point. A null value is allowed. An absent hour is not.
     await connection.run(
