@@ -15,6 +15,7 @@ import {
   listSql,
   silverPartitionPath,
   snapshotDate,
+  windowDates,
   writeGoldTables,
 } from "./common.ts";
 
@@ -47,6 +48,7 @@ import {
 export const ANALYSIS_VERSION = 1;
 
 export const DAY_TABLES = ["weather_by_point_day"] as const;
+export const WEEK_TABLES = ["rain_by_point_week"] as const;
 
 const HOURLY: GoldInput = {
   layer: "silver",
@@ -64,6 +66,21 @@ const NORMALS: GoldInput = {
 };
 
 const DAY_INPUTS: GoldInput[] = [HOURLY, NORMALS];
+
+/** The week of D is the 7 NZ days D-6 to D. */
+const WEEK_WINDOW_DAYS = 6;
+const WEEK_DAYS = WEEK_WINDOW_DAYS + 1;
+
+const WEEK_INPUTS: GoldInput[] = [
+  {
+    layer: "gold",
+    table: DAY_TABLES[0],
+    versionColumn: "inputs_sha256",
+    completenessDataset: null,
+    windowDays: WEEK_WINDOW_DAYS,
+  },
+  NORMALS,
+];
 
 /**
  * One day value of the point. `hourly` is the silver column. `normal` is the column of the
@@ -247,4 +264,78 @@ export const weather = goldDataset({
   inputs: DAY_INPUTS,
   analysisVersion: ANALYSIS_VERSION,
   publish: publishWeather,
+});
+
+/**
+ * Publish `rain_by_point_week` for one NZ trading date. One row for each rain point.
+ * The week sum is the sum of `precipitation_day_millimetres` of the 7 NZ days D-6 to D, only when
+ * all 7 day rows exist and each has a rain value. The row is complete only when all 7 day rows
+ * are complete and were built against the same normals snapshot as this row (a new snapshot is a
+ * point change, so an older day could be a different cell). The normal is the week normal of the
+ * month of D. Missing: no day partition for D, or no normals snapshot.
+ */
+export async function publishWeatherRainWeek(
+  options: GoldPublishOptions,
+): Promise<PublishResult> {
+  const { silverDir, goldDir, completeness, date } = options;
+  const normals = normalsFor(silverDir, date);
+  if (!existsSync(goldPartitionPath(goldDir, DAY_TABLES[0], date)) || !normals)
+    return { date, status: "missing" };
+
+  const files = windowDates(date, WEEK_WINDOW_DAYS)
+    .map((day) => goldPartitionPath(goldDir, DAY_TABLES[0], day))
+    .filter((file) => existsSync(file));
+  const month = Number(date.slice(5, 7));
+  const inputsSha256 = await inputFingerprint(
+    silverDir,
+    goldDir,
+    ANALYSIS_VERSION,
+    WEEK_INPUTS,
+    completeness,
+    date,
+  );
+
+  const connection = await (await DuckDBInstance.create(":memory:")).connect();
+  try {
+    await connection.run("SET TimeZone = 'UTC'");
+    await connection.run("SET threads = 1");
+    const rain = "precipitation_day_millimetres";
+    const select = `WITH w AS (
+         SELECT point_id, count(*) AS days,
+           CASE WHEN count(*) = ${WEEK_DAYS} AND count(${rain}) = ${WEEK_DAYS} THEN sum(${rain}) END AS week,
+           count(*) FILTER (WHERE inputs_complete
+             AND normals_snapshot_date = DATE ${lit(normals.snapshotDate)}) = ${WEEK_DAYS} AS days_complete
+         FROM read_parquet([${files.map(lit).join(", ")}]) GROUP BY point_id
+       ), n AS (
+         SELECT point_id, precipitation_week_millimetres AS normal
+         FROM read_parquet(${lit(normals.path)}) WHERE month = ${month}
+       )
+       SELECT DATE ${lit(date)} AS trading_date, p.point_id, p.hmd_site,
+         coalesce(w.days, 0)::INTEGER AS days,
+         DATE ${lit(normals.snapshotDate)} AS normals_snapshot_date,
+         w.week AS precipitation_week_millimetres,
+         n.normal AS precipitation_week_normal_millimetres,
+         ${percentSql("w.week", "n.normal")} AS precipitation_week_difference_percent,
+         ${goldStamp(ANALYSIS_VERSION, inputsSha256, "coalesce(w.days_complete, false)")}
+       FROM ${pointsSql(WEATHER_POINTS.filter((p) => p.question === "rain"))}
+       LEFT JOIN w USING (point_id) LEFT JOIN n USING (point_id)
+       ORDER BY p.point_id`;
+    await writeGoldTables(
+      connection,
+      [[WEEK_TABLES[0], select]],
+      goldDir,
+      date,
+    );
+    return await resultOf(connection, goldDir, WEEK_TABLES[0], date);
+  } finally {
+    connection.closeSync();
+  }
+}
+
+export const weatherRainWeek = goldDataset({
+  id: "gold_weather_rain_week",
+  tables: WEEK_TABLES,
+  inputs: WEEK_INPUTS,
+  analysisVersion: ANALYSIS_VERSION,
+  publish: publishWeatherRainWeek,
 });

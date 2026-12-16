@@ -16,10 +16,16 @@ import { runPublish } from "../runner.ts";
 import { publishWeatherHourly } from "../silver/weather-hourly.ts";
 import { publishWeatherNormals } from "../silver/weather-normals.ts";
 import { periodsInTradingDate, periodToUtc } from "../trading-time.ts";
-import { goldPartitionPath } from "./common.ts";
+import { goldPartitionPath, shiftDate } from "./common.ts";
 import { completenessView } from "./fixtures/completeness.ts";
 import { writeParquet } from "./fixtures/parquet.ts";
-import { DAY_TABLES, publishWeather, weather } from "./weather.ts";
+import {
+  DAY_TABLES,
+  publishWeather,
+  publishWeatherRainWeek,
+  WEEK_TABLES,
+  weather,
+} from "./weather.ts";
 
 const NORMALS_DATE = "2026-12-16";
 const CELLS: Record<string, [number, number, number]> = {
@@ -549,4 +555,166 @@ test("the runner rebuilds on a new normals snapshot, keeps the bytes of a rerun,
   expect(
     (await dayRows(JULY_DAY)).byPoint("auckland").normals_snapshot_date,
   ).toBe("2026-07-20");
+});
+
+interface DayRow {
+  rain: number | null;
+  complete: boolean;
+  snapshot: string;
+}
+
+/** A gold `weather_by_point_day` partition, with only the columns that the week reads. */
+async function writeDay(
+  date: string,
+  value: (point: string) => Partial<DayRow> = () => ({}),
+) {
+  await writeParquet(
+    join(goldDir, DAY_TABLES[0], `trading_date=${date}`, "data.parquet"),
+    {
+      trading_date: "DATE",
+      point_id: "VARCHAR",
+      precipitation_day_millimetres: "DOUBLE",
+      normals_snapshot_date: "DATE",
+      inputs_complete: "BOOLEAN",
+      inputs_sha256: "VARCHAR",
+    },
+    POINT_IDS.map((point) => {
+      const v: DayRow = {
+        rain: 1,
+        complete: true,
+        snapshot: NORMALS_DATE,
+        ...value(point),
+      };
+      return {
+        trading_date: date,
+        point_id: point,
+        precipitation_day_millimetres: v.rain,
+        normals_snapshot_date: v.snapshot,
+        inputs_complete: v.complete,
+        inputs_sha256: `day-${date}`,
+      };
+    }),
+  );
+}
+
+/** The 7 NZ days that end on `date`, each written with `value`. `skip` leaves a day out. */
+async function writeWeek(
+  date: string,
+  value: (point: string, offset: number) => Partial<DayRow> = () => ({}),
+  skip: number[] = [],
+) {
+  for (let offset = -6; offset <= 0; offset++)
+    if (!skip.includes(offset))
+      await writeDay(shiftDate(date, offset), (point) => value(point, offset));
+}
+
+const publishWeek = (date: string) =>
+  publishWeatherRainWeek({
+    silverDir,
+    goldDir,
+    completeness: completenessView(),
+    date,
+  });
+
+const weekRows = async (date: string) => {
+  const rows = await readTable(WEEK_TABLES[0], date);
+  const byPoint = (id: string) => {
+    const row = rows.find((r) => r.point_id === id);
+    if (!row) throw new Error(`no row for ${id}`);
+    return row;
+  };
+  return { rows, byPoint };
+};
+
+// Catches: a 6- or 8-day window, and rows for points that are not rain points.
+test("the week: only the two rain points, the sum of 7 days, the week normal of the month, the percent", async () => {
+  await writeNormals();
+  await writeWeek(JULY_DAY, (point, offset) => ({
+    rain: point === "pukaki" ? offset + 8 : 1,
+  }));
+  const result = await publishWeek(JULY_DAY);
+  expect(result).toMatchObject({ status: "complete", rows: 2 });
+  const { rows, byPoint } = await weekRows(JULY_DAY);
+  expect(rows.map((r) => r.point_id)).toEqual(["pukaki", "taupo"]);
+  expect(byPoint("pukaki")).toMatchObject({
+    trading_date: JULY_DAY,
+    hmd_site: "PKI",
+    days: 7,
+    normals_snapshot_date: NORMALS_DATE,
+    precipitation_week_millimetres: 35,
+    precipitation_week_normal_millimetres: 28,
+    precipitation_week_difference_percent: 25,
+    analysis_version: 1,
+    inputs_complete: true,
+  });
+  expect(byPoint("taupo")).toMatchObject({
+    hmd_site: "TPO",
+    days: 7,
+    precipitation_week_millimetres: 7,
+    precipitation_week_difference_percent: -75,
+    inputs_complete: true,
+  });
+});
+
+// Catches: a partial sum shown as a week.
+test("a week with an absent day has days 6, a null sum and is not complete", async () => {
+  await writeNormals();
+  await writeWeek(JULY_DAY, () => ({}), [-3]);
+  expect(await publishWeek(JULY_DAY)).toMatchObject({ status: "partial" });
+  const pukaki = (await weekRows(JULY_DAY)).byPoint("pukaki");
+  expect(pukaki.days).toBe(6);
+  expect(pukaki.precipitation_week_millimetres).toBeNull();
+  expect(pukaki.precipitation_week_difference_percent).toBeNull();
+  expect(pukaki.inputs_complete).toBe(false);
+});
+
+// Catches: a partial sum when a day has no rain value (the row count is 7 but the values are 6).
+test("a day with a null rain value gives a null sum", async () => {
+  await writeNormals();
+  await writeWeek(JULY_DAY, (point, offset) =>
+    point === "taupo" && offset === -2 ? { rain: null, complete: false } : {},
+  );
+  await publishWeek(JULY_DAY);
+  const { byPoint } = await weekRows(JULY_DAY);
+  expect(byPoint("taupo").days).toBe(7);
+  expect(byPoint("taupo").precipitation_week_millimetres).toBeNull();
+  expect(byPoint("pukaki").precipitation_week_millimetres).toBe(7);
+});
+
+// Catches: a missing flag check (the sum is right, so only the flag shows it).
+test("a day that is not complete keeps the sum and makes the week not complete", async () => {
+  await writeNormals();
+  await writeWeek(JULY_DAY, (point, offset) =>
+    point === "pukaki" && offset === -2 ? { complete: false } : {},
+  );
+  await publishWeek(JULY_DAY);
+  const { byPoint } = await weekRows(JULY_DAY);
+  expect(byPoint("pukaki").precipitation_week_millimetres).toBe(7);
+  expect(byPoint("pukaki").inputs_complete).toBe(false);
+  expect(byPoint("taupo").inputs_complete).toBe(true);
+});
+
+// Catches: a week summed across a point change (two cells against one normal).
+test("a day built against another normals snapshot keeps the sum and makes the week not complete", async () => {
+  await writeNormals();
+  await writeWeek(JULY_DAY, (point, offset) =>
+    point === "taupo" && offset === -5 ? { snapshot: "2026-07-01" } : {},
+  );
+  await publishWeek(JULY_DAY);
+  const { byPoint } = await weekRows(JULY_DAY);
+  expect(byPoint("taupo").precipitation_week_millimetres).toBe(7);
+  expect(byPoint("taupo").inputs_complete).toBe(false);
+  expect(byPoint("pukaki").inputs_complete).toBe(true);
+});
+
+// Catches: the month taken from the first day of the window (27 Jul) instead of the date.
+test("a window across a month end takes the week normal of the month of the date", async () => {
+  await writeNormals(NORMALS_DATE, {
+    override: (_point, month) => ({ rw: month * 10 }),
+  });
+  await writeWeek("2026-08-02");
+  await publishWeek("2026-08-02");
+  const { byPoint } = await weekRows("2026-08-02");
+  expect(byPoint("pukaki").precipitation_week_normal_millimetres).toBe(80);
+  expect(byPoint("pukaki").days).toBe(7);
 });
