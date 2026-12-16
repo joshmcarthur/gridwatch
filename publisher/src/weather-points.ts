@@ -19,6 +19,21 @@ export interface WeatherPoint {
   tie: WeatherTie;
 }
 
+/**
+ * The date this point list took effect. It is the snapshot date of the weather normals.
+ * Change it when a point changes: a new point list is a new snapshot, and old snapshots keep
+ * history correct. A test pins the points next to this date, so a change without a new date
+ * fails in CI. A reader takes the newest snapshot on or before the day, else the oldest, as
+ * for the fleet (ADR-0008), so days before this date still have a normal.
+ */
+export const WEATHER_POINTS_DATE = "2026-12-16";
+
+/** The NZ dates of the normal: 1991 to 2020. */
+export const WEATHER_NORMALS_PERIOD = {
+  from: "1991-01-01",
+  to: "2020-12-31",
+} as const;
+
 export const WEATHER_POINTS: readonly WeatherPoint[] = [
   {
     id: "auckland",

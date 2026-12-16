@@ -1,3 +1,4 @@
+import { WEATHER_POINTS_DATE } from "../../publisher/src/weather-points.ts";
 import type { ManifestRecord } from "./archive.ts";
 import { eachDate } from "./date-range.ts";
 import { collectClearedOffers } from "./electricity-authority/cleared-offers.ts";
@@ -13,6 +14,7 @@ import {
   collectWeatherHourly,
   WEATHER_TRAILING_DAYS,
 } from "./open-meteo/weather-hourly.ts";
+import { collectWeatherNormals } from "./open-meteo/weather-normals.ts";
 
 /** The default backfill reaches this many months before the run date (owner decision on #13). */
 export const BACKFILL_MONTHS = 12;
@@ -221,5 +223,14 @@ export const datasets: CollectorDataset[] = [
       notListed: 0,
       failed: [],
     }),
+  },
+  {
+    // 30 calls for 1991 to 2020, labelled with the snapshot date of the point list.
+    // It ignores the range and skips calls the manifest already holds.
+    id: "weather_normals",
+    defaultRanges: () => [
+      { from: WEATHER_POINTS_DATE, to: WEATHER_POINTS_DATE },
+    ],
+    collect: (context) => collectWeatherNormals(context).then(outcome),
   },
 ];

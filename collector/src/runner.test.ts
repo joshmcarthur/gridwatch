@@ -3,6 +3,7 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { WEATHER_POINTS_DATE } from "../../publisher/src/weather-points.ts";
 import { readManifest } from "./archive.ts";
 import { type CollectorDataset, datasets } from "./datasets.ts";
 import { eachDate } from "./date-range.ts";
@@ -116,10 +117,17 @@ test("the first run collects every dataset and a second run stores nothing new",
   expect(byId(first, "network_supply_points").new).toBe(1);
   expect(byId(first, "generation_fleet").new).toBe(1);
   expect(byId(first, "hedge_disclosures").new).toBe(1);
+  expect(byId(first, "weather_normals").new).toBe(30);
   const filesAfterFirst = await bronzeFiles();
 
+  requests = [];
   const second = await run();
   expect(hasFailures(second)).toBe(false);
+  // The normals URLs are in the manifest, so the second run asks for none of them.
+  expect(byId(second, "weather_normals").new).toBe(0);
+  expect(
+    requests.filter((r) => /start_date=(199\d|20[01]\d|2020)-/.test(r)),
+  ).toEqual([]);
   for (const s of second) {
     // The weather URL holds its dates, so the 14-day window is a new file (ADR-0033).
     const newFiles = s.id === "weather_hourly" ? 1 : 0;
@@ -130,7 +138,12 @@ test("the first run collects every dataset and a second run stores nothing new",
   expect(await bronzeFiles()).toEqual(filesAfterFirst);
   const records = await readManifest(bronzeDir);
   expect(
-    records.filter((r) => r.status === "new" && r.dataset !== "weather_hourly"),
+    records.filter(
+      (r) =>
+        r.status === "new" &&
+        r.dataset !== "weather_hourly" &&
+        r.dataset !== "weather_normals",
+    ),
   ).toHaveLength(8);
 });
 
@@ -218,6 +231,10 @@ test("default range, first run: 12 months before the injected run date", async (
   ]);
   expect(seen.hedge_disclosures).toEqual([
     { from: "2028-02-28", to: "2028-02-28" },
+  ]);
+  // The normals ignore the cycle range: they are labelled with the snapshot date.
+  expect(seen.weather_normals).toEqual([
+    { from: WEATHER_POINTS_DATE, to: WEATHER_POINTS_DATE },
   ]);
 });
 
