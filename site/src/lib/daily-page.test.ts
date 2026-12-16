@@ -501,7 +501,7 @@ test("agreedPriceSentence says a day inside the range of deals on both islands",
     { OTA2201: 128.73, BEN2201: 93.82 },
   );
   expect(agreedPriceSentence(day)).toBe(
-    "Before August began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month. In the Upper North Island the middle deal was about 10c per kWh, and the wholesale price at Ōtāhuhu averaged 13c on this day, inside the range of most of those deals. In the Lower South Island the middle deal was about 9.0c per kWh, and the wholesale price at Benmore averaged 9.4c on this day, inside the range of most of those deals.",
+    "Before August began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month. In the Upper North Island the average deal was about 10c per kWh, and the wholesale price at Ōtāhuhu averaged 13c on this day, inside the range of most of those deals. In the Lower South Island the average deal was about 9.0c per kWh, and the wholesale price at Benmore averaged 9.4c on this day, inside the range of most of those deals.",
   );
 });
 
@@ -514,7 +514,7 @@ test("agreedPriceSentence gives each island its own outcome, above and below", (
     { OTA2201: 248.67, BEN2201: 70.6 },
   );
   expect(agreedPriceSentence(day)).toBe(
-    "Before July began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month. In the Upper North Island the middle deal was about 14c per kWh, and the wholesale price at Ōtāhuhu averaged 25c on this day, higher than nine in ten of those deals. In the Lower South Island the middle deal was about 12c per kWh, and the wholesale price at Benmore averaged 7.1c on this day, lower than nine in ten of those deals.",
+    "Before July began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month. In the Upper North Island the average deal was about 14c per kWh, and the wholesale price at Ōtāhuhu averaged 25c on this day, higher than nine in ten of those deals. In the Lower South Island the average deal was about 12c per kWh, and the wholesale price at Benmore averaged 7.1c on this day, lower than nine in ten of those deals.",
   );
 });
 
@@ -527,7 +527,7 @@ test("agreedPriceSentence says both islands were below", () => {
     { OTA2201: 20, BEN2201: 10 },
   );
   expect(agreedPriceSentence(day)).toBe(
-    "Before September began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month. In the Upper North Island the middle deal was about 7.2c per kWh, and the wholesale price at Ōtāhuhu averaged 2.0c on this day, lower than nine in ten of those deals. In the Lower South Island the middle deal was about 5.8c per kWh, and the wholesale price at Benmore averaged 1.0c on this day, lower than nine in ten of those deals.",
+    "Before September began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month. In the Upper North Island the average deal was about 7.2c per kWh, and the wholesale price at Ōtāhuhu averaged 2.0c on this day, lower than nine in ten of those deals. In the Lower South Island the average deal was about 5.8c per kWh, and the wholesale price at Benmore averaged 1.0c on this day, lower than nine in ten of those deals.",
   );
 });
 
@@ -566,7 +566,7 @@ test("agreedPriceSentence uses the same form when only the South Island has a pr
     { OTA2201: 100, BEN2201: 93.82 },
   );
   expect(agreedPriceSentence(day)).toBe(
-    "Before August began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month. In the Lower South Island the middle deal was about 9.0c per kWh, and the wholesale price at Benmore averaged 9.4c on this day, inside the range of most of those deals.",
+    "Before August began, buyers and sellers made deals that fixed a price for electricity in every half-hour of the month. In the Lower South Island the average deal was about 9.0c per kWh, and the wholesale price at Benmore averaged 9.4c on this day, inside the range of most of those deals.",
   );
 });
 

@@ -302,7 +302,7 @@ export function agreedPriceSentence(
   const islands: string[] = [];
   for (const row of section.islands) {
     const region = ZONE_REGION[row.zone_code];
-    const { p10_price: low, p50_price: middle, p90_price: high } = row;
+    const { p10_price: low, p50_price: typical, p90_price: high } = row;
     const average = day.prices.nodes.find(
       (node) => node.point_of_connection === row.point_of_connection,
     )?.daily.mean_price;
@@ -310,7 +310,7 @@ export function agreedPriceSentence(
       !region ||
       !row.enough_trades ||
       low === null ||
-      middle === null ||
+      typical === null ||
       high === null ||
       average === null ||
       average === undefined
@@ -323,7 +323,7 @@ export function agreedPriceSentence(
           ? "higher than nine in ten of those deals"
           : "inside the range of most of those deals";
     islands.push(
-      `In the ${region} the middle deal was about ${centsPerKwh(middle)} per kWh, and the wholesale price at ${placeName(row.point_of_connection)} averaged ${averageCents(average)} on this day, ${band}.`,
+      `In the ${region} the average deal was about ${centsPerKwh(typical)} per kWh, and the wholesale price at ${placeName(row.point_of_connection)} averaged ${averageCents(average)} on this day, ${band}.`,
     );
   }
   const first = section.islands[0];
