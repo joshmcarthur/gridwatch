@@ -1,3 +1,19 @@
+/*
+ * Chart of the agreed contract price range for each month against the daily average price, for
+ * `/prices/deals/`. It is its own page: the data is one row per island and month across a year,
+ * and the same chart on every day page would repeat identical content.
+ *
+ * - Time axis: UTC, first day on the site to the day after the last. A month band is clipped to it.
+ * - Two SVGs in one `ChartFigure`, one per island, with one legend, caption and table. Both share
+ *   one y domain from zero. Each SVG draws its own visible label, because `<title>` is not visible.
+ * - Each month has a shaded P10 to P90 band and a flat P50 line. The daily average is a thin line
+ *   over every calendar date, null where a date has no price, so no line bridges an empty month.
+ * - A month with no usable section, or fewer than 30 deals, has no band. The table says
+ *   "No data" or "Fewer than 30 deals", never zero.
+ * - Hover text is on the bands only. The table has one row per island and month.
+ * - Data comes from the site day files the build already loads: the newest snapshot in each
+ *   month. No new JSON, no client script. Axis and hover use cents per kWh, the table $/MWh.
+ */
 import type { SiteIndex } from "@gridwatch/publisher/site-contract";
 import {
   centsPerKwh,
@@ -17,7 +33,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const NO_DATA = "No data";
 const FEW_DEALS = "Fewer than 30 deals";
 
-/** One panel per island. The node is the one the agreed price is compared with (ADR-0034). */
+/** One panel per island. The node is the one the agreed price is compared with. */
 const ISLANDS: Array<{ island: PriceIsland; zone: string; poc: string }> = [
   { island: "NI", zone: "UNI", poc: "OTA2201" },
   { island: "SI", zone: "LSI", poc: "BEN2201" },
@@ -120,7 +136,7 @@ export function agreedPriceChart(
       const next = new Date(
         Date.UTC(monthStart.getUTCFullYear(), monthStart.getUTCMonth() + 1, 1),
       );
-      // The newest snapshot in the month that has a row for this island (ADR-0034).
+      // The newest snapshot in the month that has a row for this island.
       const row = days
         .filter((day) => day.trading_date.startsWith(month))
         .sort((a, b) => b.trading_date.localeCompare(a.trading_date))
