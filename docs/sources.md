@@ -706,10 +706,12 @@ An NZ trading day is 23, 24 or 25 UTC hours. Day values (mean temperature, mean 
 |---|---|---|
 | One point, 12 months, hourly, 4 variables | **Measured:** 10.4 calls, 339 KB JSON, 14 s | 8,760 rows |
 | Backfill, 9 points, 12 months | About 95 calls. Under the 600/min limit. | About 3 MB JSON bronze; well under 1 MB Parquet (inferred) |
-| 30-year normal, one point, hourly temperature | **Measured:** 78 calls for a daily request, 196 KB. An hourly request costs more (weight not recorded). | Once. 9 points ≈ 700 calls, spread over 2 minutes. |
+| 30-year normal, hourly, 4 variables | **Measured (16 Dec 2026):** one point for 30 years costs 313 calls, 9.6 MB, 81 to 120 s. Nine points for one year cost 94 calls, 2.9 MB, 34 s. | Once. 30 yearly calls for 9 points: about 2,823 calls, about 87 MB, about 20 minutes. |
 | Daily run, 9 points, last 14 days | About 9 calls (one multi-point call; 3 points for one day measured at 3.0) | A few KB a day |
 
 Re-reading 14 days each run catches late ERA5T values. **Unknown:** whether Open-Meteo replaces ERA5T with final ERA5 after 2–3 months. The bronze manifest (ADR-0004) would see a changed file; a monthly re-read of the last 90 days would cover it for about 20 calls.
+
+**Normals (#272).** `weather_normals` is fetched once for each point list: 30 calls, one NZ year each, 1991 to 2020, with the same request as the hourly series, so the cell and elevation match. One call for 30 years of one point is at the 120 s limit of `archiveFile`, so the calls are by year. A month normal is the mean of the NZ day values in that NZ month. The weekly rain normal is the mean of the 7-day sums that end in that month. Silver holds the 108 normals (nine points by 12 months), not 2.4 million hourly rows. Bronze keeps the raw responses ([ADR-0005](adr/0005-dataset-pattern.md)). The rules are in the doc comments of `collector/src/open-meteo/weather-normals.ts` and `publisher/src/silver/weather-normals.ts`.
 
 ### 12.6 What a day page could say
 

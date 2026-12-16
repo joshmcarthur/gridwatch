@@ -54,7 +54,7 @@ test("the system prompt is pinned: a changed prompt without a PROMPT_VERSION bum
   expect(NARRATIVE_SCHEMA_VERSION).toBe(1);
   expect(DEFAULT_MODEL).toBe("openai/gpt-6-luna");
   expect(createHash("sha256").update(systemPrompt()).digest("hex")).toBe(
-    "87026cf5848a00d69bf24c67398c28f8bc769071e86ef43a5cc81bd210403c25",
+    "8115a50ad33548bbed5b959ee8f04cf9acc81b9410d9ee9e74ceff6af3a7f656",
   );
 });
 

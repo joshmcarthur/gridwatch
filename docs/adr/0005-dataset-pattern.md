@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-11-20
+- Amended: 2026-12-16 (silver may hold a reduction)
 
 ## Context
 
@@ -36,6 +37,7 @@ Dispatch energy prices ([#6](https://github.com/joshmcarthur/gridwatch/issues/6)
 - **SQL in DuckDB.** TypeScript builds the SQL and handles files. DuckDB reads the CSV, casts, validates and writes Parquet. Read the CSV with `all_varchar` and use `TRY_CAST`, so bad values are counted and not thrown.
 - **Which bronze file.** `findBronze` reads `manifest.jsonl`. It takes the last record that lists the trading date. The publisher does not import collector code. The manifest field names are a contract.
 - **Column names** follow ADR-0003. Keep source IDs and the source trading date and period. Add `event_start_utc` and `event_end_utc`, and `source_published_at` when the source has a publish time. Use `periodToUtc` for periods. Add `bronze_file_name`, `bronze_sha256` and `retrieved_at` as provenance.
+- **Silver holds source rows.** The exception: a silver table may hold a reduction of the source rows when no other reader needs the raw rows and bronze keeps the raw files, so a later rule can be computed without a new fetch. `weather_normals` holds 108 month normals, not 30 years of hourly rows.
 - **No `processed_at` in silver fact tables.** It would change on every run. Fact tables stay repeatable. The completeness table is the exception ([ADR-0010](0010-completeness.md)). ADR-0003 carries a matching amendment. Gold may use `processed_at`.
 - **Layout.** `silver/<dataset>/trading_date=YYYY-MM-DD/data.parquet`. `writeParquetAtomically` writes a `.tmp` file and renames it. An invalid day writes nothing and leaves an older partition as it was.
 - **Repeatable.** The same bronze version gives the same Parquet bytes. The `ORDER BY` must be a total order, so it must end with the unique key. Test this with a byte comparison.
