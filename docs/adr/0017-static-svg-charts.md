@@ -70,3 +70,16 @@ Amended 2026-11-23. Day compare is a small island on the daily mix section. Thes
 ## Amendment (#92): battery panel
 
 Amended 2026-11-21. The generation mix figure now has two SVGs: the primary stack (`generation-mix-chart-*`) and battery (`generation-battery-chart-*`). Battery stays out of `STACK_ORDER` and out of the primary total. The battery SVG is shorter (120 units high against the 260-unit stack). Hover text and the table column still name it stored power. This closes the v1 departure from the Landscape rule.
+
+## Amendment (#269): agreed price chart page
+
+Amended 2026-12-17. `/prices/deals/` charts the agreed contract price range for each month against the daily average price ([ADR-0034](0034-gold-hedge-prices.md)). It is a separate page, not a daily-page chart, because the data is one row per island and month across a year, and the same chart on every day page would repeat identical content. These points extend the decisions above for that page only.
+
+- **A month time axis.** The x axis is a UTC time scale from the first day on the site to the day after the last. Ticks are every other month start, in short month names. A month band is clipped to that range, so the last month stops at the last day.
+- **Small multiples.** There are two SVGs in one `ChartFigure`, one per island, with one legend, one caption and one table, as in the price chart amendment (#28). Both share one y domain from zero, so the islands compare at a glance. Each SVG draws its own visible label with `Plot.text`, because the SVG `<title>` is not visible.
+- **Marks.** Each month has a shaded P10 to P90 band and a flat P50 line in the island colour. The daily average is a thin ink line over them. The line is built over every calendar date, with null for a date that has no price, so no line bridges an empty month. A lone day gets a dot.
+- **Gaps.** A month with no usable section, or with fewer than 30 deals, has no band and no P50. The table says "No data" or "Fewer than 30 deals", never zero.
+- **Hover on months only.** Each band has a native `<title>`. The 367 daily points have none. Daily values are on the day pages.
+- **A table of months, not days.** The table has one row per island and month, with day counts and the average and highest daily price. It does not repeat 734 daily rows.
+- **Data from the day files, at build time.** The builder reads `agreed_prices` and the daily mean from the site day files the build already loads. It takes the newest snapshot in each month. There is no new JSON and no `EXPORT_VERSION` change. The page has no client JavaScript.
+- **Units.** Axis ticks, hover text and the summary use cents per kWh. The table uses $/MWh.
