@@ -30,7 +30,7 @@ The site wants to set weather beside grid facts: a cold day beside a high load, 
 ## Consequences
 
 - Weather sits in the lake from a free source, with the returned cell, so a change of cell shows.
-- Each daily run adds one 14-day bronze file and republishes 14 small partitions.
+- Each response object holds `generationtime_ms`, which differs on every call, so no two responses have the same bytes. Each daily run stores one new 14-day bronze file of about 130 KB (measured 16 Dec 2026), about 47 MB a year, even when no value changed, and republishes 14 small partitions. A re-run on the same day stores another file. A change in ERA5T values shows in silver, not in the manifest status.
 - A date that is still null after 14 days stays `missing` until a manual `collect --from` run, because the manifest lists it as held.
 - **Unknown:** whether Open-Meteo replaces ERA5T with final ERA5 after 2 to 3 months. This is not handled. A manual `collect --from` run re-reads any range.
 - A date with no completeness row is written as `complete` by `fillHeldCompleteness` for a dataset without `countsTradingPeriods`. That only happens after `_completeness` is deleted. We accept it.

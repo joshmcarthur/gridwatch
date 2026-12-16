@@ -64,11 +64,11 @@ const response = async () =>
 
 /** Store a response in bronze the way the collector does. */
 async function archive(
-  places: Place[],
+  places: Place[] | string,
   dates = ["2026-09-26", "2026-09-27"],
   retrievedAt = "2026-12-16T00:00:01.000Z",
 ) {
-  const text = JSON.stringify(places);
+  const text = typeof places === "string" ? places : JSON.stringify(places);
   const sha256 = createHash("sha256").update(text).digest("hex");
   const path = `${DATASET}/${sha256}/archive`;
   await mkdir(join(bronzeDir, DATASET, sha256), { recursive: true });
@@ -222,7 +222,9 @@ test("a date with no bronze file is missing", async () => {
 });
 
 /** Each change makes a response that silver must refuse. */
-const invalidCases: Array<[string, (places: Place[]) => Place[], string?]> = [
+const invalidCases: Array<
+  [string, (places: Place[]) => Place[] | string, string?]
+> = [
   [
     "a UTC offset that is not 0",
     (p) => p.map((x, i) => (i === 0 ? { ...x, utc_offset_seconds: 3600 } : x)),
@@ -247,6 +249,70 @@ const invalidCases: Array<[string, (places: Place[]) => Place[], string?]> = [
     (p) => p.map((x, i) => (i === 2 ? { ...x, location_id: 1 } : x)),
   ],
   ["a date the response does not cover", (p) => p, "2026-09-28"],
+  ["a file that is not JSON", () => "not json"],
+  [
+    "a null elevation",
+    (p) =>
+      p.map((x, i) => (i === 4 ? { ...(x as Place), elevation: null } : x)),
+  ],
+  [
+    "a precipitation array one element shorter",
+    (p) =>
+      p.map((x, i) =>
+        i === 1
+          ? {
+              ...x,
+              hourly: {
+                ...x.hourly,
+                precipitation: x.hourly.precipitation.slice(1),
+              },
+            }
+          : x,
+      ),
+  ],
+  [
+    "a time that does not parse",
+    (p) =>
+      p.map((x, i) =>
+        i === 0
+          ? {
+              ...x,
+              hourly: {
+                ...x.hourly,
+                time: x.hourly.time.map((t, j) =>
+                  j === 30 ? "2026-09-25T25:00" : t,
+                ),
+              },
+            }
+          : x,
+      ),
+  ],
+  [
+    "a repeated time",
+    (p) =>
+      p.map((x, i) =>
+        i === 0
+          ? {
+              ...x,
+              hourly: {
+                ...x.hourly,
+                time: x.hourly.time.map((t, j, all) =>
+                  j === 30 ? (all[29] as string) : t,
+                ),
+              },
+            }
+          : x,
+      ),
+  ],
+  [
+    "a value that is not a finite number",
+    // JSON.stringify writes NaN as null, so edit the text.
+    (p) =>
+      JSON.stringify(p).replace(
+        /"temperature_2m":\[-?[\d.]+/,
+        '"temperature_2m":[NaN',
+      ),
+  ],
 ];
 test.each(invalidCases)(
   "%s is invalid and writes nothing",

@@ -37,7 +37,8 @@ const VARIABLES = Object.keys(UNITS);
  * Invalid (nothing written): the file is not a JSON array of nine objects; the indexes are not
  * 0 to 8 once each; `utc_offset_seconds` is not 0 or `timezone` is not `GMT`; a unit other than
  * `°C`, `km/h`, `mm`, `W/m²`; a latitude, longitude or elevation that is null; hourly arrays of
- * different lengths; a time that does not parse or repeats; an hour of the date that is absent.
+ * different lengths; a time that does not parse or repeats; a value that is not a finite number
+ * (`NaN` or infinity; a null is allowed); an hour of the date that is absent.
  * Partial (written): some hours have a null at some point. The nulls are kept. The result lists
  * the two trading periods inside each such hour.
  */
