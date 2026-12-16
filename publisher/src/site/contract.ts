@@ -277,7 +277,7 @@ export interface WeatherWind {
   name: string;
   kilometres_per_hour: number | null;
   normal_kilometres_per_hour: number | null;
-  /** Percent of the normal. */
+  /** Percent above (+) or below (-) the normal. */
   difference_percent: number | null;
   inputs_complete: boolean;
 }
@@ -290,6 +290,7 @@ export interface WeatherRainWeek {
   days: number;
   millimetres: number | null;
   normal_millimetres: number | null;
+  /** Percent above (+) or below (-) the normal. */
   difference_percent: number | null;
   inputs_complete: boolean;
 }
@@ -302,6 +303,7 @@ export interface WeatherGridLoad {
   island: Island;
   megawatt_hours: number | null;
   usual_megawatt_hours: number | null;
+  /** Percent above (+) or below (-) the normal. */
   difference_percent: number | null;
   inputs_complete: boolean;
 }
@@ -310,6 +312,7 @@ export interface WeatherGridLoad {
 export interface WeatherWindGeneration {
   megawatt_hours: number | null;
   usual_megawatt_hours: number | null;
+  /** Percent above (+) or below (-) the normal. */
   difference_percent: number | null;
   inputs_complete: boolean;
 }

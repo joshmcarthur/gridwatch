@@ -662,6 +662,75 @@ test("weatherSentences says about the same for a flat demand, and warmer for a w
   );
 });
 
+test("weatherSentences writes below for lower demand, more for higher wind output and less for drier rain", () => {
+  const section = measured();
+  const ni = section.grid_load.find((r) => r.island === "NI");
+  if (ni) ni.difference_percent = -3.2;
+  if (section.wind_generation) section.wind_generation.difference_percent = 62;
+  const taupo = section.rain_week.find((r) => r.point_id === "taupo");
+  if (taupo) taupo.difference_percent = -40;
+  const sentences = weatherSentences(weatherDay(section));
+  expect(sentences[0]).toContain(
+    "North Island demand ran 3% below a usual Sunday.",
+  );
+  expect(sentences[2]).toContain(
+    "Wind farms across New Zealand generated 62% more electricity than on a usual day.",
+  );
+  expect(sentences[3]).toBe(
+    "About 29 mm of rain fell near Taupō in the 7 days to Sunday, 40% less than in a normal July week.",
+  );
+});
+
+test("weatherSentences skips a flagged wind or rain row, and a rain week of fewer than 7 days", () => {
+  const edit = (change: (section: WeatherSection) => void) => {
+    const section = measured();
+    change(section);
+    return weatherSentences(weatherDay(section)).join(" ");
+  };
+  // Manawatū is the farthest wind point. Flagged, it gives way to no sentence: Mākara is under 30%.
+  expect(
+    edit((section) => {
+      const row = section.wind.find((r) => r.point_id === "manawatu");
+      if (row) row.inputs_complete = false;
+    }),
+  ).not.toContain("wind averaged");
+  expect(
+    edit((section) => {
+      const row = section.rain_week.find((r) => r.point_id === "pukaki");
+      if (row) row.inputs_complete = false;
+    }),
+  ).not.toContain("Aoraki");
+  expect(
+    edit((section) => {
+      const row = section.rain_week.find((r) => r.point_id === "pukaki");
+      if (row) row.days = 6;
+    }),
+  ).not.toContain("Aoraki");
+});
+
+test("weatherSentences takes the weekday and month from the date, and handles a dry week", () => {
+  const section = measured();
+  if (section.wind_generation) section.wind_generation.difference_percent = 0.3;
+  const taupo = section.rain_week.find((r) => r.point_id === "taupo");
+  if (taupo) {
+    taupo.millimetres = 0.3;
+    taupo.difference_percent = -99;
+  }
+  const day = { trading_date: "2026-08-05", weather: section };
+  const sentences = weatherSentences(day);
+  expect(sentences[0]).toBe(
+    "Wellington averaged 7.2 °C on Wednesday, about 3 °C colder than a normal August day. North Island demand ran 19% above a usual Wednesday.",
+  );
+  expect(sentences[2]).toBe(
+    "At wind-turbine height over Manawatū, the wind averaged 10 km/h on Wednesday, 57% below a normal August day. Wind farms across New Zealand generated about as much electricity as on a usual day.",
+  );
+  expect(sentences[3]).toBe(
+    "Almost no rain fell near Taupō in the 7 days to Wednesday, 99% less than in a normal August week.",
+  );
+  if (taupo) taupo.millimetres = 0;
+  expect(weatherSentences(day)[3]).toMatch(/^No rain fell near Taupō/);
+});
+
 test("weatherSentences never says inflow, consumption, load, because or due to", () => {
   const warmer = measured();
   for (const row of warmer.temperature) row.difference_celsius = 3;

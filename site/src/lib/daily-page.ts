@@ -290,10 +290,15 @@ const monthName = new Intl.DateTimeFormat("en-NZ", {
   timeZone: "UTC",
 });
 
-/** A complete row with all three numbers, or null. */
-function wholeRow<T extends { inputs_complete: boolean }>(row: T): T | null {
-  return row.inputs_complete ? row : null;
-}
+/** The row with the largest absolute value. The first wins a tie. */
+const farthest = <T>(rows: T[], value: (row: T) => number | null): T | null =>
+  rows.reduce<T | null>(
+    (pick, row) =>
+      pick === null || Math.abs(value(row) ?? 0) > Math.abs(value(pick) ?? 0)
+        ? row
+        : pick,
+    null,
+  );
 
 /**
  * Weather facts set beside grid load, wind output and rain (ADR-0014 amendment #274). Each
@@ -318,17 +323,13 @@ export function weatherSentences(
 
   for (const island of ["NI", "SI"] as const) {
     const demand = weather.grid_load.find((row) => row.island === island);
-    if (!demand || !wholeRow(demand)) continue;
-    let pick: (typeof weather.temperature)[number] | null = null;
-    for (const row of weather.temperature) {
-      if (row.island !== island || !wholeRow(row)) continue;
-      if (
-        !pick ||
-        Math.abs(row.difference_celsius ?? 0) >
-          Math.abs(pick.difference_celsius ?? 0)
-      )
-        pick = row;
-    }
+    if (!demand?.inputs_complete) continue;
+    const pick = farthest(
+      weather.temperature.filter(
+        (row) => row.island === island && row.inputs_complete,
+      ),
+      (row) => row.difference_celsius,
+    );
     const celsius = pick?.celsius;
     const difference = pick?.difference_celsius;
     if (
@@ -353,17 +354,11 @@ export function weatherSentences(
   }
 
   const output = weather.wind_generation;
-  if (output && wholeRow(output) && output.difference_percent !== null) {
-    let pick: (typeof weather.wind)[number] | null = null;
-    for (const row of weather.wind) {
-      if (!wholeRow(row)) continue;
-      if (
-        !pick ||
-        Math.abs(row.difference_percent ?? 0) >
-          Math.abs(pick.difference_percent ?? 0)
-      )
-        pick = row;
-    }
+  if (output?.inputs_complete && output.difference_percent !== null) {
+    const pick = farthest(
+      weather.wind.filter((row) => row.inputs_complete),
+      (row) => row.difference_percent,
+    );
     const speed = pick?.kilometres_per_hour;
     const wind = pick?.difference_percent;
     if (
@@ -375,7 +370,7 @@ export function weatherSentences(
       const generated = Math.round(Math.abs(output.difference_percent));
       const outputPart =
         generated === 0
-          ? "generated about the same electricity as on a usual day"
+          ? "generated about as much electricity as on a usual day"
           : `generated ${generated}% ${output.difference_percent < 0 ? "less" : "more"} electricity than on a usual day`;
       sentences.push(
         `At wind-turbine height over ${pick.name}, the wind averaged ${Math.round(speed)} km/h on ${weekday}, ${Math.round(Math.abs(wind))}% ${wind < 0 ? "below" : "above"} a normal ${month} day. Wind farms across New Zealand ${outputPart}.`,
@@ -385,7 +380,7 @@ export function weatherSentences(
 
   for (const [id, place] of RAIN_PLACES) {
     const row = weather.rain_week.find((item) => item.point_id === id);
-    if (!row || !wholeRow(row) || row.days !== 7) continue;
+    if (!row?.inputs_complete || row.days !== 7) continue;
     const { millimetres, difference_percent: percent } = row;
     if (
       millimetres === null ||
@@ -393,8 +388,14 @@ export function weatherSentences(
       Math.abs(percent) < WEATHER_SENTENCE_PERCENT
     )
       continue;
+    const rain =
+      millimetres === 0
+        ? "No rain fell"
+        : Math.round(millimetres) === 0
+          ? "Almost no rain fell"
+          : `About ${Math.round(millimetres)} mm of rain fell`;
     sentences.push(
-      `About ${Math.round(millimetres)} mm of rain fell ${place} in the 7 days to ${weekday}, ${Math.round(Math.abs(percent))}% ${percent < 0 ? "less" : "more"} than in a normal ${month} week.`,
+      `${rain} ${place} in the 7 days to ${weekday}, ${Math.round(Math.abs(percent))}% ${percent < 0 ? "less" : "more"} than in a normal ${month} week.`,
     );
   }
   return sentences;
