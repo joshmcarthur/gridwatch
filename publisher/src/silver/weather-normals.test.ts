@@ -301,12 +301,14 @@ test("files for different UTC ranges are joined, a newer record for one URL repl
   ]);
 });
 
-const invalidCases: Array<[string, () => Promise<void>]> = [
+/** Each case sets up bronze and names the text of the error that must say why. */
+const invalidCases: Array<[string, () => Promise<void>, string]> = [
   [
     "a chunk is absent, so a point-day lacks hours",
     async () => {
       await archive(response("2020-06-29", "2020-06-30"));
     },
+    "lack hours",
   ],
   [
     "the same hour is in two files",
@@ -314,6 +316,7 @@ const invalidCases: Array<[string, () => Promise<void>]> = [
       await archive(response("2020-06-29", "2020-07-01"));
       await archive(response("2020-07-01", "2020-07-01"));
     },
+    "repeated times for a point",
   ],
   [
     "a value in the period is null",
@@ -324,6 +327,7 @@ const invalidCases: Array<[string, () => Promise<void>]> = [
         ),
       );
     },
+    "have a null value",
   ],
   [
     "a point has two cells across files",
@@ -333,23 +337,38 @@ const invalidCases: Array<[string, () => Promise<void>]> = [
       (other[2] as Place).latitude = -43.25;
       await archive(other);
     },
+    "christchurch has more than one cell or elevation",
   ],
   [
     "a file has eight objects",
     async () => {
       await archive(response("2020-06-29", "2020-07-01").slice(0, 8));
     },
+    "expected 9 objects",
   ],
 ];
 test.each(invalidCases)(
-  "%s: invalid, and nothing is written",
-  async (_name, setup) => {
+  "%s: invalid, with its own error, and nothing is written",
+  async (_name, setup, message) => {
     await setup();
     const result = await publish(TWO_DAYS);
     expect(result.status).toBe("invalid");
+    if (result.status === "invalid")
+      expect(result.errors.join("; ")).toContain(message);
     expect(existsSync(partitionPath())).toBe(false);
   },
 );
+
+test("with several files, an error names the bronze folder and file of the bad one", async () => {
+  await archive(response("2020-06-29", "2020-06-30"));
+  const bad = await archive(response("2020-07-01", "2020-07-01").slice(0, 8));
+  const result = await publish(TWO_DAYS);
+  expect(result.status).toBe("invalid");
+  if (result.status === "invalid")
+    expect(result.errors).toEqual([
+      `${bad}/archive: expected 9 objects with location indexes 0 to 8 once each, got 8 objects and 8 distinct indexes`,
+    ]);
+});
 
 test("a snapshot with no bronze file is missing", async () => {
   expect(await publish(TWO_DAYS)).toEqual({

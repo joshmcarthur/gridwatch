@@ -1,4 +1,4 @@
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { type DuckDBConnection, DuckDBInstance } from "@duckdb/node-api";
 import { periodsInTradingDate, periodToUtc } from "../trading-time.ts";
 import { WEATHER_POINTS } from "../weather-points.ts";
@@ -28,7 +28,7 @@ const VARIABLES = Object.keys(UNITS);
  * value is finite (a null is allowed). It returns the problems found. `source` exists only
  * when there are none. The connection must have `TimeZone` set to UTC. The hourly and the
  * normals publishers share it, so both apply the same checks. With more than one file, each
- * problem of a file starts with the file name.
+ * problem of a file starts with the name of its bronze folder and file (`<sha256>/archive`).
  */
 export async function loadWeatherResponses(
   connection: DuckDBConnection,
@@ -101,7 +101,11 @@ export async function loadWeatherResponses(
         `${f("bad_lengths")} objects have hourly arrays of different lengths`,
       );
     errors.push(
-      ...found.map((m) => (paths.length > 1 ? `${basename(path)}: ${m}` : m)),
+      ...found.map((m) =>
+        paths.length > 1
+          ? `${basename(dirname(path))}/${basename(path)}: ${m}`
+          : m,
+      ),
     );
   }
   if (errors.length > 0) return errors;

@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -11,7 +11,11 @@ import {
 } from "../../../publisher/src/weather-points.ts";
 import { readManifest } from "../archive.ts";
 import { weatherUrl } from "./weather-hourly.ts";
-import { collectWeatherNormals, DATASET } from "./weather-normals.ts";
+import {
+  collectWeatherNormals,
+  DATASET,
+  weatherNormalsRanges,
+} from "./weather-normals.ts";
 
 let server: Server;
 let baseUrl: string;
@@ -88,10 +92,11 @@ test("every record lists only the snapshot date, a second run makes no request, 
   expect(seen).toEqual([]);
 });
 
-test("the nine points and the snapshot date change together: a point change needs a new WEATHER_POINTS_DATE", () => {
-  // If this fails, you changed a point. Change WEATHER_POINTS_DATE to the date the new list
-  // takes effect, then update this list (ADR-0034). Without a new date, one snapshot would
-  // hold the files of two point lists and be invalid on every cycle.
+test("the request and the snapshot date change together: a change to a point or to the request needs a new WEATHER_POINTS_DATE", () => {
+  // If this fails, you changed a point or the request (variables, model, time zone, host).
+  // Change WEATHER_POINTS_DATE to the date the change takes effect, then update this list.
+  // Without a new date, one snapshot would hold the files of two requests and be invalid on
+  // every cycle.
   expect([
     WEATHER_POINTS_DATE,
     ...WEATHER_POINTS.map((p) => `${p.id} ${p.latitude} ${p.longitude}`),
@@ -107,4 +112,28 @@ test("the nine points and the snapshot date change together: a point change need
     "taupo -38.95 176",
     "waikato -37.55 175.45",
   ]);
+  // The first of the 30 URLs: the other 29 differ only in their dates.
+  expect(
+    weatherUrl(weatherNormalsRanges()[0] as { from: string; to: string }),
+  ).toBe(
+    "https://archive-api.open-meteo.com/v1/archive?latitude=-36.85,-41.29,-43.53,-40.33,-41.26,-46.1,-43.8,-38.95,-37.55&longitude=174.76,174.78,172.64,175.8,174.62,169.05,170.05,176,175.45&start_date=1990-12-31&end_date=1991-12-31&hourly=temperature_2m,wind_speed_100m,precipitation,shortwave_radiation&models=era5&timezone=GMT",
+  );
+});
+
+test("a manifest that holds the URLs for another snapshot date does not skip the calls", async () => {
+  await collectWeatherNormals({ bronzeDir, baseUrl });
+  // The same files, now listed under an older date only.
+  const manifest = join(bronzeDir, "manifest.jsonl");
+  const lines = (await readFile(manifest, "utf8"))
+    .split("\n")
+    .filter((l) => l.trim() !== "")
+    .map((l) => ({ ...JSON.parse(l), trading_dates: ["2020-01-01"] }));
+  await writeFile(
+    manifest,
+    `${lines.map((l) => JSON.stringify(l)).join("\n")}\n`,
+  );
+  seen = [];
+  const result = await collectWeatherNormals({ bronzeDir, baseUrl });
+  expect(seen).toHaveLength(30);
+  expect(result.records).toHaveLength(30);
 });

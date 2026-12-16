@@ -37,30 +37,31 @@ interface ManifestLine {
   trading_dates: string[];
 }
 
-/**
- * The newest bronze version that covers `date`, or undefined. The manifest is append-only,
- * so the last matching line is the newest. The field names are a contract with the
- * collector (ADR-0004).
- */
-export async function findBronze(
+/** The manifest lines of one dataset, oldest first. Empty when there is no manifest. */
+async function readManifestLines(
   bronzeDir: string,
   dataset: string,
-  date: string,
-): Promise<BronzeFile | undefined> {
+): Promise<ManifestLine[]> {
   let text: string;
   try {
     text = await readFile(join(bronzeDir, "manifest.jsonl"), "utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw error;
   }
-  const lines = text
+  return text
     .split("\n")
     .filter((line) => line.trim() !== "")
     .map((line) => JSON.parse(line) as ManifestLine)
     .filter((line) => line.dataset === dataset);
-  const latest = lines.findLast((line) => line.trading_dates.includes(date));
-  if (!latest) return undefined;
+}
+
+/** The bronze file of a manifest line. `retrievedAt` is from the first line that stored its bytes. */
+function toBronzeFile(
+  bronzeDir: string,
+  lines: ManifestLine[],
+  latest: ManifestLine,
+): BronzeFile {
   const stored = lines.find(
     (line) => line.sha256 === latest.sha256 && line.retrieved_at,
   );
@@ -73,6 +74,21 @@ export async function findBronze(
 }
 
 /**
+ * The newest bronze version that covers `date`, or undefined. The manifest is append-only,
+ * so the last matching line is the newest. The field names are a contract with the
+ * collector (ADR-0004).
+ */
+export async function findBronze(
+  bronzeDir: string,
+  dataset: string,
+  date: string,
+): Promise<BronzeFile | undefined> {
+  const lines = await readManifestLines(bronzeDir, dataset);
+  const latest = lines.findLast((line) => line.trading_dates.includes(date));
+  return latest ? toBronzeFile(bronzeDir, lines, latest) : undefined;
+}
+
+/**
  * The newest bronze version of each file that covers `date`: for each `source_url` among the
  * lines that list the date, the last line. A snapshot with many files (weather normals) has one
  * entry for each URL. Sorted by path. Empty when no line lists the date.
@@ -82,33 +98,12 @@ export async function findBronzeFiles(
   dataset: string,
   date: string,
 ): Promise<BronzeFile[]> {
-  let text: string;
-  try {
-    text = await readFile(join(bronzeDir, "manifest.jsonl"), "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-    throw error;
-  }
-  const lines = text
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line) => JSON.parse(line) as ManifestLine)
-    .filter((line) => line.dataset === dataset);
+  const lines = await readManifestLines(bronzeDir, dataset);
   const newest = new Map<string, ManifestLine>();
   for (const line of lines)
     if (line.trading_dates.includes(date)) newest.set(line.source_url, line);
   return [...newest.values()]
-    .map((latest) => {
-      const stored = lines.find(
-        (line) => line.sha256 === latest.sha256 && line.retrieved_at,
-      );
-      return {
-        path: join(bronzeDir, latest.path),
-        fileName: basename(latest.path),
-        sha256: latest.sha256,
-        retrievedAt: stored?.retrieved_at ?? null,
-      };
-    })
+    .map((latest) => toBronzeFile(bronzeDir, lines, latest))
     .sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 

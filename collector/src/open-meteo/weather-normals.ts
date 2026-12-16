@@ -19,7 +19,7 @@ export interface CollectResult {
   records: ManifestRecord[];
   /** Always empty: the source has no list of dates. */
   missing: string[];
-  /** One entry for each chunk that failed, labelled by its request dates. The run continues. */
+  /** One entry for each chunk that failed, labelled by the NZ dates passed to `weatherUrl`. The run continues. */
   failed: Array<{ date: string; error: string }>;
 }
 
