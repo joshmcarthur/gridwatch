@@ -5,6 +5,7 @@ import { collectDispatchEnergyPrices } from "./electricity-authority/dispatch-en
 import { collectDispatchReservePrices } from "./electricity-authority/dispatch-reserve-prices.ts";
 import { collectGenerationFleet } from "./electricity-authority/generation-fleet.ts";
 import { collectGenerationMd } from "./electricity-authority/generation-md.ts";
+import { collectHedgeDisclosures } from "./electricity-authority/hedge-disclosures.ts";
 import { collectHvdcFlows } from "./electricity-authority/hvdc-flows.ts";
 import { collectNetworkSupplyPoints } from "./electricity-authority/network-supply-points.ts";
 import { collectNodalPricesAndVolumes } from "./electricity-authority/nodal-prices-and-volumes.ts";
@@ -191,6 +192,16 @@ export const datasets: CollectorDataset[] = [
     defaultRanges: (_held, to) => [{ from: to, to }],
     collect: async ({ today, ...context }) => ({
       records: [await collectGenerationFleet({ ...context, date: today })],
+      notListed: 0,
+      failed: [],
+    }),
+  },
+  {
+    // One file, overwritten in place. It ignores the range and is labelled with the run date.
+    id: "hedge_disclosures",
+    defaultRanges: (_held, to) => [{ from: to, to }],
+    collect: async ({ today, ...context }) => ({
+      records: [await collectHedgeDisclosures({ ...context, date: today })],
       notListed: 0,
       failed: [],
     }),

@@ -77,6 +77,10 @@ beforeEach(async () => {
       `${EA}/Generation/GenerationFleet/Existing/DispatchedGenerationPlant.csv`,
       "fleet",
     ],
+    [
+      "Datasets/Forward markets/Hedge arrangement disclosures/Hedge-disclosures.csv",
+      "hedge",
+    ],
   ]);
 });
 afterEach(() => rm(bronzeDir, { recursive: true, force: true }));
@@ -110,6 +114,7 @@ test("the first run collects every dataset and a second run stores nothing new",
   expect(byId(first, "generation_md").new).toBe(1);
   expect(byId(first, "network_supply_points").new).toBe(1);
   expect(byId(first, "generation_fleet").new).toBe(1);
+  expect(byId(first, "hedge_disclosures").new).toBe(1);
   const filesAfterFirst = await bronzeFiles();
 
   const second = await run();
@@ -121,7 +126,7 @@ test("the first run collects every dataset and a second run stores nothing new",
   expect(byId(second, "dispatch_energy_prices").unchanged).toBe(3);
   expect(await bronzeFiles()).toEqual(filesAfterFirst);
   const records = await readManifest(bronzeDir);
-  expect(records.filter((r) => r.status === "new")).toHaveLength(7);
+  expect(records.filter((r) => r.status === "new")).toHaveLength(8);
 });
 
 test("a rewritten source file is stored as a changed version", async () => {
@@ -204,6 +209,9 @@ test("default range, first run: 12 months before the injected run date", async (
     { from: "2027-02-01", to: "2028-02-28" },
   ]);
   expect(seen.generation_fleet).toEqual([
+    { from: "2028-02-28", to: "2028-02-28" },
+  ]);
+  expect(seen.hedge_disclosures).toEqual([
     { from: "2028-02-28", to: "2028-02-28" },
   ]);
 });

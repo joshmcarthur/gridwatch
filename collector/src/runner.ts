@@ -100,7 +100,8 @@ export const USAGE = `Usage: collector [--from YYYY-MM-DD --to YYYY-MM-DD] [--da
 
 With no range, each dataset collects since its last run plus a trailing window. The first run
 of a dataset backfills 12 months. With --from and --to, every selected dataset collects that
-range (--to alone is not allowed; --from alone ends yesterday). The fleet file ignores the range.
+range (--to alone is not allowed; --from alone ends yesterday).
+The fleet and hedge disclosure files ignore the range.
 Datasets: ${datasets.map((d) => d.id).join(", ")}`;
 
 /** Parse the command line. Throws a RangeError or TypeError for bad input. */
