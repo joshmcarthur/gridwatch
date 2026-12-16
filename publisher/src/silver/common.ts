@@ -30,6 +30,7 @@ export interface BronzeFile {
 
 interface ManifestLine {
   dataset: string;
+  source_url: string;
   retrieved_at?: string;
   sha256: string;
   path: string;
@@ -69,6 +70,46 @@ export async function findBronze(
     sha256: latest.sha256,
     retrievedAt: stored?.retrieved_at ?? null,
   };
+}
+
+/**
+ * The newest bronze version of each file that covers `date`: for each `source_url` among the
+ * lines that list the date, the last line. A snapshot with many files (weather normals) has one
+ * entry for each URL. Sorted by path. Empty when no line lists the date.
+ */
+export async function findBronzeFiles(
+  bronzeDir: string,
+  dataset: string,
+  date: string,
+): Promise<BronzeFile[]> {
+  let text: string;
+  try {
+    text = await readFile(join(bronzeDir, "manifest.jsonl"), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+  const lines = text
+    .split("\n")
+    .filter((line) => line.trim() !== "")
+    .map((line) => JSON.parse(line) as ManifestLine)
+    .filter((line) => line.dataset === dataset);
+  const newest = new Map<string, ManifestLine>();
+  for (const line of lines)
+    if (line.trading_dates.includes(date)) newest.set(line.source_url, line);
+  return [...newest.values()]
+    .map((latest) => {
+      const stored = lines.find(
+        (line) => line.sha256 === latest.sha256 && line.retrieved_at,
+      );
+      return {
+        path: join(bronzeDir, latest.path),
+        fileName: basename(latest.path),
+        sha256: latest.sha256,
+        retrievedAt: stored?.retrieved_at ?? null,
+      };
+    })
+    .sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
 /**

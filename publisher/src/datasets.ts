@@ -35,6 +35,7 @@ import { publishHvdcFlows } from "./silver/hvdc-flows.ts";
 import { publishNetworkSupplyPoints } from "./silver/network-supply-points.ts";
 import { publishNodalPricesAndVolumes } from "./silver/nodal-prices-and-volumes.ts";
 import { publishWeatherHourly } from "./silver/weather-hourly.ts";
+import { publishWeatherNormals } from "./silver/weather-normals.ts";
 
 export interface PublisherDataset {
   /** The dataset ID. It is the same in the manifest, the bronze folder and the silver folder. */
@@ -141,6 +142,11 @@ export const datasets: PublisherDataset[] = [
     id: "hedge_disclosures",
     partitionKey: "snapshot_date",
     publish: publishHedgeDisclosures,
+  },
+  {
+    id: "weather_normals",
+    partitionKey: "snapshot_date",
+    publish: publishWeatherNormals,
   },
   // Last: it reads the silver of the datasets above (ADR-0008).
   {
