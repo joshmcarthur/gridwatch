@@ -255,7 +255,7 @@ export function agreedPriceSummary(
     low === high
       ? `was ${centsPerKwh(low.p50 as number)} per kWh in ${low.label}`
       : `ranged from ${centsPerKwh(low.p50 as number)} (${low.label}) to ${centsPerKwh(high.p50 as number)} (${high.label}) per kWh`;
-  return `From ${rangeLabel(chart)}, the middle deal for the ${panel.region} ${middle}. The daily average at ${place(panel)} was lower than nine in ten deals on ${count(below)} of ${daysOf(total)} and higher on ${count(above)}.`;
+  return `From ${rangeLabel(chart)}, the average deal for the ${panel.region} ${middle}. The daily average at ${place(panel)} was lower than nine in ten deals on ${count(below)} of ${daysOf(total)} and higher on ${count(above)}.`;
 }
 
 /** One sentence from the data, with no reason given. Null when no panel has a month with a band. */
@@ -287,10 +287,10 @@ function hoverTitle(month: AgreedMonth): string {
     month.meanOfMeans === null
       ? ""
       : ` · daily prices averaged ${centsPerKwh(month.meanOfMeans)}`;
-  return `${month.label} · middle deal ${centsPerKwh(month.p50 as number)} ($${wholeMoney.format(month.p50 as number)}/MWh) · most deals ${centsPerKwh(month.p10 as number)} to ${centsPerKwh(month.p90 as number)}${average}`;
+  return `${month.label} · average deal ${centsPerKwh(month.p50 as number)} ($${wholeMoney.format(month.p50 as number)}/MWh) · most deals ${centsPerKwh(month.p10 as number)} to ${centsPerKwh(month.p90 as number)}${average}`;
 }
 
-/** Month bands and middle deals under a thin line of daily averages. Plot runs at build time. */
+/** Month bands and average deals under a thin line of daily averages. Plot runs at build time. */
 export function agreedPriceChartSvg(
   chart: AgreedPriceChart,
   panel: AgreedPanel,
@@ -396,7 +396,7 @@ export function agreedPriceTable(chart: AgreedPriceChart): {
     headers: [
       "Month",
       "Most deals from ($/MWh)",
-      "Middle deal ($/MWh)",
+      "Average deal ($/MWh)",
       "Most deals to ($/MWh)",
       "Average price ($/MWh)",
       "Highest day ($/MWh)",

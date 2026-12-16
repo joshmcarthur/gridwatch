@@ -199,7 +199,7 @@ describe("on the fixtures", () => {
     expect(svg).toContain('id="agreed-price-ni-summary"');
     expect(svg).toContain("Upper North Island, price at Ōtāhuhu");
     expect(svg).toContain(
-      "July 2026 · middle deal 14c ($139/MWh) · most deals 8.9c to 19c",
+      "July 2026 · average deal 14c ($139/MWh) · most deals 8.9c to 19c",
     );
     const si = agreedPriceChartSvg(chart, panelOf(chart, "SI"));
     expect(si).toContain("Lower South Island, price at Benmore");
@@ -208,7 +208,7 @@ describe("on the fixtures", () => {
   test("the summary and caption count days from the data", () => {
     const chart = fixtureChart();
     expect(agreedPriceSummary(chart, panelOf(chart, "NI"))).toBe(
-      "From July 2026 to October 2026, the middle deal for the Upper North Island ranged from 7.2c (September 2026) to 14c (July 2026) per kWh. The daily average at Ōtāhuhu was lower than nine in ten deals on 1 of 3 days and higher on 1.",
+      "From July 2026 to October 2026, the average deal for the Upper North Island ranged from 7.2c (September 2026) to 14c (July 2026) per kWh. The daily average at Ōtāhuhu was lower than nine in ten deals on 1 of 3 days and higher on 1.",
     );
     const caption = agreedPriceCaption(chart);
     expect(caption).toContain(
