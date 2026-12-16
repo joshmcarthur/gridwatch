@@ -273,6 +273,14 @@ The 840 `Deleted` rows are still in the file. Silver keeps them, and gold decide
 - Zone and island are blank on 4,417 rows, including 679 `CfD` rows, so a count by island does not cover every row.
 - Some text fields contain quoted commas (the long option descriptions). Read the file with a CSV reader, not with `awk -F,`.
 
+**Gold use ([ADR-0034](adr/0034-gold-hedge-prices.md)).** Gold gives an agreed contract price for each island and month. These facts shaped it.
+
+- Two prices. On flat CfDs where both are set, the time-weighted and load-weighted prices differ on 24 of 28,946 rows. Every flat CfD row traded after 2024-10-24 that has a price has a time-weighted one. Before then, only 82 of 10,205 do. Gold uses the time-weighted one, which matches the day's mean in `price_daily_summary`.
+- Far more trades from November 2024. Before then it holds about 40 to 450 trades a month (median about 165). From then on it holds about 950 to 1,700 a month. The file does not say why.
+- Lead times differ by contract shape. For the trades that fit the 13 months in the ADR table (made before the month began), quarterly trades were made a median 205 days before the month and monthly trades 69 days (monthly means the contract starts on the first day of the month and ends on its last). Old trades carry old prices, so gold counts only trades made in the 90 days before the month began.
+- 13% of flat `UNI` and `LSI` CfD rows since 2025 share trade date, period, zone, price and MWh with another row (1,693 groups). The file does not say whether they are two sides of one deal or separate deals. Gold does not remove them.
+- Results on real data (367 priced days, 2025-11-20 to 2026-11-21): 209 to 294 trades in each island-month, 165,917 to 274,310 MWh. The ADR lists every month.
+
 **Licence.** CC BY 4.0, as in section 5. The parties are not named, and the Authority removes commercially sensitive data.
 
 ## 4. Backfill start dates and sizes

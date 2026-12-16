@@ -12,9 +12,9 @@ Hedge contracts fix a price ahead of time. The Authority's disclosure file lists
 The file gives no ready answer. These facts decide the rules (measured on the 16 December 2026 snapshot, 63,732 rows):
 
 - **Many shapes.** A flat contract for differences (CfD) can cover a day, a month, a quarter, a year or longer. Since mid-2024, 12,742 flat live CfD rows are monthly and 16,229 are for a calendar quarter. Calendar-year rows number 53, and other shapes 268.
-- **Lead times differ.** Quarterly trades were made a median 220 days before the month (p90: 488 days). Monthly trades: median 71 days (p90: 141). The price depends on when the trade was made. For NI September 2026, trades made 0 to 3 months before had a P50 of $72/MWh. Trades made 12 to 18 months before had about $245.
-- **The file thickens in November 2024.** Before then it holds about 100 to 200 trades a month. From then on it holds over 1,000 a month. The file does not say why.
-- **Two prices.** On flat CfDs where both prices are set, the time-weighted and load-weighted prices differ on 24 of 28,946 rows. Every flat CfD row that has a load-weighted price and no time-weighted one was traded on or before 2024-10-24.
+- **Lead times differ.** For the trades that fit the 13 months in the table (monthly or calendar-quarter, made before the month began, no time limit), quarterly trades were made a median 205 days before the month (p90: 451 days). Monthly trades (start on the first day of the month, end on its last): median 69 days (p90: 137). The price depends on when the trade was made. For NI September 2026, trades made 0 to 3 months before had a P50 of $72/MWh. Trades made 12 to 18 months before had about $245.
+- **Far more trades from November 2024.** Before then it holds about 40 to 450 trades a month (median about 165). From then on it holds about 950 to 1,700 a month. The file does not say why.
+- **Two prices.** On flat CfDs where both prices are set, the time-weighted and load-weighted prices differ on 24 of 28,946 rows. Before 2024-10-25, only 82 of 10,205 flat CfD rows have a time-weighted price. Every flat CfD row traded after that date that has a price has a time-weighted one.
 - **Two quantities.** `submitted_megawatt_hours` is the total for the whole contract and repeats on every component. All 29 multi-component CfDs repeat it. Example: contract `1686515` has submitted 18 and calculated 9 on each of its two components.
 - **Possible duplicates.** 13% of flat UNI and LSI CfD rows since 2025 share trade date, period, zone, price and MWh with another row (1,693 groups). The file does not say whether these are two sides of one deal or separate deals.
 - **Zones match the nodes.** In silver NSP, `OTA` sites are in zone `UNI` and `BEN` is in `LSI`. Every `UNI` row has island NI and every `LSI` row has island SI.
@@ -62,7 +62,7 @@ Trades made after the month began are not counted. They are not agreed in advanc
 
 - P10, P50 and P90 are `quantile_cont` over trades, one vote each. It is the method of `price_distribution` (ADR-0012): linear interpolation between ranks. One large trade cannot move the result. A weighted percentile on MWh moves the P50 by about $2 at the median, and by $14 at most (NI August 2026).
 - With fewer than 30 trades (`MIN_TRADES`), the three percentiles are null and `enough_trades` is false. With 30 trades, P10 and P90 each rest on about three trades at each end. "Missing" is never a number. This follows `baseline_ready` in `gold/observation.ts`.
-- All 26 island-months in this backfill have enough trades. The limit matters for older history: under the 90-day rule, the median island-month from 2010 to 2024 has 0 to 17 trades, so almost all would be missing.
+- All 26 island-months in this backfill have enough trades. The limit and the price rule matter for older history. Before 2024-10-25, only 82 of 10,205 flat CfD rows have a time-weighted price. So every island-month before December 2024 has fewer than 30 trades (at most 10) and is missing. December 2024 is the first month with enough (68 for SI, 75 for NI).
 
 ### MWh
 
@@ -98,8 +98,8 @@ December 2026 has no row yet. The prices end on 2026-11-21. It gets a row on the
 
 - **A month's value can change within the month.** Later snapshots add late disclosures and deletions. This is the point-in-time rule of ADR-0006.
 - **A row where `snapshot_date` is after `trading_date` shows what was disclosed later.** It is not what a reader could see on that day. Every row in the current backfill is like this. Later disclosures and deletions within the window are included.
-- **Possible duplicate trades are not removed.** The file does not say if they are one deal. Removing them would move the P50 by at most $3/MWh. This is an open risk.
-- **Rows before 2025 are mostly missing.** The file is thin before November 2024.
-- **A quarterly price averages three months.** It blurs the seasons. Monthly contracts alone would still give 99 to 159 trades per island-month, but the P50 would move by up to $15/MWh (NI January 2026: 105 instead of 120). The issue proposed both shapes.
+- **Possible duplicate trades are not removed.** The file does not say if they are one deal. Removing exact repeats (same trade date, effective dates, zone, price and calculated MWh) would move the P50 by up to $8/MWh (SI August 2026: 82 instead of 90). This is an open risk.
+- **Months before December 2024 are missing.** Older rows have only a load-weighted price (rule 2).
+- **A quarterly price averages three months.** It blurs the seasons. Monthly contracts alone would still give 109 to 159 trades per island-month, but the P50 would move by up to $23/MWh (SI March 2026: 121 instead of 99). The issue proposed both shapes.
 - **The site export does not change.** [#268](https://github.com/joshmcarthur/gridwatch/issues/268) and [#269](https://github.com/joshmcarthur/gridwatch/issues/269) add the day field and the chart. A 12-month chart can read the row of the latest priced day of each month.
 - **A new gold input type.** `GoldInput` can read the newest silver snapshot on or before a date (ADR-0011 amendment). The evidence builder uses the same helper.
