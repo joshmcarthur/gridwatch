@@ -309,7 +309,7 @@ test("entity mappings build last, settle, and rebuild when an input partition ch
     );
 
   const first = await run();
-  expect(first.map((x) => x.id).slice(-14)).toEqual([
+  expect(first.map((x) => x.id).slice(-15)).toEqual([
     "gold_prices",
     "gold_reserves",
     "gold_hvdc",
@@ -323,6 +323,7 @@ test("entity mappings build last, settle, and rebuild when an input partition ch
     "gold_demand_deviation",
     "gold_episodes",
     "gold_episode_ranking",
+    "gold_hedge_prices",
     "site_days",
   ]);
   expect(entity(first)).toMatchObject({
