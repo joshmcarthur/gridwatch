@@ -9,6 +9,10 @@ import { collectHedgeDisclosures } from "./electricity-authority/hedge-disclosur
 import { collectHvdcFlows } from "./electricity-authority/hvdc-flows.ts";
 import { collectNetworkSupplyPoints } from "./electricity-authority/network-supply-points.ts";
 import { collectNodalPricesAndVolumes } from "./electricity-authority/nodal-prices-and-volumes.ts";
+import {
+  collectWeatherHourly,
+  WEATHER_TRAILING_DAYS,
+} from "./open-meteo/weather-hourly.ts";
 
 /** The default backfill reaches this many months before the run date (owner decision on #13). */
 export const BACKFILL_MONTHS = 12;
@@ -89,10 +93,15 @@ function toRanges(dates: string[]): DateRange[] {
  * A date the source never published costs one folder listing, because unlisted dates are
  * counted and not fetched.
  */
-function dailyRanges(held: ReadonlySet<string>, to: string, today: string) {
+function dailyRanges(
+  held: ReadonlySet<string>,
+  to: string,
+  today: string,
+  trailingDays = TRAILING_DAYS,
+) {
   const wanted = eachDate(backfillStart(today), to).filter((d) => !held.has(d));
   const trailingStart = Temporal.PlainDate.from(to)
-    .subtract({ days: TRAILING_DAYS - 1 })
+    .subtract({ days: trailingDays - 1 })
     .toString();
   wanted.push(...eachDate(trailingStart, to));
   return toRanges(wanted);
@@ -185,6 +194,13 @@ export const datasets: CollectorDataset[] = [
     id: "network_supply_points",
     defaultRanges: dailyRanges,
     collect: (context) => collectNetworkSupplyPoints(context).then(outcome),
+  },
+  {
+    // ERA5 arrives about 6 days late, so it re-reads 14 days (ADR-0033).
+    id: "weather_hourly",
+    defaultRanges: (held, to, today) =>
+      dailyRanges(held, to, today, WEATHER_TRAILING_DAYS),
+    collect: (context) => collectWeatherHourly(context).then(outcome),
   },
   {
     // One current file with no dates. It ignores the range and is labelled with the run date.

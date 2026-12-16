@@ -319,6 +319,8 @@ Website content, including these datasets, is licensed under Creative Commons At
 
 **Map coastline (LINZ, [#49](https://github.com/joshmcarthur/gridwatch/issues/49)).** The nodal price map uses a simplified coastline of the North Island, South Island and Rakiura / Stewart Island, committed as `site/src/data/nz-coastline.json`. Source family: [NZ Coastlines and Islands Polygons (Topo 1:250k)](https://data.linz.govt.nz/layer/51559-nz-coastlines-and-islands-polygons-topo-1250k/), LINZ Data Service layer 51559, mean high water, [CC BY 4.0](https://www.linz.govt.nz/products-services/data/licensing-and-using-data/attributing-linz-data). Required credit on the map page and Terms: "Contains data sourced from the LINZ Data Service licensed for reuse under CC BY 4.0". The committed file is clipped (mainland + Stewart Island; no Chatham or subantarctic islands), interiors dropped, and simplified for a national SVG. No tile server.
 
+**Weather (Open-Meteo and Copernicus, [#271](https://github.com/joshmcarthur/gridwatch/issues/271)).** Hourly weather comes from the [Open-Meteo historical API](https://open-meteo.com/en/docs/historical-weather-api) with `models=era5`. Open-Meteo licenses its data under [CC BY 4.0](https://open-meteo.com/en/licence). Required credit, with a link, on every page that shows weather: "Weather data by Open-Meteo.com". The free tier is for non-commercial use only: no ads and no subscriptions ([terms](https://open-meteo.com/en/terms)). The underlying data is ERA5, which the Copernicus Climate Change Service (C3S) produces for ECMWF under a CC BY licence. Required credit: "Contains modified Copernicus Climate Change Service information 2026" (use the year of the data). See [ADR-0033](adr/0033-weather-era5-open-meteo.md) and [section 12](#12-historical-weather).
+
 ## 6. Surprises that change the plan
 
 1. EMI is being decommissioned; build on the blob container and record the new hub URLs. Affects #5, #6-#12, #15.
@@ -672,17 +674,19 @@ Research spike. Checked on 16 December 2026 (NZ time). No code. **Measured** mea
 
 Each point answers one grid question. Coordinates are my approximate picks; the cell is **measured** (returned by a 9-point `era5` call, July 2026).
 
-| Point | Question | ERA5 cell (lat, lon, elev) | Tie to the entity model |
+| Point | Question | ERA5 cell (lat, lon) and returned elevation | Tie to the entity model |
 |---|---|---|---|
 | Auckland | Temperature → demand | −36.75, 174.75, 35 m | Island `NI` (`grid_load_day`) |
 | Wellington | Temperature → demand | −41.25, 175.0, 3 m | Island `NI` |
 | Christchurch | Temperature → demand; solar | −43.5, 172.5, 11 m | Island `SI`; Kōwhai Park Solar `ISL0661` (150 MW) |
-| Manawatū | Wind → wind output | −40.25, 175.75, 309 m | Tararua `TWC2201`/`LTN0331`/`BPE0331`, Te Rere Hau `TWC2201`, Turitea `LTN2201`, Te Āpiti `WDV1101`: about 527 MW |
+| Manawatū | Wind → wind output | −40.25, 175.75, 399 m | Tararua `TWC2201`/`LTN0331`/`BPE0331`, Te Rere Hau `TWC2201`, Turitea `LTN2201`, Te Āpiti `WDV1101`: about 527 MW |
 | Mākara | Wind → wind output | −41.25, 174.5, 0 m | West Wind `WWD1102`/`WWD1103`, Mill Creek `WIL0331`: 220 MW |
-| Southland | Wind → wind output | −46.0, 169.0, 184 m | Kaiwera Downs `KIW2201`/`GOR0331`, White Hill `NMA0331`: 256 MW |
-| Pukaki / Aoraki | Rain → South Island hydro inflow | −43.75, 170.0, 831 m | HMD `PKI` (section 9.1) |
-| Taupō | Rain → Waikato hydro inflow | −39.0, 176.0, 356 m | HMD `TPO` |
-| Waikato | Solar irradiance | −37.5, 175.5, 38 m | Tauhei Solar `WHU1101` (147 MW) |
+| Southland | Wind → wind output | −46.0, 169.0, 92 m | Kaiwera Downs `KIW2201`/`GOR0331`, White Hill `NMA0331`: 256 MW |
+| Pukaki / Aoraki | Rain → South Island hydro inflow | −43.75, 170.0, 2076 m | HMD `PKI` (section 9.1) |
+| Taupō | Rain → Waikato hydro inflow | −39.0, 176.0, 659 m | HMD `TPO` |
+| Waikato | Solar irradiance | −37.5, 175.5, 163 m | Tauhei Solar `WHU1101` (147 MW) |
+
+**Elevation correction (16 Dec 2026, #271).** The elevation in the first version of this table was wrong at five points (Manawatū 309 m, Southland 184 m, Pukaki 831 m, Taupō 356 m, Waikato 38 m). The returned `elevation` is Open-Meteo's 90 m terrain height at the **requested** point, not the height of the cell. Open-Meteo uses it to choose the cell and to adjust temperature. The cells above are unchanged. The requested coordinates are in `publisher/src/weather-points.ts`. The collector does not send `elevation=nan`: it moves Christchurch to another cell and gives 4.97 °C on 26 Jul 2026, which breaks the check in 12.6.
 
 MW figures are fleet `NameplateMegawatts` (`generation_fleet` bronze, measured). Demand points tie to the island, not a POC: `grid_load_day` is by island, so a city temperature sits next to an island load.
 
@@ -693,6 +697,8 @@ MW figures are fleet `NameplateMegawatts` (`generation_fleet` bronze, measured).
 ERA5 is **hourly**. Temperature and wind are values at the hour. Precipitation and radiation are totals or means over the preceding hour (Open-Meteo convention). Each UTC hour covers two trading periods. Keep the hourly series. Join to periods on the UTC hour. Do not interpolate (brief §5 "multiple time resolutions"; section 9.4).
 
 An NZ trading day is 23, 24 or 25 UTC hours. Day values (mean temperature, mean wind, rain sum) come from those hours. **Measured:** Wellington, NZ day 26 Jul 2026 = UTC 25 Jul 12:00 to 26 Jul 11:00, 24 hours, mean 7.3 °C. The UTC-day `daily` mean for 26 Jul was 6.5 °C. Do not use Open-Meteo's `daily` aggregates for NZ days.
+
+**Hour labels (#271).** Silver labels each hour by its start ([ADR-0033](adr/0033-weather-era5-open-meteo.md)), so an hour counts on the NZ date of its start. The figures in 12.4 and 12.6 group hours by the source time, which is the end of the hour. Under the silver rule, Christchurch on 26 Jul 2026 averages 2.57 °C, against 2.65 °C by end time. Both support "2.6 °C". Gold day means can move by about 0.1 °C against these figures.
 
 ### 12.5 Cost
 

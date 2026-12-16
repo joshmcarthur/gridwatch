@@ -34,6 +34,7 @@ import { publishHedgeDisclosures } from "./silver/hedge-disclosures.ts";
 import { publishHvdcFlows } from "./silver/hvdc-flows.ts";
 import { publishNetworkSupplyPoints } from "./silver/network-supply-points.ts";
 import { publishNodalPricesAndVolumes } from "./silver/nodal-prices-and-volumes.ts";
+import { publishWeatherHourly } from "./silver/weather-hourly.ts";
 
 export interface PublisherDataset {
   /** The dataset ID. It is the same in the manifest, the bronze folder and the silver folder. */
@@ -119,6 +120,12 @@ export const datasets: PublisherDataset[] = [
     partitionKey: "trading_date",
     countsTradingPeriods: true,
     publish: publishHvdcFlows,
+  },
+  {
+    // No countsTradingPeriods: silver has no trading_period column (ADR-0033).
+    id: "weather_hourly",
+    partitionKey: "trading_date",
+    publish: publishWeatherHourly,
   },
   {
     id: "network_supply_points",
