@@ -255,6 +255,81 @@ export interface ReservesSection extends SectionBase {
   classes: ReservesClassDay[];
 }
 
+/**
+ * A temperature point and its normal for the month (gold `weather_by_point_day`). Numbers are
+ * null when gold has none. A row with `inputs_complete` true has every number: "missing" is
+ * never a number.
+ */
+export interface WeatherTemperature {
+  point_id: string;
+  name: string;
+  island: Island;
+  celsius: number | null;
+  normal_celsius: number | null;
+  /** Degrees Celsius. Negative is colder than the normal. */
+  difference_celsius: number | null;
+  inputs_complete: boolean;
+}
+
+/** The 100 m wind speed of a point and its normal for the month. */
+export interface WeatherWind {
+  point_id: string;
+  name: string;
+  kilometres_per_hour: number | null;
+  normal_kilometres_per_hour: number | null;
+  /** Percent above (+) or below (-) the normal. */
+  difference_percent: number | null;
+  inputs_complete: boolean;
+}
+
+/** The rain of the 7 days to the date at a rain point, and the normal week of the month. */
+export interface WeatherRainWeek {
+  point_id: string;
+  name: string;
+  /** Days of gold behind the sum. 7 for a complete row. */
+  days: number;
+  millimetres: number | null;
+  normal_millimetres: number | null;
+  /** Percent above (+) or below (-) the normal. */
+  difference_percent: number | null;
+  inputs_complete: boolean;
+}
+
+/**
+ * Grid load of an island for the day, and the sum of its per-period median baseline (gold
+ * `demand_deviation_baselines`). "Usual" is a same-weekday day.
+ */
+export interface WeatherGridLoad {
+  island: Island;
+  megawatt_hours: number | null;
+  usual_megawatt_hours: number | null;
+  /** Percent above (+) or below (-) the usual. */
+  difference_percent: number | null;
+  inputs_complete: boolean;
+}
+
+/** Wind generation of both islands for the day, and the sum of the 28-day per-period median. */
+export interface WeatherWindGeneration {
+  megawatt_hours: number | null;
+  usual_megawatt_hours: number | null;
+  /** Percent above (+) or below (-) the usual. */
+  difference_percent: number | null;
+  inputs_complete: boolean;
+}
+
+/**
+ * Weather against normal, with grid load and wind output against usual (ADR-0014, #274). Numbers
+ * only: the site writes the sentences. Optional: absence means the exporter has not built it. A
+ * day with no gold weather is `missing` with empty arrays and no wind generation, never zeros.
+ */
+export interface WeatherSection extends SectionBase {
+  temperature: WeatherTemperature[];
+  wind: WeatherWind[];
+  rain_week: WeatherRainWeek[];
+  grid_load: WeatherGridLoad[];
+  wind_generation: WeatherWindGeneration | null;
+}
+
 /** A priced POC with WGS84 coordinates, for the nodal map. */
 export interface NodalMapPoc {
   point_of_connection: string;
@@ -376,6 +451,8 @@ export interface SiteDay {
   nodal_map?: NodalMapSection;
   /** Optional. Absence means not built. The exporter writes it on every day, `missing` when ranking gold is absent. */
   events?: EventsSection;
+  /** Optional. Absence means not built. The exporter writes it on every day, `missing` when gold has no weather. */
+  weather?: WeatherSection;
   /**
    * The day write-up by AI. Optional: absent when there is none, or when the text
    * was over its length budget. Adding it did not change the contract version (ADR-0014).
@@ -482,6 +559,7 @@ const EXTENSIONS = [
   "episodes",
   "nodal_map",
   "events",
+  "weather",
 ] as const;
 const DAY_LENGTHS = [46, 48, 50];
 
@@ -872,6 +950,89 @@ function checkReserves(
   return base.datasets;
 }
 
+/** A weather row with `inputs_complete` true has every number (#274). */
+function checkWeatherNumbers(
+  row: Record<string, unknown>,
+  names: readonly string[],
+  at: string,
+): void {
+  const complete = flag(row.inputs_complete, `${at}.inputs_complete`);
+  for (const name of names) {
+    nullable(row[name], number, `${at}.${name}`);
+    if (complete && row[name] === null)
+      fail(`${at}.${name}`, "a complete row has every number");
+  }
+}
+
+function checkWeather(
+  value: unknown,
+  path: string,
+  periodCount: number,
+): string[] {
+  const section = record(value, path);
+  const base = checkSectionBase(section, path, periodCount);
+  const rows = (key: string) => {
+    const items = list(section[key], `${path}.${key}`);
+    checkEmptyWhenMissing(items, base.state, `${path}.${key}`);
+    return items.map((item, i) => {
+      const at = `${path}.${key}[${i}]`;
+      return [record(item, at), at] as const;
+    });
+  };
+  for (const [row, at] of rows("temperature")) {
+    text(row.point_id, `${at}.point_id`);
+    text(row.name, `${at}.name`);
+    oneOf(row.island, ISLANDS, `${at}.island`);
+    checkWeatherNumbers(
+      row,
+      ["celsius", "normal_celsius", "difference_celsius"],
+      at,
+    );
+  }
+  for (const [row, at] of rows("wind")) {
+    text(row.point_id, `${at}.point_id`);
+    text(row.name, `${at}.name`);
+    checkWeatherNumbers(
+      row,
+      [
+        "kilometres_per_hour",
+        "normal_kilometres_per_hour",
+        "difference_percent",
+      ],
+      at,
+    );
+  }
+  for (const [row, at] of rows("rain_week")) {
+    text(row.point_id, `${at}.point_id`);
+    text(row.name, `${at}.name`);
+    integer(row.days, `${at}.days`);
+    checkWeatherNumbers(
+      row,
+      ["millimetres", "normal_millimetres", "difference_percent"],
+      at,
+    );
+  }
+  for (const [row, at] of rows("grid_load")) {
+    oneOf(row.island, ISLANDS, `${at}.island`);
+    checkWeatherNumbers(
+      row,
+      ["megawatt_hours", "usual_megawatt_hours", "difference_percent"],
+      at,
+    );
+  }
+  if (section.wind_generation !== null) {
+    const at = `${path}.wind_generation`;
+    if (base.state === "missing")
+      fail(at, "a missing section has no wind generation");
+    checkWeatherNumbers(
+      record(section.wind_generation, at),
+      ["megawatt_hours", "usual_megawatt_hours", "difference_percent"],
+      at,
+    );
+  }
+  return base.datasets;
+}
+
 function checkEpisodes(
   value: unknown,
   path: string,
@@ -1043,6 +1204,9 @@ export function assertSiteDay(value: unknown): asserts value is SiteDay {
         break;
       case "events":
         sectionDatasets.push(...checkEvents(day[key], key, periods.length));
+        break;
+      case "weather":
+        sectionDatasets.push(...checkWeather(day[key], key, periods.length));
         break;
       case "observations":
         oneOf(record(day[key], key).state, SECTION_STATES, `${key}.state`);

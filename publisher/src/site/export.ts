@@ -33,6 +33,7 @@ import { buildNodalMap, NODAL_MAP_SECTION } from "./export-nodal-map.ts";
 import { buildPrices, PRICES_SECTION } from "./export-prices.ts";
 import { buildReserves, RESERVES_SECTION } from "./export-reserves.ts";
 import { buildSankey, SANKEY_SECTION } from "./export-sankey.ts";
+import { buildWeather, WEATHER_TABLES } from "./export-weather.ts";
 import { round } from "./gold-read.ts";
 
 export { round };
@@ -41,7 +42,7 @@ export { round };
  * Bump by hand when the export logic changes. It is part of `export_sha256`, so every day is
  * rebuilt (ADR-0014).
  */
-export const EXPORT_VERSION = 13;
+export const EXPORT_VERSION = 14;
 
 const SECTIONS: readonly Section[] = [
   GENERATION_SECTION,
@@ -123,6 +124,7 @@ export async function buildSiteDay(options: {
       periods,
     );
     const events = await buildEvents(connection, goldDir, date);
+    const weather = await buildWeather(connection, goldDir, date);
     const narrative = readDayNarrative(goldDir, date);
     const datasets = Object.fromEntries(
       DATASET_IDS.map((id) => [id, datasetStatus(completeness, id, date)]),
@@ -142,6 +144,7 @@ export async function buildSiteDay(options: {
       episodes,
       nodal_map: nodalMap,
       events,
+      weather,
       ...(narrative && { narrative }),
     };
   } finally {
@@ -158,12 +161,16 @@ function wantedExportHash(
   versions: ReadonlyArray<string | undefined>,
   completeness: CompletenessView,
   eventsHash: string,
+  weatherVersions: ReadonlyArray<string | undefined>,
 ): string {
   const lines = [
     `export_version ${EXPORT_VERSION}`,
     `contract ${SITE_CONTRACT_VERSION}`,
     ...SECTIONS.map((section, i) => `${section.name} ${versions[i] ?? "none"}`),
     `events ${eventsHash}`,
+    ...WEATHER_TABLES.map(
+      (table, i) => `weather ${table} ${weatherVersions[i] ?? "none"}`,
+    ),
     ...DATASET_IDS.map(
       (id) =>
         `dataset ${id} ${JSON.stringify(datasetStatus(completeness, id, date))}`,
@@ -242,6 +249,13 @@ export async function exportSite(options: {
       ),
     ),
   );
+  // Weather is not a section: its tables must not add dates to the index (ADR-0014). The weather
+  // backfill starts before the grid gold, so it would add days with no generation.
+  const weatherVersions = await Promise.all(
+    WEATHER_TABLES.map((table) =>
+      partitionVersions(goldDir, table, "trading_date", "inputs_sha256"),
+    ),
+  );
   const dates = [...new Set(versions.flatMap((v) => [...v.keys()]))].sort();
   if (dates.length === 0 && !existsSync(indexPath)) return summary;
 
@@ -254,6 +268,7 @@ export async function exportSite(options: {
       versions.map((v) => v.get(date)),
       completeness,
       eventsFingerprint(goldDir, date),
+      weatherVersions.map((v) => v.get(date)),
     );
     const previous = held.get(date);
     const inRange = !range || (date >= range.from && date <= range.to);

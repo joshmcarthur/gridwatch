@@ -271,6 +271,136 @@ export function totalsSentence(day: TotalsSource): string | null {
   return parts.length > 0 ? parts.join(" ") : null;
 }
 
+/** A temperature this far from the normal, in degrees, is worth a sentence. */
+const TEMPERATURE_SENTENCE_DEGREES = 2;
+/** A wind speed or weekly rain this far from the normal, in percent, is worth a sentence. */
+const WEATHER_SENTENCE_PERCENT = 30;
+const ISLAND_NAMES = { NI: "North Island", SI: "South Island" } as const;
+/** The rain points that get a sentence, north first, and how the page names the place. */
+const RAIN_PLACES: ReadonlyArray<[string, string]> = [
+  ["taupo", "near Taupō"],
+  ["pukaki", "near Aoraki"],
+];
+const weekdayName = new Intl.DateTimeFormat("en-NZ", {
+  weekday: "long",
+  timeZone: "UTC",
+});
+const monthName = new Intl.DateTimeFormat("en-NZ", {
+  month: "long",
+  timeZone: "UTC",
+});
+
+/** The row with the largest absolute value. The first wins a tie. */
+const farthest = <T>(rows: T[], value: (row: T) => number | null): T | null =>
+  rows.reduce<T | null>(
+    (pick, row) =>
+      pick === null || Math.abs(value(row) ?? 0) > Math.abs(value(pick) ?? 0)
+        ? row
+        : pick,
+    null,
+  );
+
+/**
+ * Weather facts set beside grid load, wind output and rain (ADR-0014 amendment #274). Each
+ * sentence puts two facts side by side and never says why. Empty when the day has no weather,
+ * or when no pair is far enough from normal and complete. A temperature shows only with the
+ * demand of its island, and a wind speed only with wind output, so a weather fact never shows
+ * alone. Weekly rain at each rain point shows alone. A temperature counts when it is
+ * `TEMPERATURE_SENTENCE_DEGREES` or more from normal, and a wind speed or weekly rain when it is
+ * `WEATHER_SENTENCE_PERCENT` or more. A row with `inputs_complete` false shows nothing. The
+ * normal is the month of the day, and the usual is the same weekday (demand) or the last four
+ * weeks (wind farms). The page says demand, never grid load or consumption.
+ */
+export function weatherSentences(
+  day: Pick<SiteDay, "trading_date" | "weather">,
+): string[] {
+  const weather = day.weather;
+  if (!weather || weather.state === "missing") return [];
+  const date = new Date(`${day.trading_date}T00:00:00Z`);
+  const weekday = weekdayName.format(date);
+  const month = monthName.format(date);
+  const sentences: string[] = [];
+
+  for (const island of ["NI", "SI"] as const) {
+    const demand = weather.grid_load.find((row) => row.island === island);
+    if (!demand?.inputs_complete) continue;
+    const pick = farthest(
+      weather.temperature.filter(
+        (row) => row.island === island && row.inputs_complete,
+      ),
+      (row) => row.difference_celsius,
+    );
+    const celsius = pick?.celsius;
+    const difference = pick?.difference_celsius;
+    if (
+      !pick ||
+      celsius == null ||
+      difference == null ||
+      Math.abs(difference) < TEMPERATURE_SENTENCE_DEGREES
+    )
+      continue;
+    const percent = demand.difference_percent;
+    if (percent === null) continue;
+    const degrees = Math.round(Math.abs(difference));
+    const warmth = difference < 0 ? "colder" : "warmer";
+    const whole = Math.round(Math.abs(percent));
+    const demandPart =
+      whole === 0
+        ? `was about the same as a usual ${weekday}`
+        : `ran ${whole}% ${percent < 0 ? "below" : "above"} a usual ${weekday}`;
+    sentences.push(
+      `${pick.name} averaged ${celsius.toFixed(1)} °C on ${weekday}, about ${degrees} °C ${warmth} than a normal ${month} day. ${ISLAND_NAMES[island]} demand ${demandPart}.`,
+    );
+  }
+
+  const output = weather.wind_generation;
+  if (output?.inputs_complete && output.difference_percent !== null) {
+    const pick = farthest(
+      weather.wind.filter((row) => row.inputs_complete),
+      (row) => row.difference_percent,
+    );
+    const speed = pick?.kilometres_per_hour;
+    const wind = pick?.difference_percent;
+    if (
+      pick &&
+      speed != null &&
+      wind != null &&
+      Math.abs(wind) >= WEATHER_SENTENCE_PERCENT
+    ) {
+      const generated = Math.round(Math.abs(output.difference_percent));
+      const outputPart =
+        generated === 0
+          ? "generated about as much electricity as on a usual day"
+          : `generated ${generated}% ${output.difference_percent < 0 ? "less" : "more"} electricity than on a usual day`;
+      sentences.push(
+        `At wind-turbine height over ${pick.name}, the wind averaged ${Math.round(speed)} km/h on ${weekday}, ${Math.round(Math.abs(wind))}% ${wind < 0 ? "below" : "above"} a normal ${month} day. Wind farms across New Zealand ${outputPart}.`,
+      );
+    }
+  }
+
+  for (const [id, place] of RAIN_PLACES) {
+    const row = weather.rain_week.find((item) => item.point_id === id);
+    if (!row?.inputs_complete || row.days !== 7) continue;
+    const { millimetres, difference_percent: percent } = row;
+    if (
+      millimetres === null ||
+      percent === null ||
+      Math.abs(percent) < WEATHER_SENTENCE_PERCENT
+    )
+      continue;
+    const rain =
+      millimetres === 0
+        ? "No rain fell"
+        : Math.round(millimetres) === 0
+          ? "Almost no rain fell"
+          : `About ${Math.round(millimetres)} mm of rain fell`;
+    sentences.push(
+      `${rain} ${place} in the 7 days to ${weekday}, ${Math.round(Math.abs(percent))}% ${percent < 0 ? "less" : "more"} than in a normal ${month} week.`,
+    );
+  }
+  return sentences;
+}
+
 /** Trading periods as clock ranges, for example `3:00pm to 3:30pm and 7:00pm to 8:00pm`. */
 function clockRanges(day: Pick<SiteDay, "periods">, periods: number[]): string {
   const label = clockLabeller12(day);

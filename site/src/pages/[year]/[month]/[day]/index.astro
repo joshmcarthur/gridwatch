@@ -18,6 +18,7 @@ import {
   monthGroups,
   neighbouringDays,
   totalsSentence,
+  weatherSentences,
 } from "../../../../lib/daily-page";
 import { dayBeats } from "@gridwatch/publisher/story/day-beats.ts";
 import {
@@ -46,6 +47,7 @@ const day = loadSiteDay(date, index);
 const titleDate = formatTradingDate(date);
 const loadEarlier = (earlier: string) => loadSiteDayCached(earlier, index);
 const totals = totalsSentence(day);
+const weather = weatherSentences(day);
 const lead = leadFact(index, date, loadEarlier);
 const story = dayBeats(day);
 const gap = gapNote(day);
@@ -108,6 +110,27 @@ const eventLink = firstEvent
     <section class="slot" id="map" aria-label="Wholesale prices on the map">
       {gap && <p class="gap">{gap}</p>}
       {totals && <p class="totals">{totals}</p>}
+      {
+        weather.length > 0 && (
+          <div data-weather>
+            {weather.map((sentence, i) => (
+              <p class="totals">
+                {sentence}
+                {i === weather.length - 1 && (
+                  <>
+                    {" "}
+                    More on <a href="#word-weather">normal weather and usual days</a>.
+                  </>
+                )}
+              </p>
+            ))}
+            <p class="credit">
+              Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.
+              Contains modified Copernicus Climate Change Service information {year}.
+            </p>
+          </div>
+        )
+      }
       <NodalPriceMap day={day} story={story} />
     </section>
 
@@ -291,6 +314,28 @@ const eventLink = firstEvent
             reserve within 60 seconds.
           </dd>
         </div>
+        {
+          weather.length > 0 && (
+            <div id="word-weather">
+              <dt>Normal weather and usual days</dt>
+              <dd>
+                A normal day is the 1991 to 2020 average for that month, in the
+                25 km patch of the weather model nearest the place. Demand is
+                the number that <a href="#energy-flow">Where the energy went</a>{" "}
+                shows as estimated demand. It is modelled at the points where
+                the grid hands electricity to local lines. A usual day of the
+                week takes the middle value of each half-hour on the same
+                weekday over the last eight weeks, then adds those half-hours
+                up. A usual day for wind farms does the same over the last four
+                weeks, for every wind farm in New Zealand. Wind farm output
+                doesn't rise and fall in step with wind speed: it changes
+                faster, and turbines stop in a storm. Rain near Aoraki or Taupō
+                is rain in one patch of the weather model, not a measure of the
+                water reaching the hydro lakes.
+              </dd>
+            </div>
+          )
+        }
       </dl>
     </details>
   </article>
@@ -362,6 +407,18 @@ const eventLink = firstEvent
   .totals {
     margin: 0;
     max-width: 46rem;
+  }
+
+  [data-weather] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .credit {
+    margin: 0;
+    font-size: var(--text-label);
+    color: var(--color-ink-muted);
   }
 
   .event-more > summary {

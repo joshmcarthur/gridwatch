@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type {
   SiteEpisode,
   SiteIndex,
+  WeatherSection,
 } from "@gridwatch/publisher/site-contract";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
@@ -21,6 +22,7 @@ import {
   neighbouringDays,
   pageLead,
   totalsSentence,
+  weatherSentences,
 } from "./daily-page.ts";
 import { loadSiteDay, loadSiteIndex } from "./site-data.ts";
 
@@ -454,4 +456,301 @@ test("totalsSentence gives generation, then what the cable sent and what arrived
   expect(totalsSentence(noCable)).toBe(
     "The two islands generated 102,764 MWh over the day.",
   );
+});
+
+/** The measured section for Sunday 26 July 2026 (real gold, no new API call). */
+const measured = (): WeatherSection => ({
+  state: "complete",
+  missing_periods: [],
+  analysis_version: 1,
+  inputs_sha256: "sha",
+  silver_tables: [],
+  gold_tables: [],
+  datasets: [],
+  temperature: [
+    ["auckland", "Auckland", "NI", 10.35, 12.06, -1.7],
+    ["wellington", "Wellington", "NI", 7.16, 9.97, -2.81],
+    ["christchurch", "Christchurch", "SI", 2.57, 6.4, -3.83],
+  ].map(([point_id, name, island, celsius, normal, difference]) => ({
+    point_id: String(point_id),
+    name: String(name),
+    island: island === "NI" ? "NI" : "SI",
+    celsius: Number(celsius),
+    normal_celsius: Number(normal),
+    difference_celsius: Number(difference),
+    inputs_complete: true,
+  })),
+  wind: [
+    ["manawatu", "Manawatū", 9.67, 22.67, -57.35],
+    ["makara", "Mākara", 24.29, 33.98, -28.53],
+    ["southland", "Southland", 18.77, 18.42, 1.91],
+  ].map(([point_id, name, speed, normal, difference]) => ({
+    point_id: String(point_id),
+    name: String(name),
+    kilometres_per_hour: Number(speed),
+    normal_kilometres_per_hour: Number(normal),
+    difference_percent: Number(difference),
+    inputs_complete: true,
+  })),
+  rain_week: [
+    ["pukaki", "Pukaki / Aoraki", 69.8, 47.79, 46.05],
+    ["taupo", "Taupō", 29.2, 33.29, -12.3],
+  ].map(([point_id, name, millimetres, normal, difference]) => ({
+    point_id: String(point_id),
+    name: String(name),
+    days: 7,
+    millimetres: Number(millimetres),
+    normal_millimetres: Number(normal),
+    difference_percent: Number(difference),
+    inputs_complete: true,
+  })),
+  grid_load: [
+    {
+      island: "NI",
+      megawatt_hours: 80038.593,
+      usual_megawatt_hours: 67361.365,
+      difference_percent: 18.82,
+      inputs_complete: true,
+    },
+    {
+      island: "SI",
+      megawatt_hours: 44855.475,
+      usual_megawatt_hours: 40507.15,
+      difference_percent: 10.73,
+      inputs_complete: true,
+    },
+  ],
+  wind_generation: {
+    megawatt_hours: 5587.518,
+    usual_megawatt_hours: 11496.924,
+    difference_percent: -51.4,
+    inputs_complete: true,
+  },
+});
+
+const weatherDay = (weather?: WeatherSection) => ({
+  trading_date: "2026-07-26",
+  weather,
+});
+
+/** The measured section with every weather fact under its threshold. */
+const quiet = (): WeatherSection => {
+  const section = measured();
+  for (const row of section.temperature) row.difference_celsius = -0.5;
+  for (const row of section.wind) row.difference_percent = -10;
+  for (const row of section.rain_week) row.difference_percent = 5;
+  return section;
+};
+
+test("weatherSentences pairs each weather fact with its grid or wind fact, for 26 July", () => {
+  expect(weatherSentences(weatherDay(measured()))).toEqual([
+    "Wellington averaged 7.2 °C on Sunday, about 3 °C colder than a normal July day. North Island demand ran 19% above a usual Sunday.",
+    "Christchurch averaged 2.6 °C on Sunday, about 4 °C colder than a normal July day. South Island demand ran 11% above a usual Sunday.",
+    "At wind-turbine height over Manawatū, the wind averaged 10 km/h on Sunday, 57% below a normal July day. Wind farms across New Zealand generated 51% less electricity than on a usual day.",
+    "About 70 mm of rain fell near Aoraki in the 7 days to Sunday, 46% more than in a normal July week.",
+  ]);
+});
+
+test("weatherSentences picks the wind point farthest from normal, above or below", () => {
+  const section = measured();
+  const southland = section.wind.find((r) => r.point_id === "southland");
+  if (southland) {
+    southland.kilometres_per_hour = 40.4;
+    southland.difference_percent = 119.3;
+  }
+  expect(weatherSentences(weatherDay(section))[2]).toBe(
+    "At wind-turbine height over Southland, the wind averaged 40 km/h on Sunday, 119% above a normal July day. Wind farms across New Zealand generated 51% less electricity than on a usual day.",
+  );
+});
+
+test("weatherSentences shows a temperature at 2 °C and not under it, each island alone", () => {
+  const christchurch = (difference: number) => {
+    const section = quiet();
+    const row = section.temperature.find((r) => r.point_id === "christchurch");
+    if (row) row.difference_celsius = difference;
+    return weatherSentences(weatherDay(section)).join(" ");
+  };
+  expect(christchurch(-1.99)).not.toContain("Christchurch");
+  expect(christchurch(-2)).toContain("Christchurch averaged 2.6 °C");
+});
+
+test("weatherSentences shows wind at 30% and not under it", () => {
+  const manawatu = (difference: number) => {
+    const section = quiet();
+    const row = section.wind.find((r) => r.point_id === "manawatu");
+    if (row) row.difference_percent = difference;
+    return weatherSentences(weatherDay(section)).join(" ");
+  };
+  expect(manawatu(-29.9)).not.toContain("Manawatū");
+  expect(manawatu(-30)).toContain("over Manawatū");
+});
+
+test("weatherSentences shows weekly rain at 30% and not under it, by place", () => {
+  const rain = (point: string, difference: number) => {
+    const section = quiet();
+    const row = section.rain_week.find((r) => r.point_id === point);
+    if (row) row.difference_percent = difference;
+    return weatherSentences(weatherDay(section)).join(" ");
+  };
+  // Taupō at -12% gives none, and Aoraki, as measured, still does.
+  const section = measured();
+  const sentences = weatherSentences(weatherDay(section)).join(" ");
+  expect(sentences).not.toContain("Taupō");
+  expect(sentences).toContain("near Aoraki");
+  expect(rain("taupo", -29.9)).not.toContain("Taupō");
+  expect(rain("taupo", -30)).toContain("29 mm of rain fell near Taupō");
+  expect(rain("pukaki", 29.9)).not.toContain("Aoraki");
+});
+
+test("weatherSentences gives nothing when the section is absent or missing", () => {
+  expect(weatherSentences(weatherDay())).toEqual([]);
+  expect(
+    weatherSentences(weatherDay({ ...measured(), state: "missing" })),
+  ).toEqual([]);
+});
+
+test("weatherSentences skips a flagged row and never shows a weather fact alone", () => {
+  const christchurchSentence = (edit: (section: WeatherSection) => void) => {
+    const section = measured();
+    edit(section);
+    return weatherSentences(weatherDay(section)).join(" ");
+  };
+  expect(
+    christchurchSentence((section) => {
+      const row = section.temperature.find(
+        (r) => r.point_id === "christchurch",
+      );
+      if (row) row.inputs_complete = false;
+    }),
+  ).not.toContain("Christchurch");
+  // Christchurch is complete, but the South Island demand row is not.
+  expect(
+    christchurchSentence((section) => {
+      const row = section.grid_load.find((r) => r.island === "SI");
+      if (row) row.inputs_complete = false;
+    }),
+  ).not.toContain("Christchurch");
+  // The North Island pair stays.
+  expect(
+    christchurchSentence((section) => {
+      const row = section.grid_load.find((r) => r.island === "SI");
+      if (row) row.inputs_complete = false;
+    }),
+  ).toContain("Wellington averaged");
+  expect(
+    christchurchSentence((section) => {
+      if (section.wind_generation)
+        section.wind_generation.inputs_complete = false;
+    }),
+  ).not.toContain("Manawatū");
+});
+
+test("weatherSentences says about the same for a flat demand, and warmer for a warm day", () => {
+  const section = measured();
+  const si = section.grid_load.find((r) => r.island === "SI");
+  if (si) si.difference_percent = 0.4;
+  const christchurch = section.temperature.find(
+    (r) => r.point_id === "christchurch",
+  );
+  if (christchurch) {
+    christchurch.celsius = 9;
+    christchurch.difference_celsius = 2.5;
+  }
+  const sentences = weatherSentences(weatherDay(section));
+  expect(sentences[1]).toBe(
+    "Christchurch averaged 9.0 °C on Sunday, about 3 °C warmer than a normal July day. South Island demand was about the same as a usual Sunday.",
+  );
+});
+
+test("weatherSentences writes below for lower demand, more for higher wind output and less for drier rain", () => {
+  const section = measured();
+  const ni = section.grid_load.find((r) => r.island === "NI");
+  if (ni) ni.difference_percent = -3.2;
+  if (section.wind_generation) section.wind_generation.difference_percent = 62;
+  const taupo = section.rain_week.find((r) => r.point_id === "taupo");
+  if (taupo) taupo.difference_percent = -40;
+  const sentences = weatherSentences(weatherDay(section));
+  expect(sentences[0]).toContain(
+    "North Island demand ran 3% below a usual Sunday.",
+  );
+  expect(sentences[2]).toContain(
+    "Wind farms across New Zealand generated 62% more electricity than on a usual day.",
+  );
+  expect(sentences[3]).toBe(
+    "About 29 mm of rain fell near Taupō in the 7 days to Sunday, 40% less than in a normal July week.",
+  );
+});
+
+test("weatherSentences skips a flagged wind or rain row, and a rain week of fewer than 7 days", () => {
+  const edit = (change: (section: WeatherSection) => void) => {
+    const section = measured();
+    change(section);
+    return weatherSentences(weatherDay(section)).join(" ");
+  };
+  // Manawatū is the farthest wind point. Flagged, it gives way to no sentence: Mākara is under 30%.
+  expect(
+    edit((section) => {
+      const row = section.wind.find((r) => r.point_id === "manawatu");
+      if (row) row.inputs_complete = false;
+    }),
+  ).not.toContain("wind averaged");
+  expect(
+    edit((section) => {
+      const row = section.rain_week.find((r) => r.point_id === "pukaki");
+      if (row) row.inputs_complete = false;
+    }),
+  ).not.toContain("Aoraki");
+  expect(
+    edit((section) => {
+      const row = section.rain_week.find((r) => r.point_id === "pukaki");
+      if (row) row.days = 6;
+    }),
+  ).not.toContain("Aoraki");
+});
+
+test("weatherSentences takes the weekday and month from the date, and handles a dry week", () => {
+  const section = measured();
+  if (section.wind_generation) section.wind_generation.difference_percent = 0.3;
+  const taupo = section.rain_week.find((r) => r.point_id === "taupo");
+  if (taupo) {
+    taupo.millimetres = 0.3;
+    taupo.difference_percent = -99;
+  }
+  const day = { trading_date: "2026-08-05", weather: section };
+  const sentences = weatherSentences(day);
+  expect(sentences[0]).toBe(
+    "Wellington averaged 7.2 °C on Wednesday, about 3 °C colder than a normal August day. North Island demand ran 19% above a usual Wednesday.",
+  );
+  expect(sentences[2]).toBe(
+    "At wind-turbine height over Manawatū, the wind averaged 10 km/h on Wednesday, 57% below a normal August day. Wind farms across New Zealand generated about as much electricity as on a usual day.",
+  );
+  expect(sentences[3]).toBe(
+    "Almost no rain fell near Taupō in the 7 days to Wednesday, 99% less than in a normal August week.",
+  );
+  if (taupo) taupo.millimetres = 0;
+  expect(weatherSentences(day)[3]).toMatch(/^No rain fell near Taupō/);
+});
+
+test("weatherSentences keeps the first point of an island when two are equally far from normal", () => {
+  const section = measured();
+  for (const row of section.temperature.filter((r) => r.island === "NI"))
+    row.difference_celsius = -3;
+  expect(weatherSentences(weatherDay(section))[0]).toMatch(
+    /^Auckland averaged /,
+  );
+});
+
+test("weatherSentences never says inflow, consumption, load, because or due to", () => {
+  const warmer = measured();
+  for (const row of warmer.temperature) row.difference_celsius = 3;
+  for (const row of warmer.wind) row.difference_percent = 80;
+  for (const row of warmer.grid_load) row.difference_percent = -6;
+  if (warmer.wind_generation) warmer.wind_generation.difference_percent = 0.2;
+  for (const row of warmer.rain_week) row.difference_percent = -40;
+  const strings = [measured(), warmer].flatMap((section) =>
+    weatherSentences(weatherDay(section)),
+  );
+  expect(strings).toHaveLength(9);
+  for (const text of strings)
+    expect(text).not.toMatch(/inflow|consumption|load|because|due to/i);
 });
