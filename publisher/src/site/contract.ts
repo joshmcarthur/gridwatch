@@ -14,6 +14,8 @@ export type SectionState = "complete" | "incomplete" | "missing";
 /** The same words as the `_completeness` status (ADR-0010). */
 export type DatasetState = "complete" | "partial" | "missing" | "invalid";
 export type Island = "NI" | "SI";
+
+export type WeatherQuestion = "temperature" | "wind" | "rain" | "solar";
 /** Instantaneous reserve class. FIR is 6-second reserve, SIR is 60-second. */
 export type ReserveClass = "FIR" | "SIR";
 export type FuelCategory =
@@ -353,6 +355,8 @@ export interface WeatherWindGeneration {
 export interface WeatherHourly {
   point_id: string;
   name: string;
+  /** What the point answers: temperature to demand, wind to wind output, rain, or sun. */
+  question: WeatherQuestion;
   temperature_celsius: Array<number | null>;
   wind_kilometres_per_hour: Array<number | null>;
   rain_millimetres: Array<number | null>;
@@ -590,6 +594,12 @@ const DATASET_STATES: readonly DatasetState[] = [
   "invalid",
 ];
 const ISLANDS: readonly Island[] = ["NI", "SI"];
+const WEATHER_QUESTIONS: readonly WeatherQuestion[] = [
+  "temperature",
+  "wind",
+  "rain",
+  "solar",
+];
 const GENERATION_SOURCES: readonly GenerationSource[] = ["metered", "dispatch"];
 const RESERVE_CLASSES: readonly ReserveClass[] = ["FIR", "SIR"];
 const REVIEW_STATUSES: readonly ReviewStatus[] = ["unreviewed", "reviewed"];
@@ -1103,6 +1113,7 @@ function checkWeather(
     const row = record(item, at);
     text(row.point_id, `${at}.point_id`);
     text(row.name, `${at}.name`);
+    oneOf(row.question, WEATHER_QUESTIONS, `${at}.question`);
     for (const name of [
       "temperature_celsius",
       "wind_kilometres_per_hour",

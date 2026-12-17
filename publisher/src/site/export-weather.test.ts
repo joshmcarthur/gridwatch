@@ -145,6 +145,17 @@ test("hourly holds every point for each hour of the day, in point order, rounded
   expect(hourly.map((row) => row.point_id)).toEqual(
     WEATHER_POINTS.map((point) => point.id),
   );
+  expect(hourly.map((row) => row.question)).toEqual([
+    "temperature",
+    "temperature",
+    "temperature",
+    "wind",
+    "wind",
+    "wind",
+    "rain",
+    "rain",
+    "solar",
+  ]);
   expect(hourly[0]?.temperature_celsius).toHaveLength(24);
   expect(hourly[0]?.temperature_celsius.slice(0, 2)).toEqual([0.12, 1.12]);
   // A null stays null: the site never turns a gap into a zero.
