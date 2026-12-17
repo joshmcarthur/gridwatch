@@ -37,6 +37,11 @@ import {
   OUTLIER_RADIUS,
   priceBandFill,
 } from "./nodal-map-scale.ts";
+import {
+  type WeatherTag,
+  weatherTags,
+  weatherTagsSvg,
+} from "./weather-tags.ts";
 
 export {
   DOT_RADIUS,
@@ -121,6 +126,8 @@ export interface NodalMapView {
   pocs: ProjectedPoc[];
   unlocated: NodalMapUnlocated[];
   landPaths: string[];
+  /** Weather in the sea around the map. Empty when the day has no hourly weather. */
+  weatherTags: WeatherTag[];
   p05: Array<number | null>;
   p95: Array<number | null>;
   min: Array<number | null>;
@@ -359,6 +366,12 @@ export function nodalMapView(
     }),
     unlocated: section.unlocated,
     landPaths,
+    weatherTags: weatherTags(
+      day.weather?.hourly ?? [],
+      day.periods.length,
+      project,
+      MAP_WIDTH,
+    ),
     p05: day.prices.distribution.p05,
     p95: day.prices.distribution.p95,
     min: day.prices.distribution.min,
@@ -400,6 +413,7 @@ export function renderMapSvg(
 <title id="${labels.id}-title">${escapeText(labels.title)}</title>
 <desc id="${labels.id}-summary">${escapeText(labels.summary)}</desc>
 <g class="land">${land}</g>
+${weatherTagsSvg(view.weatherTags, period)}
 <g class="nodes">${dots}</g>
 ${cableSvg(cableAt(view, period))}
 <g class="places">${view.places.map((place) => placeSvg(place, i)).join("")}</g>
@@ -493,6 +507,10 @@ export function clientPayload(
     })),
     beats,
     islands: view.islands ?? [],
+    weather: view.weatherTags.map((tag) => ({
+      id: tag.id,
+      values: tag.values,
+    })),
     cable: view.cableFlow,
     p05: view.p05,
     p95: view.p95,

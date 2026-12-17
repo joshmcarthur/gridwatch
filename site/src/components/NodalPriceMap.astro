@@ -404,6 +404,35 @@ const islandsNow = (view?.islands ?? []).map((island) => {
     border-radius: var(--radius-card);
   }
 
+  .map :global(.wtag-leader) {
+    stroke: var(--color-ink-muted);
+    stroke-width: 0.6;
+    stroke-opacity: 0.7;
+  }
+
+  .map :global(.wtag-point) {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 1;
+  }
+
+  .map :global(.wtag-box) {
+    fill: var(--color-card);
+    stroke: var(--color-rule);
+    stroke-width: 0.6;
+  }
+
+  .map :global(.wtag-name) {
+    font-size: 8.5px;
+    fill: var(--color-ink-muted);
+  }
+
+  .map :global(.wtag-value) {
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+
   .map :global(.place-name) {
     font-size: 10px;
     font-weight: 700;
