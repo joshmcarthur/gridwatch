@@ -156,6 +156,8 @@ test("hourly holds every point for each hour of the day, in point order, rounded
     "rain",
     "solar",
   ]);
+  // The map draws the requested point, not the cell the source returned.
+  expect([hourly[0]?.latitude, hourly[0]?.longitude]).toEqual([-36.85, 174.76]);
   expect(hourly[0]?.temperature_celsius).toHaveLength(24);
   expect(hourly[0]?.temperature_celsius.slice(0, 2)).toEqual([0.12, 1.12]);
   // A null stays null: the site never turns a gap into a zero.

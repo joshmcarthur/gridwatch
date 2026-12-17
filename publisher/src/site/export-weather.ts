@@ -287,6 +287,8 @@ async function hourlyRows(
         point_id: point.id,
         name: point.name,
         question: point.question,
+        latitude: point.latitude,
+        longitude: point.longitude,
         temperature_celsius: own.map((row) => round(row.t)),
         wind_kilometres_per_hour: own.map((row) => round(row.w)),
         rain_millimetres: own.map((row) => round(row.r)),

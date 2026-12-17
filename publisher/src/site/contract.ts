@@ -357,6 +357,9 @@ export interface WeatherHourly {
   name: string;
   /** What the point answers: temperature to demand, wind to wind output, rain, or sun. */
   question: WeatherQuestion;
+  /** The requested point (WGS84), not the grid cell the source returned. For the map. */
+  latitude: number;
+  longitude: number;
   temperature_celsius: Array<number | null>;
   wind_kilometres_per_hour: Array<number | null>;
   rain_millimetres: Array<number | null>;
@@ -1114,6 +1117,8 @@ function checkWeather(
     text(row.point_id, `${at}.point_id`);
     text(row.name, `${at}.name`);
     oneOf(row.question, WEATHER_QUESTIONS, `${at}.question`);
+    number(row.latitude, `${at}.latitude`);
+    number(row.longitude, `${at}.longitude`);
     for (const name of [
       "temperature_celsius",
       "wind_kilometres_per_hour",

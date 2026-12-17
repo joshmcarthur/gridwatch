@@ -70,6 +70,21 @@ function paintMap(
 }
 
 /** Turn and resize the cable arrow for the half-hour, when the day has half-hourly flow. */
+/** Set each weather tag to the hour of the period. */
+function paintWeather(
+  root: ParentNode,
+  weather: Array<{ id: string; values: string[] }>,
+  period: number,
+): void {
+  const hour = Math.floor((period - 1) / 2);
+  for (const tag of weather) {
+    const text = root.querySelector(
+      `[data-weather-tag="${tag.id}"] [data-weather-value]`,
+    );
+    if (text) text.textContent = tag.values[hour] ?? "";
+  }
+}
+
 function paintCable(
   root: ParentNode,
   flow: Array<number | null> | null | undefined,
@@ -291,6 +306,7 @@ export function bindNodalMap(root: ParentNode = document): void {
 
   const paint = () => {
     paintMap(root, payload, period);
+    paintWeather(root, payload.weather ?? [], period);
     paintIslands(root, payload.islands ?? [], period);
     paintCable(root, payload.cable, period);
     const clock =
@@ -338,6 +354,18 @@ export function bindNodalMap(root: ParentNode = document): void {
     slider.value = String(period);
     paint();
   };
+
+  const weatherToggle = root.querySelector<HTMLInputElement>(
+    "[data-weather-toggle]",
+  );
+  weatherToggle?.addEventListener("change", () => {
+    root
+      .querySelector("[data-weather-tags]")
+      ?.setAttribute(
+        "visibility",
+        weatherToggle.checked ? "visible" : "hidden",
+      );
+  });
 
   slider.addEventListener("input", () => {
     stop();

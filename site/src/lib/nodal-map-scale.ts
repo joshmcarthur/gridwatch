@@ -65,6 +65,8 @@ export interface NodalMapPayload {
   places: Array<{ point_of_connection: string; prices: Array<number | null> }>;
   beats: NodalMapBeat[];
   islands: NodalMapIsland[];
+  /** The text of each weather tag for each hour of the day. */
+  weather?: Array<{ id: string; values: string[] }>;
   /** Average MW sent over the cable in each half-hour, positive north. */
   cable?: Array<number | null> | null;
   /** The lanes beside the map, for tooltips. */
