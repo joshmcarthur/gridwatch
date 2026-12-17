@@ -364,7 +364,9 @@ export function agreedPriceChartSvg(
       value: cents(day.mean as number),
       title: `${chart.selectedLabel} · ${place(panel)} daily average ${centsPerKwh(day.mean as number)}`,
     }));
-  const ticks = panel.months.map((m) => m.start);
+  const ticks = panel.months
+    .filter((_, at) => at % 2 === 0)
+    .map((m) => m.start);
   const marginTop = 28;
   const marginLeft = 40;
   return renderPlot(

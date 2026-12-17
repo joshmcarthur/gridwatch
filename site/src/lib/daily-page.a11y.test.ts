@@ -240,6 +240,7 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
     expect(july).toContain('href="#word-agreed-price"');
     expect(july).toContain('id="word-agreed-price"');
     expect(july).toContain('id="pre-agreed-prices"');
+    expect(july).toContain('class="pre-agreed-section"');
     expect(july).toContain('id="agreed-price-ni-title"');
     expect(july).toContain("27 July 2026");
     expect(july).not.toContain('href="/prices/deals/"');

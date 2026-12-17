@@ -221,7 +221,10 @@ const eventLink = firstEvent
 
         {
           agreedChart && (
-            <section aria-labelledby="pre-agreed-prices">
+            <section
+              class="pre-agreed-section"
+              aria-labelledby="pre-agreed-prices"
+            >
               <h3 id="pre-agreed-prices">Pre-agreed prices through the year</h3>
               <AgreedPriceChart chart={agreedChart} />
             </section>
@@ -586,6 +589,10 @@ const eventLink = firstEvent
 
     /* Two days side by side need the whole width. */
     .chart-grid > section:has([data-day-compare]:not([hidden])) {
+      grid-column: 1 / -1;
+    }
+
+    .chart-grid > .pre-agreed-section {
       grid-column: 1 / -1;
     }
   }

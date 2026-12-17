@@ -218,6 +218,12 @@ describe("on the fixtures", () => {
     expect(svg).toContain('id="agreed-price-ni-title"');
     expect(svg).toContain('id="agreed-price-ni-summary"');
     expect(svg).toContain("Upper North Island, price at Ōtāhuhu");
+    const monthTicks = [
+      ...svg.matchAll(
+        /<text[^>]*>(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept|Oct|Nov|Dec)<\/text>/g,
+      ),
+    ].map((match) => match[1]);
+    expect(monthTicks).toEqual(["Jan", "Mar", "May", "Jul", "Sept", "Nov"]);
     expect(svg).toContain(
       "July 2026 · typical pre-agreed price 14c ($139/MWh) · most pre-agreed prices 8.9c to 19c",
     );
