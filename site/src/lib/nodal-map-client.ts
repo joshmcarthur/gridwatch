@@ -355,18 +355,6 @@ export function bindNodalMap(root: ParentNode = document): void {
     paint();
   };
 
-  const weatherToggle = root.querySelector<HTMLInputElement>(
-    "[data-weather-toggle]",
-  );
-  weatherToggle?.addEventListener("change", () => {
-    root
-      .querySelector("[data-weather-tags]")
-      ?.setAttribute(
-        "visibility",
-        weatherToggle.checked ? "visible" : "hidden",
-      );
-  });
-
   slider.addEventListener("input", () => {
     stop();
     chosen = null;

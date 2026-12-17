@@ -98,14 +98,6 @@ const islandsNow = (view?.islands ?? []).map((island) => {
         <figure class="map">
           <Fragment set:html={svg} />
           <figcaption>
-            {
-              view.weatherTags.length > 0 && (
-                <label class="weather-toggle">
-                  <input type="checkbox" data-weather-toggle checked />
-                  Show the weather in the sea around the map
-                </label>
-              )
-            }
             <ul class="bands" aria-label="Colour key, wholesale price">
               {PRICE_BANDS.map((band) => (
                 <li>
@@ -410,13 +402,6 @@ const islandsNow = (view?.islands ?? []).map((island) => {
     display: block;
     background: var(--color-page);
     border-radius: var(--radius-card);
-  }
-
-  .weather-toggle {
-    display: block;
-    margin-bottom: var(--space-2);
-    font-size: var(--text-caption);
-    color: var(--color-ink-muted);
   }
 
   .map :global(.wtag-leader) {
