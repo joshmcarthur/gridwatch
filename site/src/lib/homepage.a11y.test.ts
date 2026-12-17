@@ -43,6 +43,7 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain(
       "At Ōtāhuhu, Haywards and Benmore, wholesale prices averaged",
     );
+    expect(html).not.toContain('href="/prices/deals/"');
     expect(html).toContain("Reserves");
     expect(html).toContain("Regional price differences");
     expect(html).toContain("Gas and coal");

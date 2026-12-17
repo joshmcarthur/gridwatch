@@ -134,7 +134,10 @@ function lineMarks(
 }
 
 /** A valid period whose neighbours are both null (or outside the day). A line draws nothing for it. */
-function isLonePoint(values: Array<number | null>, index: number): boolean {
+export function isLonePoint(
+  values: Array<number | null>,
+  index: number,
+): boolean {
   return (
     (values[index] ?? null) !== null &&
     (values[index - 1] ?? null) === null &&

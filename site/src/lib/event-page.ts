@@ -49,7 +49,7 @@ const money = new Intl.NumberFormat("en-NZ", {
   maximumFractionDigits: 2,
 });
 
-function islandColour(island: PriceIsland): string {
+export function islandColour(island: PriceIsland): string {
   switch (island) {
     case "NI":
       return "var(--color-island-north)";
