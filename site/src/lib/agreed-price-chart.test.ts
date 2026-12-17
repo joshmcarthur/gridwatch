@@ -225,7 +225,7 @@ describe("on the fixtures", () => {
     ].map((match) => match[1]);
     expect(monthTicks).toEqual(["Jan", "Mar", "May", "Jul", "Sept", "Nov"]);
     expect(svg).toContain(
-      "July 2026 · typical pre-agreed price 14c ($139/MWh) · most pre-agreed prices 8.9c to 19c",
+      "July 2026 · low end 8.9c · typical pre-agreed price 14c ($139/MWh) · high end 19c",
     );
     const si = agreedPriceChartSvg(chart, panelOf(chart, "SI"));
     expect(si).toContain("Lower South Island, price at Benmore");
@@ -234,13 +234,13 @@ describe("on the fixtures", () => {
   test("the summary and caption count days from the data", () => {
     const chart = fixtureChart();
     expect(agreedPriceSummary(chart, panelOf(chart, "NI"))).toBe(
-      "On 27 July 2026, the daily average at Ōtāhuhu was 25c per kWh. It was above the range of most pre-agreed prices, which ran from 8.9c to 19c. The typical pre-agreed price for the Upper North Island ranged from 7.2c (September 2026) to 14c (July 2026) per kWh.",
+      "On 27 July 2026, the daily average at Ōtāhuhu was 25c per kWh. It was above the high end. The low end was 8.9c, the typical pre-agreed price was 14c, and the high end was 19c. Across 2026, typical pre-agreed prices for the Upper North Island ranged from 7.2c (September 2026) to 14c (July 2026) per kWh.",
     );
     const caption = agreedPriceCaption(chart);
-    expect(caption).toContain("In 2026, the daily price at Ōtāhuhu");
+    expect(caption).toContain("In 2026, the daily average at Ōtāhuhu");
     expect(caption).toContain("of 3 days");
     expect(caption).toContain(
-      "At Benmore it was lower on 3 and higher on none.",
+      "At Benmore it was below the low end on 3 and above the high end on none.",
     );
   });
 
@@ -255,6 +255,10 @@ describe("on the fixtures", () => {
       (r) => r[0] === "Upper North Island, July 2026",
     );
     expect(july?.slice(1, 4)).toEqual(["89.25", "138.55", "185.00"]);
+    expect(table.headers).toContain("Low end ($/MWh)");
+    expect(table.headers).toContain("High end ($/MWh)");
+    expect(table.headers).toContain("Days below low end");
+    expect(table.headers).toContain("Days above high end");
     expect(table.headers).toHaveLength(table.rows[0]?.length ?? -1);
     expect(table.rows.flat()).not.toContain("0.00");
   });

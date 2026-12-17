@@ -30,7 +30,7 @@ const computed = agreedPriceCaption(chart);
       <li>
         <span class="band-key north" aria-hidden="true" />
         <span class="band-key south" aria-hidden="true" />
-        Most pre-agreed prices for the month
+        Range of most pre-agreed prices
       </li>
       <li>
         <span class="line-key north" aria-hidden="true" />
@@ -48,8 +48,9 @@ const computed = agreedPriceCaption(chart);
     </Fragment>
     <Fragment slot="caption">
       <p>
-        The shaded band shows the middle eight in ten pre-agreed prices for
-        each month. The line across the band is the typical pre-agreed price.
+        The shaded band is the range of most pre-agreed prices. At its low end,
+        one contract in ten was cheaper. At its high end, one in ten was more
+        expensive. The line through the band is the typical pre-agreed price.
         The thin line shows the average wholesale price on each published day.
         The marked point is this day.
       </p>
@@ -57,12 +58,12 @@ const computed = agreedPriceCaption(chart);
     </Fragment>
     <Fragment slot="method">
       <p>
-        Contracts count when they were made in the 90 days before the month
-        began, for that month or its three-month quarter.
+        Gridwatch takes contracts made in the 90 days before the month began,
+        for that month or its three-month quarter.
       </p>
       <p>
-        A month with fewer than 30 contracts, or with no contracts in the
-        files, has no band. It is left empty, not drawn at zero.
+        A month with fewer than 30 contracts gets no range. A missing month is
+        left empty, not drawn at zero.
       </p>
       <p>
         The charts use cents per kWh, and the table uses $/MWh. 1c per kWh is

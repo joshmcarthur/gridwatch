@@ -234,6 +234,7 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
   () => {
     const july = readFileSync(julyPage, "utf8");
     expect(july).toContain("Before July began");
+    expect(july).toContain("fixed prices ahead of time");
     expect(july).toContain("typical pre-agreed price");
     expect(july).toContain('href="/explainers/pre-agreed-electricity-prices/"');
     expect(july).toContain("data-agreed-price");
@@ -242,6 +243,10 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
     expect(july).toContain('id="pre-agreed-prices"');
     expect(july).toContain('class="pre-agreed-section"');
     expect(july).toContain('id="agreed-price-ni-title"');
+    expect(july).toContain("Range of most pre-agreed prices");
+    expect(july).toContain("At its low end, one contract in ten was cheaper");
+    expect(july).toContain("Days above high end");
+    expect(july).toContain("Days below low end");
     expect(july).toContain("27 July 2026");
     expect(july).not.toContain('href="/prices/deals/"');
     // The 27 September file has no agreed price row, so it has no sentence.

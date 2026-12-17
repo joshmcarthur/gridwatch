@@ -265,10 +265,10 @@ function pricePosition(
   value: number,
   low: number,
   high: number,
-): "below" | "above" | "inside" {
-  if (value < low) return "below";
-  if (value > high) return "above";
-  return "inside";
+): "below the low end" | "above the high end" | "inside the range" {
+  if (value < low) return "below the low end";
+  if (value > high) return "above the high end";
+  return "inside the range";
 }
 
 /** The text alternative for one panel. Numbers come from the data. */
@@ -293,14 +293,14 @@ export function agreedPriceSummary(
     selected?.mean === undefined ||
     selectedMonth?.status !== "ok"
   ) {
-    return `In ${rangeLabel(chart)}, the typical pre-agreed price for the ${panel.region} ${middle}. The daily average at ${place(panel)} was lower than nine in ten pre-agreed prices on ${count(below)} of ${daysOf(total)} and higher on ${count(above)}.`;
+    return `In ${rangeLabel(chart)}, the typical pre-agreed price for the ${panel.region} ${middle}. The daily average at ${place(panel)} was below the low end on ${count(below)} of ${daysOf(total)} and above the high end on ${count(above)}.`;
   }
   const position = pricePosition(
     selected.mean,
     selectedMonth.p10 as number,
     selectedMonth.p90 as number,
   );
-  return `On ${chart.selectedLabel}, the daily average at ${place(panel)} was ${centsPerKwh(selected.mean)} per kWh. It was ${position} the range of most pre-agreed prices, which ran from ${centsPerKwh(selectedMonth.p10 as number)} to ${centsPerKwh(selectedMonth.p90 as number)}. The typical pre-agreed price for the ${panel.region} ${middle}.`;
+  return `On ${chart.selectedLabel}, the daily average at ${place(panel)} was ${centsPerKwh(selected.mean)} per kWh. It was ${position}. The low end was ${centsPerKwh(selectedMonth.p10 as number)}, the typical pre-agreed price was ${centsPerKwh(selectedMonth.p50 as number)}, and the high end was ${centsPerKwh(selectedMonth.p90 as number)}. Across ${chart.year}, typical pre-agreed prices for the ${panel.region} ${middle}.`;
 }
 
 /** One sentence from the data, with no reason given. Null when no panel has a month with a band. */
@@ -313,12 +313,12 @@ export function agreedPriceCaption(chart: AgreedPriceChart): string | null {
     if (first === null) {
       first = total;
       parts.push(
-        `In ${rangeLabel(chart)}, the daily price at ${place(panel)} was lower than nine in ten pre-agreed prices on ${count(below)} of ${daysOf(total)}, and higher on ${count(above)}.`,
+        `In ${rangeLabel(chart)}, the daily average at ${place(panel)} was below the low end on ${count(below)} of ${daysOf(total)}, and above the high end on ${count(above)}.`,
       );
     } else {
       const of = total === first ? "" : ` of ${daysOf(total)}`;
       parts.push(
-        `At ${place(panel)} it was lower on ${count(below)} and higher on ${count(above)}${of}.`,
+        `At ${place(panel)} it was below the low end on ${count(below)} and above the high end on ${count(above)}${of}.`,
       );
     }
   }
@@ -332,7 +332,7 @@ function hoverTitle(month: AgreedMonth): string {
     month.meanOfMeans === null
       ? ""
       : ` · daily prices averaged ${centsPerKwh(month.meanOfMeans)}`;
-  return `${month.label} · typical pre-agreed price ${centsPerKwh(month.p50 as number)} ($${wholeMoney.format(month.p50 as number)}/MWh) · most pre-agreed prices ${centsPerKwh(month.p10 as number)} to ${centsPerKwh(month.p90 as number)}${average}`;
+  return `${month.label} · low end ${centsPerKwh(month.p10 as number)} · typical pre-agreed price ${centsPerKwh(month.p50 as number)} ($${wholeMoney.format(month.p50 as number)}/MWh) · high end ${centsPerKwh(month.p90 as number)}${average}`;
 }
 
 /** Month bands and typical prices under a thin line of daily averages. */
@@ -462,13 +462,13 @@ export function agreedPriceTable(chart: AgreedPriceChart): {
   return {
     headers: [
       "Month",
-      "Most pre-agreed prices from ($/MWh)",
+      "Low end ($/MWh)",
       "Typical pre-agreed price ($/MWh)",
-      "Most pre-agreed prices to ($/MWh)",
-      "Average price ($/MWh)",
-      "Highest day ($/MWh)",
-      "Days higher than nine in ten pre-agreed prices",
-      "Days lower than nine in ten pre-agreed prices",
+      "High end ($/MWh)",
+      "Average daily wholesale price ($/MWh)",
+      "Highest daily average ($/MWh)",
+      "Days above high end",
+      "Days below low end",
       "Days with prices",
     ],
     rows: chart.panels.flatMap((panel) =>

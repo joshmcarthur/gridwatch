@@ -332,10 +332,10 @@ export function agreedPriceSentence(
       continue;
     const band =
       average < low
-        ? "lower than nine in ten pre-agreed prices"
+        ? "below the low end of the range"
         : average > high
-          ? "higher than nine in ten pre-agreed prices"
-          : "inside the range of most pre-agreed prices";
+          ? "above the high end of the range"
+          : "inside the range";
     islands.push(
       `In the ${region} the typical pre-agreed price was about ${centsPerKwh(typical)} per kWh, and the wholesale price at ${placeName(row.point_of_connection)} averaged ${averageCents(average)} on this day, ${band}.`,
     );
@@ -344,7 +344,7 @@ export function agreedPriceSentence(
   if (islands.length === 0 || !first) return null;
   const month = monthName.format(new Date(`${first.delivery_month}T00:00:00Z`));
   return [
-    `Before ${month} began, buyers and sellers agreed prices for future electricity through contracts that cover every half-hour of the month.`,
+    `Before ${month} began, buyers and sellers fixed prices ahead of time through contracts that cover every half-hour of the month.`,
     ...islands,
   ].join(" ");
 }
