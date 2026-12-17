@@ -34,6 +34,26 @@ const dim = (key: string) => lane.stacked && lit !== null && !lit.includes(key);
       ))
     }
     {
+      lane.weather && (
+        <>
+          {lane.weather.temperature.map((series, index) => (
+            <li>
+              <span class={`wkey wkey-${index}`} />
+              {series.label} temperature
+            </li>
+          ))}
+          <li>
+            <span class="wkey-shade" />
+            Wind, darker is windier
+          </li>
+          <li>
+            <span class="wkey-bar" />
+            Rain
+          </li>
+        </>
+      )
+    }
+    {
       lane.gap && (
         <li>
           <span class="swatch gap" />
@@ -120,6 +140,41 @@ const dim = (key: string) => lane.stacked && lit !== null && !lit.includes(key);
     font-style: italic;
   }
 
+  .wkey {
+    display: inline-block;
+    width: 1.1rem;
+    height: 0;
+    border-top: 2px solid var(--color-ink-muted);
+    margin-right: var(--space-1);
+    vertical-align: 3px;
+  }
+
+  .wkey-1 {
+    border-top-style: dashed;
+  }
+
+  .wkey-2 {
+    border-top-style: dotted;
+  }
+
+  .wkey-shade,
+  .wkey-bar {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: var(--space-1);
+    vertical-align: -1px;
+    background: var(--color-ink);
+  }
+
+  .wkey-shade {
+    opacity: 0.5;
+  }
+
+  .wkey-bar {
+    background: var(--color-ink-muted);
+  }
+
   .swatch.gap {
     background: color-mix(in srgb, var(--color-island-north) 25%, white);
     border: 1px solid var(--color-rule);
@@ -166,6 +221,25 @@ const dim = (key: string) => lane.stacked && lit !== null && !lit.includes(key);
 
   .lane-plot :global(.lane-tick) {
     font-size: 9px;
+    fill: var(--color-ink-muted);
+  }
+
+  .lane-plot :global(.lane-weather-line) {
+    fill: none;
+    stroke: var(--color-ink-muted);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .lane-plot :global(.lane-weather-dot) {
+    fill: var(--color-ink-muted);
+  }
+
+  .lane-plot :global(.lane-weather-wind) {
+    fill: var(--color-ink);
+  }
+
+  .lane-plot :global(.lane-weather-rain) {
     fill: var(--color-ink-muted);
   }
 

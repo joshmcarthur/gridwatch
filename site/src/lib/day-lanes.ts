@@ -1,3 +1,4 @@
+import type { WeatherHourly } from "@gridwatch/publisher/site-contract";
 import { centsPerKwh } from "@gridwatch/publisher/story/price-regions.ts";
 
 /**
@@ -24,6 +25,20 @@ const SQUEEZE_SHARE = 0.35;
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+const STRIP_GAP = 8;
+const TEMP_HEIGHT = 40;
+const WIND_HEIGHT = 8;
+const RAIN_HEIGHT = 12;
+const ROW_GAP = 5;
+/** Wind at or above this fills the wind strip. */
+export const WIND_FULL = 60;
+/** Rain at or above this fills the rain bar. */
+export const RAIN_FULL = 3;
+const TEMP_DASH = ["", "4 2", "1.5 2"];
+/** Height of the strips under a lane that has weather. */
+export const WEATHER_HEIGHT =
+  STRIP_GAP + TEMP_HEIGHT + ROW_GAP + WIND_HEIGHT + ROW_GAP + RAIN_HEIGHT;
+
 export type LaneUnit = "price" | "megawatts";
 
 export interface LaneSeries {
@@ -31,6 +46,28 @@ export interface LaneSeries {
   label: string;
   colour: string;
   values: Array<number | null>;
+  /** A tooltip-only series in its own unit, such as " km/h". Without it the lane's unit is used. */
+  suffix?: string;
+  decimals?: number;
+  /** Left out of the tooltip when the value is 0, such as rain or sun. */
+  hideZero?: boolean;
+}
+
+/**
+ * Weather drawn as strips under a lane, one value for each hour of the day (not each
+ * half-hour). Grey ink only, so colour stays with the grid. The site holds a value across its
+ * hour and never draws a value between two hours.
+ */
+export interface LaneWeather {
+  temperature: Array<{
+    key: string;
+    label: string;
+    values: Array<number | null>;
+  }>;
+  /** The mean of the wind points. */
+  wind: Array<number | null>;
+  /** The wettest of the rain points. */
+  rain: Array<number | null>;
 }
 
 export interface Lane {
@@ -44,6 +81,8 @@ export interface Lane {
   gap: { from: string; to: string; label: string } | null;
   /** Shown in the tooltip only, under the drawn series. */
   extra: LaneSeries[];
+  /** Strips under the plot. Absent for a lane with no weather. */
+  weather?: LaneWeather | null;
 }
 
 export interface LaneBeat {
@@ -184,6 +223,171 @@ function linePoints(
   return segments;
 }
 
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+/**
+ * The weather strips under a lane: a temperature line for each city on one scale, a wind shade
+ * and rain bars. Each hour spans two half-hours. A line joins the hourly values, with a dot at
+ * each one, and is never smoothed.
+ */
+function weatherStrips(
+  weather: LaneWeather,
+  count: number,
+  plotWidth: number,
+  plotBottom: number,
+): string {
+  const band = plotWidth / count;
+  const hourWidth = band * 2;
+  const top = plotBottom + STRIP_GAP;
+  const known = weather.temperature.flatMap((series) =>
+    series.values.filter((value): value is number => value !== null),
+  );
+  let out = "";
+  if (known.length > 0) {
+    const lo = Math.min(...known);
+    const hi = Math.max(...known);
+    const span = hi - lo || 1;
+    const y = (value: number) =>
+      top + 3 + (1 - (value - lo) / span) * (TEMP_HEIGHT - 6);
+    weather.temperature.forEach((series, index) => {
+      const dash = TEMP_DASH[index] ?? "";
+      const points = series.values.map((value, hour) =>
+        value === null
+          ? null
+          : `${((hour + 0.5) * hourWidth).toFixed(1)},${y(value).toFixed(1)}`,
+      );
+      let run: string[] = [];
+      const flush = () => {
+        if (run.length > 1)
+          out += `<polyline points="${run.join(" ")}" class="lane-weather-line"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+        run = [];
+      };
+      for (const point of points) {
+        if (point === null) flush();
+        else run.push(point);
+      }
+      flush();
+      for (const point of points) {
+        if (point === null) continue;
+        const [cx, cy] = point.split(",");
+        out += `<circle cx="${cx}" cy="${cy}" r="1.3" class="lane-weather-dot"/>`;
+      }
+    });
+    const label = (value: number, at: number) =>
+      `<text x="${plotWidth + 4}" y="${(at + 3).toFixed(1)}" class="lane-tick">${Math.round(value)}°</text>`;
+    out += label(hi, y(hi)) + (hi === lo ? "" : label(lo, y(lo)));
+  }
+  const windTop = top + TEMP_HEIGHT + ROW_GAP;
+  weather.wind.forEach((value, hour) => {
+    if (value === null) return;
+    out += `<rect x="${(hour * hourWidth + 0.3).toFixed(1)}" y="${windTop}" width="${(hourWidth - 0.6).toFixed(1)}" height="${WIND_HEIGHT}" class="lane-weather-wind" fill-opacity="${(0.1 + 0.85 * clamp01(value / WIND_FULL)).toFixed(2)}"/>`;
+  });
+  out += `<text x="${plotWidth + 4}" y="${windTop + WIND_HEIGHT - 0.5}" class="lane-tick">wind</text>`;
+  const rainBottom = windTop + WIND_HEIGHT + ROW_GAP + RAIN_HEIGHT;
+  weather.rain.forEach((value, hour) => {
+    if (value === null || value <= 0) return;
+    const bar = Math.max(1, RAIN_HEIGHT * clamp01(value / RAIN_FULL));
+    out += `<rect x="${(hour * hourWidth + 1).toFixed(1)}" y="${(rainBottom - bar).toFixed(1)}" width="${(hourWidth - 2).toFixed(1)}" height="${bar.toFixed(1)}" class="lane-weather-rain"/>`;
+  });
+  out += `<line x1="0" x2="${plotWidth}" y1="${rainBottom}" y2="${rainBottom}" class="lane-grid"/><text x="${plotWidth + 4}" y="${rainBottom - 0.5}" class="lane-tick">rain</text>`;
+  return `<g class="lane-weather">${out}</g>`;
+}
+
+/**
+ * Hourly weather as tooltip rows (one for each point) and as strips. Null when the hours do
+ * not match the half-hours: a day shows no weather rather than a shifted one.
+ */
+export function laneWeather(
+  hourly: WeatherHourly[],
+  count: number,
+): { extra: LaneSeries[]; weather: LaneWeather } | null {
+  const hours = count / 2;
+  if (
+    !Number.isInteger(hours) ||
+    hourly.length === 0 ||
+    hourly.some((point) => point.temperature_celsius.length !== hours)
+  )
+    return null;
+  const of = (question: WeatherHourly["question"]) =>
+    hourly.filter((point) => point.question === question);
+  const hold = (values: Array<number | null>) =>
+    Array.from({ length: count }, (_, i) => values[Math.floor(i / 2)] ?? null);
+  const row = (
+    prefix: string,
+    point: WeatherHourly,
+    values: Array<number | null>,
+    extras: Pick<LaneSeries, "suffix" | "decimals" | "hideZero">,
+  ): LaneSeries => ({
+    key: `${prefix}-${point.point_id}`,
+    label: `${prefix}, ${point.name}`,
+    colour: "",
+    values: hold(values),
+    ...extras,
+  });
+  const temperature = of("temperature");
+  const wind = of("wind");
+  const rain = of("rain");
+  const sun = of("solar");
+  const across = (
+    points: WeatherHourly[],
+    pick: (point: WeatherHourly) => Array<number | null>,
+    combine: (values: number[]) => number,
+  ) =>
+    Array.from({ length: hours }, (_, hour) => {
+      const values = points
+        .map((point) => pick(point)[hour] ?? null)
+        .filter((value): value is number => value !== null);
+      return values.length === 0 ? null : combine(values);
+    });
+  return {
+    extra: [
+      ...temperature.map((point) =>
+        row("Temperature", point, point.temperature_celsius, {
+          suffix: " °C",
+          decimals: 1,
+        }),
+      ),
+      ...wind.map((point) =>
+        row("Wind", point, point.wind_kilometres_per_hour, {
+          suffix: " km/h",
+          decimals: 0,
+        }),
+      ),
+      ...rain.map((point) =>
+        row("Rain", point, point.rain_millimetres, {
+          suffix: " mm",
+          decimals: 1,
+          hideZero: true,
+        }),
+      ),
+      ...sun.map((point) =>
+        row("Sun", point, point.sun_watts_per_square_metre, {
+          suffix: " W/m²",
+          decimals: 0,
+          hideZero: true,
+        }),
+      ),
+    ],
+    weather: {
+      temperature: temperature.map((point) => ({
+        key: point.point_id,
+        label: point.name,
+        values: point.temperature_celsius,
+      })),
+      wind: across(
+        wind,
+        (point) => point.wind_kilometres_per_hour,
+        (values) => values.reduce((a, b) => a + b, 0) / values.length,
+      ),
+      rain: across(
+        rain,
+        (point) => point.rain_millimetres,
+        (values) => Math.max(...values),
+      ),
+    },
+  };
+}
+
 /** The lane as SVG. The client moves `[data-lane-cursor]` and `[data-lane-hover]`. */
 export function laneSvg(
   lane: Lane,
@@ -196,7 +400,9 @@ export function laneSvg(
   const scale = laneScale(lane, wide);
   const plotWidth = wide ? WIDE_PLOT_WIDTH : LANE_PLOT_WIDTH;
   const plotBottom = scale.height;
-  const height = plotBottom + (axis ? AXIS_HEIGHT : 0);
+  const weather = lane.weather ?? null;
+  const contentBottom = plotBottom + (weather ? WEATHER_HEIGHT : 0);
+  const height = contentBottom + (axis ? AXIS_HEIGHT : 0);
   const width = plotWidth + LANE_TICK_WIDTH;
   const band = count > 0 ? plotWidth / count : 0;
   const x0 = (index: number) => index * band;
@@ -207,7 +413,7 @@ export function laneSvg(
     .filter((beat) => !(beat.from === 1 && beat.to === count))
     .map(
       (beat) =>
-        `<rect x="${x0(beat.from - 1).toFixed(1)}" y="0" width="${((beat.to - beat.from + 1) * band).toFixed(1)}" height="${plotBottom}" class="lane-beat"/>`,
+        `<rect x="${x0(beat.from - 1).toFixed(1)}" y="0" width="${((beat.to - beat.from + 1) * band).toFixed(1)}" height="${contentBottom}" class="lane-beat"/>`,
     )
     .join("");
 
@@ -289,13 +495,13 @@ export function laneSvg(
         .map((tick) => {
           const anchor =
             tick.index === 0 ? "start" : tick.index >= count ? "end" : "middle";
-          return `<text x="${x0(tick.index).toFixed(1)}" y="${plotBottom + 11}" text-anchor="${anchor}" class="lane-tick">${tick.label}</text>`;
+          return `<text x="${x0(tick.index).toFixed(1)}" y="${contentBottom + 11}" text-anchor="${anchor}" class="lane-tick">${tick.label}</text>`;
         })
         .join("")
     : "";
 
   const cx = xc(period - 1).toFixed(1);
-  return `<svg xmlns="${SVG_NS}" viewBox="0 0 ${width} ${height}" class="lane-svg${wide ? " wide" : ""}" data-lane-svg data-count="${count}" data-plot-width="${plotWidth}" aria-hidden="true" focusable="false">${shading}${squeeze}${grid}${body}${axisLabels}<line data-lane-hover x1="0" x2="0" y1="0" y2="${plotBottom}" class="lane-hover" visibility="hidden"/><line data-lane-cursor x1="${cx}" x2="${cx}" y1="0" y2="${plotBottom}" class="lane-cursor"/></svg>`;
+  return `<svg xmlns="${SVG_NS}" viewBox="0 0 ${width} ${height}" class="lane-svg${wide ? " wide" : ""}" data-lane-svg data-count="${count}" data-plot-width="${plotWidth}" aria-hidden="true" focusable="false">${shading}${squeeze}${grid}${body}${weather ? weatherStrips(weather, count, plotWidth, plotBottom) : ""}${axisLabels}<line data-lane-hover x1="0" x2="0" y1="0" y2="${contentBottom}" class="lane-hover" visibility="hidden"/><line data-lane-cursor x1="${cx}" x2="${cx}" y1="0" y2="${contentBottom}" class="lane-cursor"/></svg>`;
 }
 
 /** x of a half-hour's centre, as a share of the whole SVG width (plot plus ticks). */
@@ -351,14 +557,16 @@ export function tooltipRows(lane: Lane, index: number): TooltipRow[] {
   const extra = lane.extra
     .map((series) => {
       const value = series.values[index] ?? null;
-      return value === null
-        ? null
-        : {
-            label: series.label,
-            colour: null,
-            value: formatLaneValue(lane.unit, value),
-            note: "",
-          };
+      if (value === null || (series.hideZero && value === 0)) return null;
+      return {
+        label: series.label,
+        colour: null,
+        value:
+          series.suffix === undefined
+            ? formatLaneValue(lane.unit, value)
+            : `${value.toFixed(series.decimals ?? 0)}${series.suffix}`,
+        note: "",
+      };
     })
     .filter((item) => item !== null);
   return [...drawn, ...extra];

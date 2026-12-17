@@ -19,6 +19,7 @@ import {
   generationLaneSentence,
   type Lane,
   type LaneTick,
+  laneWeather,
   priceLaneSentence,
   reserveLaneSentence,
 } from "./day-lanes.ts";
@@ -636,6 +637,9 @@ export function dayLanes(
       if (values.every((value) => value === null)) return null;
       return values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
     });
+    const weather = day.weather?.hourly
+      ? laneWeather(day.weather.hourly, count)
+      : null;
     lanes.push({
       id: "generation",
       name: "Generation",
@@ -657,7 +661,9 @@ export function dayLanes(
           colour: "",
           values: islandTotal(island),
         })),
+        ...(weather?.extra ?? []),
       ],
+      weather: weather?.weather ?? null,
     });
   }
   return lanes;

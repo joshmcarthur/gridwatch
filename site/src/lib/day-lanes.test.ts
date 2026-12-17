@@ -1,3 +1,4 @@
+import type { WeatherHourly } from "@gridwatch/publisher/site-contract";
 import { expect, test } from "vitest";
 import {
   cableLaneSentence,
@@ -8,8 +9,10 @@ import {
   laneIndexAt,
   laneScale,
   laneSvg,
+  laneWeather,
   priceLaneSentence,
   tooltipRows,
+  WEATHER_HEIGHT,
 } from "./day-lanes.ts";
 
 const priceLane = (values: Array<number | null>): Lane => ({
@@ -116,4 +119,90 @@ test("the cable lane sentence uses the singular for one half-hour and says all d
   expect(cableLaneSentence([-500, -400])).toBe(
     "Electricity flowed south on the cable all day.",
   );
+});
+
+const hourlyPoint = (
+  point_id: string,
+  name: string,
+  question: WeatherHourly["question"],
+  values: Partial<WeatherHourly> = {},
+): WeatherHourly => ({
+  point_id,
+  name,
+  question,
+  temperature_celsius: [10, 12],
+  wind_kilometres_per_hour: [20, 40],
+  rain_millimetres: [0, 1.25],
+  sun_watts_per_square_metre: [0, 300],
+  ...values,
+});
+
+const hourly = [
+  hourlyPoint("auckland", "Auckland", "temperature"),
+  hourlyPoint("manawatu", "Manawatū", "wind"),
+  hourlyPoint("makara", "Mākara", "wind", {
+    wind_kilometres_per_hour: [30, null],
+  }),
+  hourlyPoint("pukaki", "Pukaki / Aoraki", "rain"),
+  hourlyPoint("waikato", "Waikato", "solar"),
+];
+
+test("weather holds each hour across its two half-hours, and a DST day's 23 hours match 46 periods", () => {
+  const weather = laneWeather(hourly, 4);
+  const temperature = weather?.extra.find((s) => s.key.endsWith("auckland"));
+  expect(temperature?.values).toEqual([10, 10, 12, 12]);
+  // 24 hours do not fit 46 half-hours, so the lane shows no weather rather than a shifted one.
+  expect(
+    laneWeather(
+      [
+        hourlyPoint("auckland", "Auckland", "temperature", {
+          temperature_celsius: [1],
+        }),
+      ],
+      4,
+    ),
+  ).toBeNull();
+  expect(laneWeather(hourly, 5)).toBeNull();
+});
+
+test("weather tooltip rows carry their own units and leave out dry or dark hours", () => {
+  const weather = laneWeather(hourly, 4);
+  const lane: Lane = {
+    ...priceLane([1, 1, 1, 1]),
+    extra: weather?.extra ?? [],
+  };
+  expect(tooltipRows(lane, 0).map((r) => `${r.label} ${r.value}`)).toEqual([
+    "Ōtāhuhu 0.1c",
+    "Temperature, Auckland 10.0 °C",
+    "Wind, Manawatū 20 km/h",
+    "Wind, Mākara 30 km/h",
+  ]);
+  expect(tooltipRows(lane, 2).map((r) => `${r.label} ${r.value}`)).toEqual([
+    "Ōtāhuhu 0.1c",
+    "Temperature, Auckland 12.0 °C",
+    "Wind, Manawatū 40 km/h",
+    "Rain, Pukaki / Aoraki 1.3 mm",
+    "Sun, Waikato 300 W/m²",
+  ]);
+});
+
+test("the strips average the wind points and take the wettest rain point", () => {
+  const weather = laneWeather(hourly, 4)?.weather;
+  expect(weather?.wind).toEqual([25, 40]);
+  expect(weather?.rain).toEqual([0, 1.25]);
+});
+
+test("a lane with weather is taller and its cursor spans the strips", () => {
+  const plain = laneSvg(priceLane([1, 1, 1, 1]), [], 1);
+  const lane: Lane = {
+    ...priceLane([1, 1, 1, 1]),
+    weather: laneWeather(hourly, 4)?.weather ?? null,
+  };
+  const svg = laneSvg(lane, [], 1);
+  expect(plain).not.toContain("lane-weather");
+  expect(svg).toContain("lane-weather-line");
+  const heightOf = (html: string) =>
+    Number(/viewBox="0 0 \d+ ([\d.]+)"/.exec(html)?.[1]);
+  expect(heightOf(svg)).toBe(heightOf(plain) + WEATHER_HEIGHT);
+  expect(svg).toMatch(new RegExp(`data-lane-cursor[^>]*y2="${heightOf(svg)}"`));
 });
