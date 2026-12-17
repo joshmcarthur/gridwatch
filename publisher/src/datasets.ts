@@ -15,6 +15,7 @@ import { priceSeparation } from "./gold/price-separation.ts";
 import { prices } from "./gold/prices.ts";
 import { reservePriceAnomaly } from "./gold/reserve-price-anomaly.ts";
 import { reserves } from "./gold/reserves.ts";
+import { weather, weatherRainWeek } from "./gold/weather.ts";
 import { publishClearedOffers } from "./silver/cleared-offers.ts";
 import type {
   PartitionKey,
@@ -183,4 +184,8 @@ export const datasets: PublisherDataset[] = [
   episodeRanking,
   // After gold_prices: the dates come from price_daily_summary.
   hedgePrices,
+  // Weather: reads silver weather_hourly and the normals snapshot. Nothing in the episode chain reads it.
+  weather,
+  // After gold_weather: the week of rain reads weather_by_point_day.
+  weatherRainWeek,
 ];

@@ -260,6 +260,29 @@ test("a new snapshot changes the fingerprint of dates on or after it only", asyn
   );
 });
 
+// Catches: a version without the snapshot date. Two snapshots can hold the same bronze sha
+// (the data did not change), and the gold row names the snapshot date it read.
+test("a newer snapshot with the same sha changes the fingerprint of a date that now reads it", async () => {
+  await writeGold("upstream_gold", "2026-11-20", "g1");
+  await writeSnapshot("2026-11-05", "same-sha");
+  const before = await fingerprintOf([UPSTREAM, SNAPSHOTS], "2026-11-20");
+  await writeSnapshot("2026-11-15", "same-sha");
+  expect(await fingerprintOf([UPSTREAM, SNAPSHOTS], "2026-11-20")).not.toBe(
+    before,
+  );
+});
+
+// Catches: a reader that picks a folder that a failed write left empty (the fingerprint skips it).
+test("snapshotDate skips a snapshot folder with no data.parquet", async () => {
+  await writeSnapshot("2026-11-05", "s-early");
+  await mkdir(join(silverDir, "some_snapshots", "snapshot_date=2026-11-15"), {
+    recursive: true,
+  });
+  expect(snapshotDate(silverDir, "some_snapshots", "2026-11-20")).toBe(
+    "2026-11-05",
+  );
+});
+
 // Catches: snapshot dates setting the gold dates, a table with no snapshot throwing, and a
 // snapshot input accepted as the first input.
 test("a snapshot input does not decide which dates are wanted, and no snapshot wants no date", async () => {
