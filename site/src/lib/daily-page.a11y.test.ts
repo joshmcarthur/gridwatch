@@ -253,6 +253,10 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
       "Contains modified Copernicus Climate Change Service",
     );
     expect(july).toContain('id="word-weather"');
+    // The hourly table is in the disclosure, labelled by its caption, with a jump link.
+    expect(july).toContain('id="weather-hourly"');
+    expect(july).toContain('aria-labelledby="weather-hourly-caption"');
+    expect(july).toContain('href="#weather-hourly"');
     expect(july).toContain(
       "Where the energy went</a> shows as estimated demand",
     );
@@ -262,5 +266,6 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
     expect(september).not.toContain("open-meteo.com");
     expect(september).not.toContain("Copernicus");
     expect(september).not.toContain('id="word-weather"');
+    expect(september).not.toContain('id="weather-hourly"');
   },
 );

@@ -23,6 +23,7 @@ import {
   neighbouringDays,
   pageLead,
   totalsSentence,
+  weatherHourTable,
   weatherSentences,
 } from "./daily-page.ts";
 import { loadSiteDay, loadSiteIndex } from "./site-data.ts";
@@ -885,4 +886,63 @@ test("weatherSentences never says inflow, consumption, load, because or due to",
   expect(strings).toHaveLength(9);
   for (const text of strings)
     expect(text).not.toMatch(/inflow|consumption|load|because|due to/i);
+});
+
+const tableDay = (hours: number) => ({
+  periods: Array.from({ length: hours * 2 }, (_, i) => ({
+    period: i + 1,
+    start_utc: new Date(
+      Date.UTC(2026, 6, 26, 12, 0) + i * 30 * 60 * 1000,
+    ).toISOString(),
+  })),
+  weather: {
+    hourly: [
+      {
+        point_id: "auckland",
+        name: "Auckland",
+        question: "temperature" as const,
+        latitude: -36.85,
+        longitude: 174.76,
+        temperature_celsius: Array.from({ length: hours }, (_, i) => i + 0.25),
+        wind_kilometres_per_hour: [],
+        rain_millimetres: [],
+        sun_watts_per_square_metre: [],
+      },
+      {
+        point_id: "pukaki",
+        name: "Pukaki / Aoraki",
+        question: "rain" as const,
+        latitude: -43.8,
+        longitude: 170.05,
+        temperature_celsius: Array.from({ length: hours }, () => 0),
+        wind_kilometres_per_hour: [],
+        rain_millimetres: Array.from({ length: hours }, (_, i) =>
+          i === 1 ? null : 0.5,
+        ),
+        sun_watts_per_square_metre: [],
+      },
+    ],
+  },
+});
+
+test("weatherHourTable has a row for each hour of the day and a column for each point", () => {
+  // 25 hours is the day the clocks go back: 50 periods.
+  const table = weatherHourTable(tableDay(25) as never);
+  expect(table?.rows).toHaveLength(25);
+  expect(table?.headers).toEqual([
+    "Hour starting",
+    "Auckland, °C",
+    "Pukaki / Aoraki rain, mm",
+  ]);
+  expect(table?.rows[0]?.slice(1)).toEqual(["0.3", "0.5"]);
+  // A gap is named, never printed as 0.
+  expect(table?.rows[1]?.[2]).toBe("no data");
+});
+
+test("weatherHourTable is null when the hours do not match the half-hours", () => {
+  const day = tableDay(24);
+  expect(
+    weatherHourTable({ ...day, periods: day.periods.slice(0, 46) } as never),
+  ).toBeNull();
+  expect(weatherHourTable({ periods: day.periods } as never)).toBeNull();
 });

@@ -29,9 +29,13 @@ const { plots, tableCaptionId, tableCaption, headers, rows, legendLabel, notice 
   {plots.map((svg) => (
     <Fragment set:html={svg} />
   ))}
-  <ul class="legend" aria-label={legendLabel}>
-    <slot name="legend" />
-  </ul>
+  {
+    Astro.slots.has("legend") && (
+      <ul class="legend" aria-label={legendLabel}>
+        <slot name="legend" />
+      </ul>
+    )
+  }
   <figcaption>
     <slot name="caption" />
   </figcaption>

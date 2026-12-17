@@ -3,6 +3,7 @@ import AiWriteup from "../../../../components/AiWriteup.astro";
 import DayCompare from "../../../../components/DayCompare.astro";
 import EnergySankeyChart from "../../../../components/EnergySankeyChart.astro";
 import EventStory from "../../../../components/EventStory.astro";
+import ChartFigure from "../../../../components/ChartFigure.astro";
 import FuelPlants from "../../../../components/FuelPlants.astro";
 import NodalPriceMap from "../../../../components/NodalPriceMap.astro";
 import PriceChart from "../../../../components/PriceChart.astro";
@@ -19,6 +20,7 @@ import {
   monthGroups,
   neighbouringDays,
   totalsSentence,
+  weatherHourTable,
   weatherSentences,
 } from "../../../../lib/daily-page";
 import { dayBeats } from "@gridwatch/publisher/story/day-beats.ts";
@@ -56,12 +58,14 @@ const gap = gapNote(day);
 const neighbours = neighbouringDays(index, date);
 const months = monthGroups(index);
 const publishedEvents = eventsOnDay(day);
+const weatherTable = weatherHourTable(day);
 // Jump links at the top of the charts and tables. The plant tables only show with plant rows.
 const numberSections = [
   { id: "generation-mix", label: "Generation" },
   { id: "wholesale-prices", label: "Prices" },
   { id: "reserve-prices", label: "Reserve" },
   { id: "energy-flow", label: "Where the energy went" },
+  ...(weatherTable ? [{ id: "weather-hourly", label: "Weather" }] : []),
   ...(fuelPlants(day).kind === "ready"
     ? [{ id: "fuel-plants", label: "Plants" }]
     : []),
@@ -132,6 +136,14 @@ const eventLink = firstEvent
               Contains modified Copernicus Climate Change Service information {year}.
             </p>
           </div>
+        )
+      }
+      {
+        weather.length === 0 && weatherTable && (
+          <p class="credit">
+            Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>.
+            Contains modified Copernicus Climate Change Service information {year}.
+          </p>
         )
       }
       <NodalPriceMap day={day} story={story} />
@@ -206,6 +218,29 @@ const eventLink = firstEvent
           <h3 id="energy-flow">Where the energy went</h3>
           <EnergySankeyChart day={day} />
         </section>
+
+        {
+          weatherTable && (
+            <section aria-labelledby="weather-hourly">
+              <h3 id="weather-hourly">The weather, hour by hour</h3>
+              <ChartFigure
+                plots={[]}
+                legendLabel="Weather points"
+                tableCaptionId="weather-hourly-caption"
+                tableCaption="Weather at each of the nine points, for each hour of the day, in New Zealand time."
+                headers={weatherTable.headers}
+                rows={weatherTable.rows}
+              >
+                <p slot="caption">
+                  The same numbers as the lines, shades and tags beside the map. Each
+                  hour's value covers both half-hours of that hour. Weather data by{" "}
+                  <a href="https://open-meteo.com/">Open-Meteo.com</a>. Contains
+                  modified Copernicus Climate Change Service information {year}.
+                </p>
+              </ChartFigure>
+            </section>
+          )
+        }
       </div>
 
       <FuelPlants day={day} />

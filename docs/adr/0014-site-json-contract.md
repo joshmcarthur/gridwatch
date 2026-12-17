@@ -124,6 +124,8 @@ Amended 2026-12-17. The exporter writes an optional `weather` section on every d
 - **Validation.** A row with `inputs_complete` true must have every number.
 - **`complete` on the day and the index.** Unchanged. `weather` is not in `SECTIONS`. It does not take part in `complete`, and `sections` and `latest_complete_sections` have no entry for it. The versions of its gold inputs enter the day hash, so a late weather fill rebuilds the day.
 - **Absence.** An older day file omits the field. The site then shows no weather.
+- **Hourly series.** `weather.hourly` is optional. It has one entry for each of the nine points: `point_id`, `name`, `question` (`temperature`, `wind`, `rain` or `solar`), the requested `latitude` and `longitude`, and four arrays (`temperature_celsius`, `wind_kilometres_per_hour`, `rain_millimetres`, `sun_watts_per_square_metre`). Each array has one value for each hour of the NZ day: 23, 24 or 25, half the periods. Hour `k` (0 based) covers periods `2k + 1` and `2k + 2`. A null is a gap, never a zero. The exporter reads silver `weather_hourly` directly: the gold day table already folds the silver version into its `inputs_sha256`, so a late silver fill still rebuilds the day. `silver_tables` lists `weather_hourly`. `EXPORT_VERSION` is 16.
+- **How the site draws it.** The site holds each value across its hour and never draws a value between two hours. Weather is grey ink, so colour stays with the grid fuels. A day whose hours do not match its half-hours shows no weather. Every page that shows weather credits Open-Meteo and Copernicus ([ADR-0033](0033-weather-era5-open-meteo.md)).
 
 ### Amendment (#268): agreed contract prices
 
