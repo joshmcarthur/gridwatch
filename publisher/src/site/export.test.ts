@@ -150,6 +150,37 @@ test("a valid day passes, with and without the optional extensions", () => {
         link_losses_megawatt_hours: null,
         inputs_complete: null,
       },
+      agreed_prices: {
+        state: "complete",
+        missing_periods: [],
+        analysis_version: 1,
+        inputs_sha256: "abc",
+        silver_tables: ["hedge_disclosures"],
+        gold_tables: ["hedge_price_by_island_month"],
+        datasets: [],
+        islands: [
+          {
+            island: "NI",
+            zone_code: "UNI",
+            point_of_connection: "OTA2201",
+            delivery_month: "2026-09-01",
+            enough_trades: true,
+            p10_price: 53,
+            p50_price: 71.65,
+            p90_price: 98.85,
+          },
+          {
+            island: "SI",
+            zone_code: "LSI",
+            point_of_connection: "BEN2201",
+            delivery_month: "2026-09-01",
+            enough_trades: false,
+            p10_price: null,
+            p50_price: null,
+            p90_price: null,
+          },
+        ],
+      },
       observations: { state: "incomplete" },
       nodal_map: {
         state: "missing",
@@ -275,6 +306,99 @@ test("the validator rejects a missing reserves section that carries classes", ()
       },
     }),
   ).toThrow("reserves.classes: a missing section has no entries");
+});
+
+test("the validator rejects a missing agreed_prices section that carries islands", () => {
+  const day = sampleDay();
+  expect(() =>
+    assertSiteDay({
+      ...day,
+      agreed_prices: {
+        state: "missing",
+        missing_periods: [],
+        analysis_version: null,
+        inputs_sha256: null,
+        silver_tables: ["hedge_disclosures"],
+        gold_tables: ["hedge_price_by_island_month"],
+        datasets: [],
+        islands: [
+          {
+            island: "NI",
+            zone_code: "UNI",
+            point_of_connection: "OTA2201",
+            delivery_month: "2026-09-01",
+            enough_trades: true,
+            p10_price: 1,
+            p50_price: 2,
+            p90_price: 3,
+          },
+        ],
+      },
+    }),
+  ).toThrow("agreed_prices.islands: a missing section has no entries");
+});
+
+test("the validator rejects an agreed price on an island without enough trades", () => {
+  const day = sampleDay();
+  expect(() =>
+    assertSiteDay({
+      ...day,
+      agreed_prices: {
+        state: "complete",
+        missing_periods: [],
+        analysis_version: 1,
+        inputs_sha256: "abc",
+        silver_tables: ["hedge_disclosures"],
+        gold_tables: ["hedge_price_by_island_month"],
+        datasets: [],
+        islands: [
+          {
+            island: "NI",
+            zone_code: "UNI",
+            point_of_connection: "OTA2201",
+            delivery_month: "2026-09-01",
+            enough_trades: false,
+            p10_price: 1,
+            p50_price: 2,
+            p90_price: 3,
+          },
+        ],
+      },
+    }),
+  ).toThrow("prices are null when there are not enough trades");
+});
+
+test("the validator rejects an agreed price month that is not the first day", () => {
+  const day = sampleDay();
+  expect(() =>
+    assertSiteDay({
+      ...day,
+      agreed_prices: {
+        state: "complete",
+        missing_periods: [],
+        analysis_version: 1,
+        inputs_sha256: "abc",
+        silver_tables: ["hedge_disclosures"],
+        gold_tables: ["hedge_price_by_island_month"],
+        datasets: [],
+        islands: [
+          {
+            ...{
+              island: "NI",
+              zone_code: "UNI",
+              point_of_connection: "OTA2201",
+              delivery_month: "2026-09-01",
+              enough_trades: true,
+              p10_price: 1,
+              p50_price: 2,
+              p90_price: 3,
+            },
+            delivery_month: "2026-09-15",
+          },
+        ],
+      },
+    }),
+  ).toThrow("agreed_prices.islands[0].delivery_month: expected YYYY-MM-01");
 });
 
 test("a reserves class may omit price", () => {
@@ -679,6 +803,25 @@ async function writeReservesGold(
       rows_present: "INTEGER",
     },
     day.map((row) => ({ ...stamp, ...row })),
+  );
+}
+
+/** Agreed contract price gold for a date. */
+async function writeAgreedPricesGold(date: string, islands: Row[]) {
+  await writeGold(
+    "hedge_price_by_island_month",
+    date,
+    {
+      island: "VARCHAR",
+      zone_code: "VARCHAR",
+      point_of_connection: "VARCHAR",
+      delivery_month: "DATE",
+      enough_trades: "BOOLEAN",
+      p10_price: "DOUBLE",
+      p50_price: "DOUBLE",
+      p90_price: "DOUBLE",
+    },
+    islands,
   );
 }
 
@@ -1216,6 +1359,97 @@ test("a day with no reserve gold exports reserves as missing, never zeros", asyn
   expect(day.reserves?.classes).toEqual([]);
   expect(day.reserves?.analysis_version).toBeNull();
   expect(day.reserves?.inputs_sha256).toBeNull();
+  expect(day.agreed_prices).toMatchObject({ state: "missing", islands: [] });
+});
+
+test("agreed_prices carries the gold rows, NI then SI, rounded to 2 dp", async () => {
+  await writeAgreedPricesGold(DATE, [
+    {
+      island: "SI",
+      zone_code: "LSI",
+      point_of_connection: "BEN2201",
+      delivery_month: "2026-11-01",
+      enough_trades: true,
+      p10_price: 27.123,
+      p50_price: 34,
+      p90_price: 48.004,
+    },
+    {
+      island: "NI",
+      zone_code: "UNI",
+      point_of_connection: "OTA2201",
+      delivery_month: "2026-11-01",
+      enough_trades: true,
+      p10_price: 43.555,
+      p50_price: 53.1,
+      p90_price: 64,
+    },
+  ]);
+  const day = await buildSiteDay({
+    goldDir,
+    date: DATE,
+    completeness: completenessView(),
+  });
+  assertSiteDay(day);
+  expect(day.agreed_prices).toMatchObject({
+    state: "complete",
+    analysis_version: 1,
+    inputs_sha256: `sha-${DATE}`,
+    silver_tables: ["hedge_disclosures"],
+    gold_tables: ["hedge_price_by_island_month"],
+    islands: [
+      {
+        island: "NI",
+        zone_code: "UNI",
+        point_of_connection: "OTA2201",
+        delivery_month: "2026-11-01",
+        enough_trades: true,
+        p10_price: 43.56,
+        p50_price: 53.1,
+        p90_price: 64,
+      },
+      {
+        island: "SI",
+        zone_code: "LSI",
+        point_of_connection: "BEN2201",
+        delivery_month: "2026-11-01",
+        enough_trades: true,
+        p10_price: 27.12,
+        p50_price: 34,
+        p90_price: 48,
+      },
+    ],
+  });
+});
+
+test("agreed_prices keeps null prices as null when there are not enough trades", async () => {
+  await writeAgreedPricesGold(DATE, [
+    {
+      island: "NI",
+      zone_code: "UNI",
+      point_of_connection: "OTA2201",
+      delivery_month: "2026-11-01",
+      enough_trades: false,
+      p10_price: null,
+      p50_price: null,
+      p90_price: null,
+    },
+  ]);
+  const day = await buildSiteDay({
+    goldDir,
+    date: DATE,
+    completeness: completenessView(),
+  });
+  assertSiteDay(day);
+  expect(day.agreed_prices?.islands).toMatchObject([
+    {
+      island: "NI",
+      enough_trades: false,
+      p10_price: null,
+      p50_price: null,
+      p90_price: null,
+    },
+  ]);
 });
 
 test("reserves is incomplete when a class-island period has no price", async () => {
@@ -2096,6 +2330,8 @@ test("the exporter lock sample matches end to end, on trimmed generation and syn
     (s) => s.from === "OTA2201" && s.to === "BEN2201",
   );
   expect(otaBen?.spread.every((value) => value === 20)).toBe(true);
+  // The lock has no hedge silver, so there are no agreed prices.
+  expect(built.agreed_prices).toMatchObject({ state: "missing", islands: [] });
   // 2026-09-27 has generation and prices, but no HVDC_Flows: the month-lag day.
   expect(built.sankey).toMatchObject({
     state: "missing",

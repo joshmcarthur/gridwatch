@@ -9,6 +9,8 @@ The site builds these files when `DATA_ROOT/gold/site/index.json` is missing. Th
 | 2026-09-27 | DST start, 46 periods |
 | 2026-10-29 | Ordinary Thursday, 48 periods |
 
+27 July and 26 September also carry agreed contract prices (`agreed_prices`), from the real hedge gold. 27 September and 29 October do not, so an older file still renders without the sentence.
+
 Each day has a full fuel mix, real Otahuhu / Haywards / Benmore prices, and a complete energy-balance Sankey. 27 July keeps that day's gold episodes and the Unreviewed event. The other three days may have an empty episode list: the 28-day detector window is not in this sample.
 
 27 July also carries a `weather` section from real gold, so its page shows the weather sentences. The other days have none, so an older file still renders without it.

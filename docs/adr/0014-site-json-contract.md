@@ -124,3 +124,12 @@ Amended 2026-12-17. The exporter writes an optional `weather` section on every d
 - **Validation.** A row with `inputs_complete` true must have every number.
 - **`complete` on the day and the index.** Unchanged. `weather` is not in `SECTIONS`. It does not take part in `complete`, and `sections` and `latest_complete_sections` have no entry for it. The versions of its gold inputs enter the day hash, so a late weather fill rebuilds the day.
 - **Absence.** An older day file omits the field. The site then shows no weather.
+
+### Amendment (#268): agreed contract prices
+
+Amended 2026-12-17. The exporter writes an optional `agreed_prices` section: for each island, P10, P50 and P90 of the prices agreed before the day's month began, in $/MWh. The contract version stays 1. `EXPORT_VERSION` is 15, so published days rebuild.
+
+- **Absence.** An older day file omits the field. A day with no gold partition has state `missing` and no islands, never zeros.
+- **Null is missing.** An island with `enough_trades` false has null prices, never a number.
+- **Not part of `complete`.** The section is not in `sections` or `latest_complete_sections`.
+- **Rebuild.** The section is in the day hash through its gold `inputs_sha256`, so a change in the underlying data rebuilds the day.

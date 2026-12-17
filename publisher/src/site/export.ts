@@ -21,6 +21,10 @@ import {
   type SiteIndexDay,
 } from "./contract.ts";
 import {
+  AGREED_PRICES_SECTION,
+  buildAgreedPrices,
+} from "./export-agreed-prices.ts";
+import {
   datasetStatus,
   type Section,
   sectionDatasets,
@@ -42,7 +46,7 @@ export { round };
  * Bump by hand when the export logic changes. It is part of `export_sha256`, so every day is
  * rebuilt (ADR-0014).
  */
-export const EXPORT_VERSION = 14;
+export const EXPORT_VERSION = 15;
 
 const SECTIONS: readonly Section[] = [
   GENERATION_SECTION,
@@ -51,6 +55,7 @@ const SECTIONS: readonly Section[] = [
   EPISODES_SECTION,
   RESERVES_SECTION,
   NODAL_MAP_SECTION,
+  AGREED_PRICES_SECTION,
 ];
 
 /** Every silver dataset that a section reads, sorted. */
@@ -123,6 +128,12 @@ export async function buildSiteDay(options: {
       completeness,
       periods,
     );
+    const agreedPrices = await buildAgreedPrices(
+      connection,
+      goldDir,
+      date,
+      completeness,
+    );
     const events = await buildEvents(connection, goldDir, date);
     const weather = await buildWeather(connection, goldDir, date);
     const narrative = readDayNarrative(goldDir, date);
@@ -143,6 +154,7 @@ export async function buildSiteDay(options: {
       sankey,
       episodes,
       nodal_map: nodalMap,
+      agreed_prices: agreedPrices,
       events,
       weather,
       ...(narrative && { narrative }),

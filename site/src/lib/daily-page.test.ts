@@ -8,6 +8,7 @@ import type {
 } from "@gridwatch/publisher/site-contract";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
+  agreedPriceSentence,
   dailyPath,
   dailyStaticPaths,
   dateFromParams,
@@ -456,6 +457,137 @@ test("totalsSentence gives generation, then what the cable sent and what arrived
   expect(totalsSentence(noCable)).toBe(
     "The two islands generated 102,764 MWh over the day.",
   );
+});
+
+type AgreedDay = Parameters<typeof agreedPriceSentence>[0];
+
+const agreedRow = (
+  island: "NI" | "SI",
+  month: string,
+  [p10, p50, p90]: [number, number, number],
+  enough = true,
+) => ({
+  island,
+  zone_code: island === "NI" ? "UNI" : "LSI",
+  point_of_connection: island === "NI" ? "OTA2201" : "BEN2201",
+  delivery_month: month,
+  enough_trades: enough,
+  p10_price: enough ? p10 : null,
+  p50_price: enough ? p50 : null,
+  p90_price: enough ? p90 : null,
+});
+
+/** A day with only what `agreedPriceSentence` reads: the agreed prices and the two averages. */
+function agreedDay(
+  rows: ReturnType<typeof agreedRow>[],
+  averages: { OTA2201: number | null; BEN2201: number | null },
+  state: "complete" | "missing" = "complete",
+): AgreedDay {
+  return {
+    agreed_prices: { state, islands: rows },
+    prices: {
+      nodes: Object.entries(averages).map(([poc, mean]) => ({
+        point_of_connection: poc,
+        daily: { mean_price: mean },
+      })),
+    },
+  } as unknown as AgreedDay;
+}
+
+test("agreedPriceSentence says a day inside the range of pre-agreed prices on both islands", () => {
+  const day = agreedDay(
+    [
+      agreedRow("NI", "2026-08-01", [65, 104, 144]),
+      agreedRow("SI", "2026-08-01", [49, 90, 133]),
+    ],
+    { OTA2201: 128.73, BEN2201: 93.82 },
+  );
+  expect(agreedPriceSentence(day)).toBe(
+    "Before August began, buyers and sellers agreed prices for future electricity through contracts that cover every half-hour of the month. In the Upper North Island the typical pre-agreed price was about 10c per kWh, and the wholesale price at Ōtāhuhu averaged 13c on this day, inside the range of most pre-agreed prices. In the Lower South Island the typical pre-agreed price was about 9.0c per kWh, and the wholesale price at Benmore averaged 9.4c on this day, inside the range of most pre-agreed prices.",
+  );
+});
+
+test("agreedPriceSentence gives each island its own outcome, above and below", () => {
+  const day = agreedDay(
+    [
+      agreedRow("NI", "2026-07-01", [89.25, 138.55, 185]),
+      agreedRow("SI", "2026-07-01", [77.42, 123.2, 165.44]),
+    ],
+    { OTA2201: 248.67, BEN2201: 70.6 },
+  );
+  expect(agreedPriceSentence(day)).toBe(
+    "Before July began, buyers and sellers agreed prices for future electricity through contracts that cover every half-hour of the month. In the Upper North Island the typical pre-agreed price was about 14c per kWh, and the wholesale price at Ōtāhuhu averaged 25c on this day, higher than nine in ten pre-agreed prices. In the Lower South Island the typical pre-agreed price was about 12c per kWh, and the wholesale price at Benmore averaged 7.1c on this day, lower than nine in ten pre-agreed prices.",
+  );
+});
+
+test("agreedPriceSentence says both islands were below", () => {
+  const day = agreedDay(
+    [
+      agreedRow("NI", "2026-09-01", [53, 71.65, 98.85]),
+      agreedRow("SI", "2026-09-01", [41.48, 58, 94.24]),
+    ],
+    { OTA2201: 20, BEN2201: 10 },
+  );
+  expect(agreedPriceSentence(day)).toBe(
+    "Before September began, buyers and sellers agreed prices for future electricity through contracts that cover every half-hour of the month. In the Upper North Island the typical pre-agreed price was about 7.2c per kWh, and the wholesale price at Ōtāhuhu averaged 2.0c on this day, lower than nine in ten pre-agreed prices. In the Lower South Island the typical pre-agreed price was about 5.8c per kWh, and the wholesale price at Benmore averaged 1.0c on this day, lower than nine in ten pre-agreed prices.",
+  );
+});
+
+test("agreedPriceSentence is null, never an empty string, when there is nothing to say", () => {
+  const rows = [
+    agreedRow("NI", "2026-08-01", [65, 104, 144]),
+    agreedRow("SI", "2026-08-01", [49, 90, 133]),
+  ];
+  const averages = { OTA2201: 100, BEN2201: 90 };
+  expect(
+    agreedPriceSentence({ prices: agreedDay(rows, averages).prices }),
+  ).toBeNull();
+  expect(agreedPriceSentence(agreedDay([], averages, "missing"))).toBeNull();
+  expect(
+    agreedPriceSentence(
+      agreedDay(
+        [
+          agreedRow("NI", "2026-08-01", [0, 0, 0], false),
+          agreedRow("SI", "2026-08-01", [0, 0, 0], false),
+        ],
+        averages,
+      ),
+    ),
+  ).toBeNull();
+  expect(
+    agreedPriceSentence(agreedDay(rows, { OTA2201: null, BEN2201: null })),
+  ).toBeNull();
+});
+
+test("agreedPriceSentence uses the same form when only the South Island has a price", () => {
+  const day = agreedDay(
+    [
+      agreedRow("NI", "2026-08-01", [0, 0, 0], false),
+      agreedRow("SI", "2026-08-01", [49, 90, 133]),
+    ],
+    { OTA2201: 100, BEN2201: 93.82 },
+  );
+  expect(agreedPriceSentence(day)).toBe(
+    "Before August began, buyers and sellers agreed prices for future electricity through contracts that cover every half-hour of the month. In the Lower South Island the typical pre-agreed price was about 9.0c per kWh, and the wholesale price at Benmore averaged 9.4c on this day, inside the range of most pre-agreed prices.",
+  );
+});
+
+test("agreedPriceSentence writes less than 0.1c for an average near zero", () => {
+  const day = agreedDay([agreedRow("NI", "2025-12-01", [57, 77.5, 137])], {
+    OTA2201: 0.01,
+    BEN2201: null,
+  });
+  expect(agreedPriceSentence(day)).toContain(
+    "averaged less than 0.1c on this day",
+  );
+});
+
+test("agreedPriceSentence says below zero for a negative average", () => {
+  const day = agreedDay([agreedRow("NI", "2025-12-01", [57, 77.5, 137])], {
+    OTA2201: -0.3,
+    BEN2201: null,
+  });
+  expect(agreedPriceSentence(day)).toContain("averaged below zero on this day");
 });
 
 /** The measured section for Sunday 26 July 2026 (real gold, no new API call). */

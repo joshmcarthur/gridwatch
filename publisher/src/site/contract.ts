@@ -255,6 +255,32 @@ export interface ReservesSection extends SectionBase {
   classes: ReservesClassDay[];
 }
 
+/** The agreed contract price of one island for one delivery month. */
+export interface AgreedPriceIsland {
+  island: Island;
+  /** The hedge zone: `UNI` for NI, `LSI` for SI. */
+  zone_code: string;
+  /** The reference node that the price is compared with. */
+  point_of_connection: string;
+  /** The first day of the month, `YYYY-MM-01`. */
+  delivery_month: string;
+  enough_trades: boolean;
+  /** $/MWh. All three are null when `enough_trades` is false: "missing" is never a number. */
+  p10_price: number | null;
+  p50_price: number | null;
+  p90_price: number | null;
+}
+
+/**
+ * Agreed contract prices for the month that holds the day (ADR-0014). Optional:
+ * absence means the exporter has not built it. A day with no gold partition is `missing`
+ * with no islands, never zeros. The state is `complete` or `incomplete` from the gold stamp.
+ * The section does not take part in `complete`.
+ */
+export interface AgreedPricesSection extends SectionBase {
+  islands: AgreedPriceIsland[];
+}
+
 /**
  * A temperature point and its normal for the month (gold `weather_by_point_day`). Numbers are
  * null when gold has none. A row with `inputs_complete` true has every number: "missing" is
@@ -444,6 +470,8 @@ export interface SiteDay {
   /** Optional. Absence means not built. The exporter writes it on every day, `missing` when gold has no row. */
   reserves?: ReservesSection;
   /** Optional. Absence means not built. The exporter writes it on every day, `missing` when gold has no row. */
+  agreed_prices?: AgreedPricesSection;
+  /** Optional. Absence means not built. The exporter writes it on every day, `missing` when gold has no row. */
   sankey?: SankeySection;
   observations?: SiteExtension;
   episodes?: EpisodesSection;
@@ -554,6 +582,7 @@ const CLAIM_CONFIDENCES: readonly ClaimConfidence[] = [
 ];
 const EXTENSIONS = [
   "reserves",
+  "agreed_prices",
   "sankey",
   "observations",
   "episodes",
@@ -964,6 +993,35 @@ function checkWeatherNumbers(
   }
 }
 
+function checkAgreedPrices(
+  value: unknown,
+  path: string,
+  periodCount: number,
+): string[] {
+  const section = record(value, path);
+  const base = checkSectionBase(section, path, periodCount);
+  const islands = list(section.islands, `${path}.islands`);
+  checkEmptyWhenMissing(islands, base.state, `${path}.islands`);
+  islands.forEach((item, i) => {
+    const at = `${path}.islands[${i}]`;
+    const row = record(item, at);
+    oneOf(row.island, ISLANDS, `${at}.island`);
+    text(row.zone_code, `${at}.zone_code`);
+    text(row.point_of_connection, `${at}.point_of_connection`);
+    const month = text(row.delivery_month, `${at}.delivery_month`);
+    if (!/^\d{4}-\d{2}-01$/.test(month))
+      fail(`${at}.delivery_month`, "expected YYYY-MM-01");
+    const enough = flag(row.enough_trades, `${at}.enough_trades`);
+    const prices = [row.p10_price, row.p50_price, row.p90_price];
+    nullable(row.p10_price, number, `${at}.p10_price`);
+    nullable(row.p50_price, number, `${at}.p50_price`);
+    nullable(row.p90_price, number, `${at}.p90_price`);
+    if (!enough && prices.some((price) => price !== null))
+      fail(at, "prices are null when there are not enough trades");
+  });
+  return base.datasets;
+}
+
 function checkWeather(
   value: unknown,
   path: string,
@@ -1201,6 +1259,11 @@ export function assertSiteDay(value: unknown): asserts value is SiteDay {
         break;
       case "reserves":
         sectionDatasets.push(...checkReserves(day[key], key, periods.length));
+        break;
+      case "agreed_prices":
+        sectionDatasets.push(
+          ...checkAgreedPrices(day[key], key, periods.length),
+        );
         break;
       case "events":
         sectionDatasets.push(...checkEvents(day[key], key, periods.length));

@@ -53,6 +53,7 @@ Frontmatter, at minimum: `title`, `description`. `chart` is `price`, `reserve`, 
 | `hydro-scarcity` | none | No lake level. 27 July had abundant hydro |
 | `frequency-keeping` | none | No frequency-keeping price. Reserve is a different product |
 | `wholesale-and-the-bill` | none | No retail rates |
+| `pre-agreed-electricity-prices` | none | Future contracts set a price before the delivery month |
 
 Numbers quoted from 27 July must match the reconstruction in [`docs/events/2026-07-27-north-island-evening-scarcity.md`](events/2026-07-27-north-island-evening-scarcity.md). Do not quote report-only figures: lake storage 83%, the 1,170 MW link peak, the weekly wind range, or the $21,000 publish. Do not name a plant as the one that set the price. Do not call that Monday a dry year.
 

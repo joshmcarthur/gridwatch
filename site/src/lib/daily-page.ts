@@ -271,6 +271,10 @@ export function totalsSentence(day: TotalsSource): string | null {
   return parts.length > 0 ? parts.join(" ") : null;
 }
 
+const ZONE_REGION: Record<string, string> = {
+  UNI: "Upper North Island",
+  LSI: "Lower South Island",
+};
 /** A temperature this far from the normal, in degrees, is worth a sentence. */
 const TEMPERATURE_SENTENCE_DEGREES = 2;
 /** A wind speed or weekly rain this far from the normal, in percent, is worth a sentence. */
@@ -289,6 +293,61 @@ const monthName = new Intl.DateTimeFormat("en-NZ", {
   month: "long",
   timeZone: "UTC",
 });
+
+/** A day's average in cents per kWh. Near zero and below zero are said in words. */
+const averageCents = (dollarsPerMwh: number) =>
+  dollarsPerMwh < 0
+    ? "below zero"
+    : dollarsPerMwh < 0.5
+      ? "less than 0.1c"
+      : centsPerKwh(dollarsPerMwh);
+
+/**
+ * One paragraph that sets the agreed contract price of each island beside the day's
+ * average price at its reference node. The day's average is the time-weighted mean
+ * in `prices`. An island is left out when it has no price or no average. Null when
+ * no island is left.
+ */
+export function agreedPriceSentence(
+  day: Pick<SiteDay, "agreed_prices" | "prices">,
+): string | null {
+  const section = day.agreed_prices;
+  if (!section || section.state === "missing") return null;
+  const islands: string[] = [];
+  for (const row of section.islands) {
+    const region = ZONE_REGION[row.zone_code];
+    const { p10_price: low, p50_price: typical, p90_price: high } = row;
+    const average = day.prices.nodes.find(
+      (node) => node.point_of_connection === row.point_of_connection,
+    )?.daily.mean_price;
+    if (
+      !region ||
+      !row.enough_trades ||
+      low === null ||
+      typical === null ||
+      high === null ||
+      average === null ||
+      average === undefined
+    )
+      continue;
+    const band =
+      average < low
+        ? "lower than nine in ten pre-agreed prices"
+        : average > high
+          ? "higher than nine in ten pre-agreed prices"
+          : "inside the range of most pre-agreed prices";
+    islands.push(
+      `In the ${region} the typical pre-agreed price was about ${centsPerKwh(typical)} per kWh, and the wholesale price at ${placeName(row.point_of_connection)} averaged ${averageCents(average)} on this day, ${band}.`,
+    );
+  }
+  const first = section.islands[0];
+  if (islands.length === 0 || !first) return null;
+  const month = monthName.format(new Date(`${first.delivery_month}T00:00:00Z`));
+  return [
+    `Before ${month} began, buyers and sellers agreed prices for future electricity through contracts that cover every half-hour of the month.`,
+    ...islands,
+  ].join(" ");
+}
 
 /** The row with the largest absolute value. The first wins a tie. */
 const farthest = <T>(rows: T[], value: (row: T) => number | null): T | null =>

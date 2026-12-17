@@ -9,6 +9,7 @@ import PriceChart from "../../../../components/PriceChart.astro";
 import ReserveChart from "../../../../components/ReserveChart.astro";
 import Layout from "../../../../layouts/Layout.astro";
 import {
+  agreedPriceSentence,
   dailyPath,
   dailyStaticPaths,
   dateFromParams,
@@ -47,6 +48,7 @@ const day = loadSiteDay(date, index);
 const titleDate = formatTradingDate(date);
 const loadEarlier = (earlier: string) => loadSiteDayCached(earlier, index);
 const totals = totalsSentence(day);
+const agreed = agreedPriceSentence(day);
 const weather = weatherSentences(day);
 const lead = leadFact(index, date, loadEarlier);
 const story = dayBeats(day);
@@ -110,6 +112,7 @@ const eventLink = firstEvent
     <section class="slot" id="map" aria-label="Wholesale prices on the map">
       {gap && <p class="gap">{gap}</p>}
       {totals && <p class="totals">{totals}</p>}
+      {agreed && <p class="totals" data-agreed-price>{agreed}{" "}More on <a href="#word-agreed-price">pre-agreed electricity prices</a>.</p>}
       {
         weather.length > 0 && (
           <div data-weather>
@@ -304,6 +307,23 @@ const eventLink = firstEvent
             South Island) are the three places this page reports prices for.
             Two are in the North Island and one is in the South Island, and
             the two islands are joined by a cable. More on <a href="/about/#islands">About</a>.
+          </dd>
+        </div>
+        <div id="word-agreed-price">
+          <dt>Pre-agreed electricity prices</dt>
+          <dd>
+            A buyer and a seller can make a contract before a future month
+            starts. The contract agrees a price for electricity in every
+            half-hour of that month, or its three-month quarter, and they
+            report it to the Electricity Authority. This page counts contracts
+            made in the 90 days before the month began. The typical pre-agreed
+            price has half the prices below it and half above it. The range
+            of most pre-agreed prices runs from a low end (one price in ten
+            was below it) to a high end (one in ten was above it). Upper North Island contracts
+            are compared with Ōtāhuhu, and Lower South Island contracts with
+            Benmore. One day's wholesale price can end up well above or below
+            the pre-agreed range. More in{" "}
+            <a href="/explainers/pre-agreed-electricity-prices/">Pre-agreed electricity prices</a>.
           </dd>
         </div>
         <div id="word-reserve-price">
