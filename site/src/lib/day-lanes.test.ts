@@ -130,6 +130,8 @@ const hourlyPoint = (
   point_id,
   name,
   question,
+  latitude: -41,
+  longitude: 174,
   temperature_celsius: [10, 12],
   wind_kilometres_per_hour: [20, 40],
   rain_millimetres: [0, 1.25],
