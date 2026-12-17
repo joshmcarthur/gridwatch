@@ -208,8 +208,8 @@ const eventLink = firstEvent
       ))
     }
 
-    <details class="slot numbers" id="numbers">
-      <summary>Charts and tables for this day</summary>
+    <section class="slot numbers" id="numbers" aria-labelledby="numbers-heading">
+      <h2 id="numbers-heading">Charts and tables for this day</h2>
 
       <div class="numbers-body">
       {
@@ -246,12 +246,12 @@ const eventLink = firstEvent
       </nav>
 
       <div class="chart-grid">
-        <section aria-labelledby="generation-mix">
+        <section class="wide-section" aria-labelledby="generation-mix">
           <h3 id="generation-mix">Generation through the day</h3>
           <DayCompare day={day} date={date} index={index} />
         </section>
 
-        <section aria-labelledby="wholesale-prices">
+        <section class="wide-section" aria-labelledby="wholesale-prices">
           <h3 id="wholesale-prices">What it sold for</h3>
           <PriceChart day={day} />
         </section>
@@ -268,7 +268,7 @@ const eventLink = firstEvent
           )
         }
 
-        <section aria-labelledby="reserve-prices">
+        <section class="wide-section" aria-labelledby="reserve-prices">
           <h3 id="reserve-prices">What reserve cost</h3>
           <ReserveChart day={day} />
         </section>
@@ -280,7 +280,7 @@ const eventLink = firstEvent
 
         {
           weatherTable && (
-            <section aria-labelledby="weather-hourly">
+            <section class="wide-section" aria-labelledby="weather-hourly">
               <h3 id="weather-hourly">The weather, hour by hour</h3>
               <ChartFigure
                 plots={[]}
@@ -304,7 +304,7 @@ const eventLink = firstEvent
 
       <FuelPlants day={day} />
       </div>
-    </details>
+    </section>
 
     <nav class="days" aria-label="Other days">
       <div class="day-pagination day-pagination-bottom" aria-label="Move to another day">
@@ -472,7 +472,7 @@ const eventLink = firstEvent
 </Layout>
 
 <script>
-  // A link into "Charts and tables for this day" opens it first, so the target is visible.
+  // A link into a closed <details> (an event story, the words, the archive) opens it first, so the target is visible.
   const openTarget = () => {
     const id = decodeURIComponent(location.hash.slice(1));
     const target = id ? document.getElementById(id) : null;
@@ -567,17 +567,16 @@ const eventLink = firstEvent
     margin-right: var(--space-2);
   }
 
-  .numbers > summary {
-    cursor: pointer;
+  .numbers > h2 {
+    margin: 0;
     font-size: var(--text-heading);
     font-weight: 700;
   }
 
-  .numbers[open] {
+  .numbers {
     gap: var(--space-6);
   }
 
-  /* Content after <summary> sits in one box in current browsers, so the gaps live here. */
   .numbers-body {
     display: flex;
     flex-direction: column;
@@ -644,11 +643,8 @@ const eventLink = firstEvent
       padding-bottom: 0;
     }
 
-    /* Two days side by side need the whole width. */
-    .chart-grid > section:has([data-day-compare]:not([hidden])) {
-      grid-column: 1 / -1;
-    }
-
+    /* These charts hold two plots, or a wide table, so they take the whole width. */
+    .chart-grid > .wide-section,
     .chart-grid > .pre-agreed-section {
       grid-column: 1 / -1;
     }

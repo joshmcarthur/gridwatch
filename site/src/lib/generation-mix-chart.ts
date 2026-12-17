@@ -89,7 +89,7 @@ export function mixStackSvg(mix: GenerationMix, labels: ChartLabels): string {
 export function mixBatterySvg(mix: GenerationMix, labels: ChartLabels): string {
   return renderPlot(
     {
-      height: 120,
+      height: 154,
       x: timeAxis(mix),
       y: { label: "Battery (MW)", grid: true },
       marks: [

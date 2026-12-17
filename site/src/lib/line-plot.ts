@@ -44,7 +44,6 @@ export function renderLinePlot(
   );
   return renderPlot(
     {
-      marginTop: 28,
       x: {
         label: "Hour (New Zealand time)",
         domain: [data.periods[0]?.start, data.periods.at(-1)?.start],

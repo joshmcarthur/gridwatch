@@ -13,9 +13,10 @@ export interface ChartLabels {
 /** The size and text shared by every daily-page chart (ADR-0017). A chart can override any of it. */
 export const CHART_FRAME: Plot.PlotOptions = {
   width: 330,
-  height: 260,
+  height: 286,
   marginLeft: 56,
-  marginBottom: 36,
+  marginTop: 38,
+  marginBottom: 52,
   style: { fontSize: "14px" },
 };
 
