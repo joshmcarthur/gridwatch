@@ -1,0 +1,138 @@
+---
+import type { AgreedPriceChart } from "../lib/agreed-price-chart";
+import ChartFigure from "./ChartFigure.astro";
+import {
+  agreedPriceCaption,
+  agreedPriceChartSvg,
+  agreedPriceTable,
+} from "../lib/agreed-price-chart";
+
+interface Props {
+  chart: AgreedPriceChart;
+}
+
+const { chart } = Astro.props;
+const plots = chart.panels.map((panel) => agreedPriceChartSvg(chart, panel));
+const table = agreedPriceTable(chart);
+const computed = agreedPriceCaption(chart);
+---
+
+<div class="agreed-prices">
+  <ChartFigure
+    plots={plots}
+    tableCaptionId="agreed-prices-table-caption"
+    tableCaption={`Pre-agreed electricity prices and daily wholesale prices in ${chart.year}, in $/MWh. 1c per kWh is $10/MWh.`}
+    headers={table.headers}
+    rows={table.rows}
+    legendLabel="Marks in the pre-agreed price charts"
+  >
+    <Fragment slot="legend">
+      <li>
+        <span class="band-key north" aria-hidden="true" />
+        <span class="band-key south" aria-hidden="true" />
+        Most pre-agreed prices for the month
+      </li>
+      <li>
+        <span class="line-key north" aria-hidden="true" />
+        <span class="line-key south" aria-hidden="true" />
+        Typical pre-agreed price
+      </li>
+      <li>
+        <span class="line-key ink" aria-hidden="true" />
+        Average wholesale price each day
+      </li>
+      <li>
+        <span class="selected-key" aria-hidden="true" />
+        {chart.selectedLabel}
+      </li>
+    </Fragment>
+    <Fragment slot="caption">
+      <p>
+        The shaded band shows the middle eight in ten pre-agreed prices for
+        each month. The line across the band is the typical pre-agreed price.
+        The thin line shows the average wholesale price on each published day.
+        The marked point is this day.
+      </p>
+      {computed && <p>{computed}</p>}
+    </Fragment>
+    <Fragment slot="method">
+      <p>
+        Contracts count when they were made in the 90 days before the month
+        began, for that month or its three-month quarter.
+      </p>
+      <p>
+        A month with fewer than 30 contracts, or with no contracts in the
+        files, has no band. It is left empty, not drawn at zero.
+      </p>
+      <p>
+        The charts use cents per kWh, and the table uses $/MWh. 1c per kWh is
+        $10/MWh. More in{" "}
+        <a href="/explainers/pre-agreed-electricity-prices/">
+          Pre-agreed electricity prices
+        </a>.
+      </p>
+    </Fragment>
+  </ChartFigure>
+</div>
+
+<style>
+  .agreed-prices {
+    min-width: 0;
+  }
+
+  .agreed-prices :global(.legend li) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .band-key,
+  .line-key,
+  .selected-key {
+    display: inline-block;
+    flex: none;
+  }
+
+  .band-key {
+    width: 1rem;
+    height: 0.6rem;
+    margin-right: -0.25rem;
+    opacity: 0.28;
+  }
+
+  .line-key {
+    width: 1rem;
+    border-top: 3px solid;
+    margin-right: -0.25rem;
+  }
+
+  .line-key.ink {
+    width: 1.5rem;
+    border-top-width: 1px;
+    border-top-color: var(--color-ink);
+  }
+
+  .selected-key {
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-island-north);
+  }
+
+  .north.band-key {
+    background: var(--color-island-north);
+  }
+
+  .south.band-key {
+    background: var(--color-island-south);
+  }
+
+  .north.line-key {
+    border-top-color: var(--color-island-north);
+  }
+
+  .south.line-key {
+    border-top-color: var(--color-island-south);
+  }
+</style>

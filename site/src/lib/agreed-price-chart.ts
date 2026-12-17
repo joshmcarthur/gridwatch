@@ -1,16 +1,17 @@
 /*
- * Chart of the agreed contract price range for each month against the daily average price, for
- * `/prices/deals/`. It is its own page: the data is one row per island and month across a year,
- * and the same chart on every day page would repeat identical content.
+ * Chart of the pre-agreed price range for each month against the daily average
+ * price. Each daily page draws the calendar year that holds the selected day.
  *
- * - Time axis: UTC, first day on the site to the day after the last. A month band is clipped to it.
+ * - Time axis: UTC, January to December of the selected year.
  * - Two SVGs in one `ChartFigure`, one per island, with one legend, caption and table. Both share
  *   one y domain from zero. Each SVG draws its own visible label, because `<title>` is not visible.
  * - Each month has a shaded P10 to P90 band and a flat P50 line. The daily average is a thin line
  *   over every calendar date, null where a date has no price, so no line bridges an empty month.
- * - A month with no usable section, or fewer than 30 deals, has no band. The table says
- *   "No data" or "Fewer than 30 deals", never zero.
- * - Hover text is on the bands only. The table has one row per island and month.
+ * - A month with no usable section, or fewer than 30 contracts, has no band.
+ *   The table says "No data" or "Fewer than 30 contracts", never zero.
+ * - The selected day gets a vertical marker and a larger dot. Hover text is on
+ *   the monthly bands and the selected-day dot. The table has one row per island
+ *   and month.
  * - Data comes from the site day files the build already loads: the newest snapshot in each
  *   month. No new JSON, no client script. Axis and hover use cents per kWh, the table $/MWh.
  */
@@ -27,11 +28,11 @@ import { isLonePoint } from "./line-plot.ts";
 import type { DayLoader } from "./market-conditions.ts";
 import type { PriceIsland } from "./price-chart.ts";
 
-export const AGREED_MISSING = "Deal prices aren't in the files yet.";
+export const AGREED_MISSING = "Pre-agreed prices aren't in the files yet.";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NO_DATA = "No data";
-const FEW_DEALS = "Fewer than 30 deals";
+const FEW_CONTRACTS = "Fewer than 30 contracts";
 
 /** One panel per island. The node is the one the agreed price is compared with. */
 const ISLANDS: Array<{ island: PriceIsland; zone: string; poc: string }> = [
@@ -92,8 +93,11 @@ export interface AgreedPriceChart {
   panels: AgreedPanel[];
   /** Y domain in $/MWh, shared by both panels, from zero. */
   domain: [number, number];
-  /** First day on the site, and the day after the last. */
+  /** Full calendar year that holds the selected day. */
   range: [Date, Date];
+  year: number;
+  selectedDate: string;
+  selectedLabel: string;
 }
 
 const utcDate = (date: string) => new Date(`${date}T00:00:00Z`);
@@ -106,14 +110,17 @@ const dateKey = (date: Date) => date.toISOString().slice(0, 10);
 export function agreedPriceChart(
   index: SiteIndex,
   loadDay: DayLoader,
+  selectedDate: string,
 ): AgreedPriceChart | null {
-  const dates = index.days.map((day) => day.date).sort();
-  const first = dates[0];
-  const last = dates.at(-1);
-  if (first === undefined || last === undefined) return null;
+  const year = Number(selectedDate.slice(0, 4));
+  const dates = index.days
+    .map((day) => day.date)
+    .filter((date) => date.startsWith(`${year}-`))
+    .sort();
+  if (!index.days.some((day) => day.date === selectedDate)) return null;
   const days = dates.map((date) => loadDay(date));
-  const start = utcDate(first);
-  const end = new Date(utcDate(last).getTime() + DAY_MS);
+  const start = utcDate(`${year}-01-01`);
+  const end = utcDate(`${year + 1}-01-01`);
 
   const panels = ISLANDS.map(({ island, zone, poc }): AgreedPanel => {
     const means = new Map<string, number | null>();
@@ -159,8 +166,8 @@ export function agreedPriceChart(
       return {
         month,
         label: monthYear.format(monthStart),
-        start: new Date(Math.max(monthStart.getTime(), start.getTime())),
-        end: new Date(Math.min(next.getTime(), end.getTime())),
+        start: monthStart,
+        end: next,
         p10,
         p50: ok ? row.p50_price : null,
         p90,
@@ -193,6 +200,14 @@ export function agreedPriceChart(
     panels,
     domain: [0, Math.max(100, Math.ceil(highest / 100) * 100)],
     range: [start, end],
+    year,
+    selectedDate,
+    selectedLabel: new Intl.DateTimeFormat("en-NZ", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(utcDate(selectedDate)),
   };
 }
 
@@ -216,9 +231,7 @@ function banded(panel: AgreedPanel): AgreedMonth[] {
 }
 
 function rangeLabel(chart: AgreedPriceChart): string {
-  const from = monthYear.format(chart.range[0]);
-  const to = monthYear.format(new Date(chart.range[1].getTime() - DAY_MS));
-  return from === to ? from : `${from} to ${to}`;
+  return String(chart.year);
 }
 
 const place = (panel: AgreedPanel) => placeName(panel.poc);
@@ -227,7 +240,7 @@ function agreedPanelLabel(panel: AgreedPanel): string {
   return `${panel.region}, price at ${place(panel)}`;
 }
 
-/** Days in months with a band, and how many of them were higher or lower than nine in ten deals. */
+/** Days in months with a band, and how many were outside the pre-agreed range. */
 function dayCounts(panel: AgreedPanel) {
   const months = banded(panel);
   return {
@@ -239,6 +252,24 @@ function dayCounts(panel: AgreedPanel) {
 
 const count = (n: number) => (n === 0 ? "none" : String(n));
 const daysOf = (count: number) => `${count} ${count === 1 ? "day" : "days"}`;
+const selectedPoint = (chart: AgreedPriceChart, panel: AgreedPanel) =>
+  panel.daily.find((day) => dateKey(day.date) === chart.selectedDate);
+
+function selectedBand(chart: AgreedPriceChart, panel: AgreedPanel) {
+  return panel.months.find(
+    (month) => month.month === chart.selectedDate.slice(0, 7),
+  );
+}
+
+function pricePosition(
+  value: number,
+  low: number,
+  high: number,
+): "below" | "above" | "inside" {
+  if (value < low) return "below";
+  if (value > high) return "above";
+  return "inside";
+}
 
 /** The text alternative for one panel. Numbers come from the data. */
 export function agreedPriceSummary(
@@ -255,7 +286,21 @@ export function agreedPriceSummary(
     low === high
       ? `was ${centsPerKwh(low.p50 as number)} per kWh in ${low.label}`
       : `ranged from ${centsPerKwh(low.p50 as number)} (${low.label}) to ${centsPerKwh(high.p50 as number)} (${high.label}) per kWh`;
-  return `From ${rangeLabel(chart)}, the average deal for the ${panel.region} ${middle}. The daily average at ${place(panel)} was lower than nine in ten deals on ${count(below)} of ${daysOf(total)} and higher on ${count(above)}.`;
+  const selected = selectedPoint(chart, panel);
+  const selectedMonth = selectedBand(chart, panel);
+  if (
+    selected?.mean === null ||
+    selected?.mean === undefined ||
+    selectedMonth?.status !== "ok"
+  ) {
+    return `In ${rangeLabel(chart)}, the typical pre-agreed price for the ${panel.region} ${middle}. The daily average at ${place(panel)} was lower than nine in ten pre-agreed prices on ${count(below)} of ${daysOf(total)} and higher on ${count(above)}.`;
+  }
+  const position = pricePosition(
+    selected.mean,
+    selectedMonth.p10 as number,
+    selectedMonth.p90 as number,
+  );
+  return `On ${chart.selectedLabel}, the daily average at ${place(panel)} was ${centsPerKwh(selected.mean)} per kWh. It was ${position} the range of most pre-agreed prices, which ran from ${centsPerKwh(selectedMonth.p10 as number)} to ${centsPerKwh(selectedMonth.p90 as number)}. The typical pre-agreed price for the ${panel.region} ${middle}.`;
 }
 
 /** One sentence from the data, with no reason given. Null when no panel has a month with a band. */
@@ -268,7 +313,7 @@ export function agreedPriceCaption(chart: AgreedPriceChart): string | null {
     if (first === null) {
       first = total;
       parts.push(
-        `From ${rangeLabel(chart)}, the daily price at ${place(panel)} was lower than nine in ten deals on ${count(below)} of ${daysOf(total)}, and higher on ${count(above)}.`,
+        `In ${rangeLabel(chart)}, the daily price at ${place(panel)} was lower than nine in ten pre-agreed prices on ${count(below)} of ${daysOf(total)}, and higher on ${count(above)}.`,
       );
     } else {
       const of = total === first ? "" : ` of ${daysOf(total)}`;
@@ -287,10 +332,10 @@ function hoverTitle(month: AgreedMonth): string {
     month.meanOfMeans === null
       ? ""
       : ` · daily prices averaged ${centsPerKwh(month.meanOfMeans)}`;
-  return `${month.label} · average deal ${centsPerKwh(month.p50 as number)} ($${wholeMoney.format(month.p50 as number)}/MWh) · most deals ${centsPerKwh(month.p10 as number)} to ${centsPerKwh(month.p90 as number)}${average}`;
+  return `${month.label} · typical pre-agreed price ${centsPerKwh(month.p50 as number)} ($${wholeMoney.format(month.p50 as number)}/MWh) · most pre-agreed prices ${centsPerKwh(month.p10 as number)} to ${centsPerKwh(month.p90 as number)}${average}`;
 }
 
-/** Month bands and average deals under a thin line of daily averages. Plot runs at build time. */
+/** Month bands and typical prices under a thin line of daily averages. */
 export function agreedPriceChartSvg(
   chart: AgreedPriceChart,
   panel: AgreedPanel,
@@ -311,10 +356,15 @@ export function agreedPriceChartSvg(
     value: d.mean === null ? null : cents(d.mean),
     lone: isLonePoint(means, at),
   }));
-  const ticks = panel.months
-    .filter((m) => m.start.getUTCDate() === 1)
-    .filter((_, at) => at % 2 === 0)
-    .map((m) => m.start);
+  const selected = panel.daily
+    .filter((day) => dateKey(day.date) === chart.selectedDate)
+    .filter((day) => day.mean !== null)
+    .map((day) => ({
+      at: new Date(day.date.getTime() + DAY_MS / 2),
+      value: cents(day.mean as number),
+      title: `${chart.selectedLabel} · ${place(panel)} daily average ${centsPerKwh(day.mean as number)}`,
+    }));
+  const ticks = panel.months.map((m) => m.start);
   const marginTop = 28;
   const marginLeft = 40;
   return renderPlot(
@@ -365,6 +415,21 @@ export function agreedPriceChartSvg(
           rows.filter((row) => row.lone),
           { x: "at", y: "value", fill: "var(--color-ink)", r: 2 },
         ),
+        Plot.ruleX(selected, {
+          x: "at",
+          stroke: "var(--color-ink)",
+          strokeDasharray: "2,3",
+          strokeOpacity: 0.6,
+        }),
+        Plot.dot(selected, {
+          x: "at",
+          y: "value",
+          fill: colour,
+          stroke: "var(--color-ink)",
+          strokeWidth: 1.5,
+          r: 4,
+          title: "title",
+        }),
         Plot.text([agreedPanelLabel(panel)], {
           frameAnchor: "top-left",
           dx: -marginLeft,
@@ -378,7 +443,7 @@ export function agreedPriceChartSvg(
     },
     {
       id: `agreed-price-${panel.island.toLowerCase()}`,
-      title: `${panel.region} deals, and the daily price at ${place(panel)}`,
+      title: `${panel.region} pre-agreed prices and the daily price at ${place(panel)}`,
       summary: agreedPriceSummary(chart, panel),
     },
   );
@@ -395,25 +460,25 @@ export function agreedPriceTable(chart: AgreedPriceChart): {
   return {
     headers: [
       "Month",
-      "Most deals from ($/MWh)",
-      "Average deal ($/MWh)",
-      "Most deals to ($/MWh)",
+      "Most pre-agreed prices from ($/MWh)",
+      "Typical pre-agreed price ($/MWh)",
+      "Most pre-agreed prices to ($/MWh)",
       "Average price ($/MWh)",
       "Highest day ($/MWh)",
-      "Days higher than nine in ten deals",
-      "Days lower than nine in ten deals",
+      "Days higher than nine in ten pre-agreed prices",
+      "Days lower than nine in ten pre-agreed prices",
       "Days with prices",
     ],
     rows: chart.panels.flatMap((panel) =>
       panel.months.map((m) => {
-        const gap = m.status === "few_deals" ? FEW_DEALS : NO_DATA;
-        const deal = (value: number | null) =>
+        const gap = m.status === "few_deals" ? FEW_CONTRACTS : NO_DATA;
+        const contractPrice = (value: number | null) =>
           m.status === "ok" ? cell(value) : gap;
         return [
           `${panel.region}, ${m.label}`,
-          deal(m.p10),
-          deal(m.p50),
-          deal(m.p90),
+          contractPrice(m.p10),
+          contractPrice(m.p50),
+          contractPrice(m.p90),
           cell(m.meanOfMeans),
           cell(m.highest),
           m.status === "ok" ? String(m.above) : gap,

@@ -77,6 +77,7 @@ test.skipIf(!existsSync(builtPage))(
     expect(targets).toEqual([
       "generation-mix",
       "wholesale-prices",
+      "pre-agreed-prices",
       "reserve-prices",
       "energy-flow",
       "fuel-plants",
@@ -179,8 +180,8 @@ test.skipIf(!existsSync(builtPage))(
       ...(html.match(/id="reserve-slow-title"/g) ?? []),
       ...(html.match(/id="reserve-chart-title"/g) ?? []),
     ].length;
-    // Five charts, the price map, and the reserve charts.
-    expect(html.match(/role="img"/g)?.length).toBe(6 + reserveCharts);
+    // Five charts, the price map, two pre-agreed price charts, and the reserve charts.
+    expect(html.match(/role="img"/g)?.length).toBe(8 + reserveCharts);
     expect(html).toContain('aria-labelledby="energy-flow"');
     expect(html).toContain(
       'aria-labelledby="energy-sankey-chart-title energy-sankey-chart-summary"',
@@ -238,10 +239,16 @@ test.skipIf(!existsSync(julyPage) || !existsSync(builtPage))(
     expect(july).toContain("data-agreed-price");
     expect(july).toContain('href="#word-agreed-price"');
     expect(july).toContain('id="word-agreed-price"');
-    expect(july).toContain('href="/prices/deals/"');
-    // The 27 September file has no agreed prices, so it shows no sentence.
+    expect(july).toContain('id="pre-agreed-prices"');
+    expect(july).toContain('id="agreed-price-ni-title"');
+    expect(july).toContain("27 July 2026");
+    expect(july).not.toContain('href="/prices/deals/"');
+    // The 27 September file has no agreed price row, so it has no sentence.
+    // The year chart still uses the 26 September row and marks 27 September.
     const september = readFileSync(builtPage, "utf8");
     expect(september).not.toContain("data-agreed-price");
+    expect(september).toContain('id="pre-agreed-prices"');
+    expect(september).toContain("27 September 2026");
     expect(september).not.toContain('href="/prices/deals/"');
   },
 );

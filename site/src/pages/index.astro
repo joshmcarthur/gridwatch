@@ -18,11 +18,9 @@ import {
   eventPath,
   recentEvents,
 } from "../lib/event-page";
-import { agreedPriceChart } from "../lib/agreed-price-chart";
 import {
   formatTradingDate,
   loadSiteDay,
-  loadSiteDayCached,
   loadSiteIndex,
   recentEpisodes,
 } from "../lib/site-data";
@@ -56,9 +54,6 @@ const fullDay =
 const earlier = recent.slice(7);
 const episodes = recentEpisodes(index, loadDay);
 const events = recentEvents(index, loadDay);
-const dealsChart = agreedPriceChart(index, (date) =>
-  loadSiteDayCached(date, index),
-);
 
 // The latest day's story leads the page, with a still map at its main moment.
 const latestDay = update.date ? loadDay(update.date) : null;
@@ -209,14 +204,6 @@ const mapSvg = mapView
         ))
       }
     </ul>
-    {
-      dealsChart && (
-        <p class="deals-link">
-          See how each month's wholesale price compared with{" "}
-          <a href="/prices/deals/">the deals made before it</a>.
-        </p>
-      )
-    }
   </section>
 
   {
@@ -531,11 +518,6 @@ const mapSvg = mapView
 
   .conditions-intro {
     margin-bottom: 0;
-    max-width: var(--measure-prose);
-  }
-
-  .deals-link {
-    margin: 0;
     max-width: var(--measure-prose);
   }
 

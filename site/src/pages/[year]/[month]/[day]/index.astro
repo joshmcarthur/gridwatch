@@ -1,5 +1,6 @@
 ---
 import AiWriteup from "../../../../components/AiWriteup.astro";
+import AgreedPriceChart from "../../../../components/AgreedPriceChart.astro";
 import DayCompare from "../../../../components/DayCompare.astro";
 import EnergySankeyChart from "../../../../components/EnergySankeyChart.astro";
 import EventStory from "../../../../components/EventStory.astro";
@@ -31,6 +32,7 @@ import {
 import { eventAnchor, eventsOnDay } from "../../../../lib/event-page";
 import { fuelPlants } from "../../../../lib/fuel-plants";
 import { leadFact } from "../../../../lib/market-conditions";
+import { agreedPriceChart } from "../../../../lib/agreed-price-chart";
 import {
   formatTradingDate,
   loadSiteDay,
@@ -59,10 +61,18 @@ const neighbours = neighbouringDays(index, date);
 const months = monthGroups(index);
 const publishedEvents = eventsOnDay(day);
 const weatherTable = weatherHourTable(day);
+const agreedChart = agreedPriceChart(
+  index,
+  (earlier) => loadSiteDayCached(earlier, index),
+  date,
+);
 // Jump links at the top of the charts and tables. The plant tables only show with plant rows.
 const numberSections = [
   { id: "generation-mix", label: "Generation" },
   { id: "wholesale-prices", label: "Prices" },
+  ...(agreedChart
+    ? [{ id: "pre-agreed-prices", label: "Pre-agreed prices" }]
+    : []),
   { id: "reserve-prices", label: "Reserve" },
   { id: "energy-flow", label: "Where the energy went" },
   ...(weatherTable ? [{ id: "weather-hourly", label: "Weather" }] : []),
@@ -208,6 +218,15 @@ const eventLink = firstEvent
           <h3 id="wholesale-prices">What it sold for</h3>
           <PriceChart day={day} />
         </section>
+
+        {
+          agreedChart && (
+            <section aria-labelledby="pre-agreed-prices">
+              <h3 id="pre-agreed-prices">Pre-agreed prices through the year</h3>
+              <AgreedPriceChart chart={agreedChart} />
+            </section>
+          )
+        }
 
         <section aria-labelledby="reserve-prices">
           <h3 id="reserve-prices">What reserve cost</h3>

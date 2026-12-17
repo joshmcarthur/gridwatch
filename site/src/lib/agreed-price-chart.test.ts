@@ -26,7 +26,11 @@ afterEach(() => {
 
 function fixtureChart(): AgreedPriceChart {
   const index = loadSiteIndex();
-  const chart = agreedPriceChart(index, (date) => loadSiteDay(date, index));
+  const chart = agreedPriceChart(
+    index,
+    (date) => loadSiteDay(date, index),
+    "2026-07-27",
+  );
   if (!chart) throw new Error("expected a chart");
   return chart;
 }
@@ -92,9 +96,12 @@ function synthetic(items: Synthetic[]) {
   return { index, load };
 }
 
-function build(items: Synthetic[]): AgreedPriceChart {
+function build(
+  items: Synthetic[],
+  selectedDate = items[0]?.date ?? "2026-01-01",
+): AgreedPriceChart {
   const { index, load } = synthetic(items);
-  const chart = agreedPriceChart(index, load);
+  const chart = agreedPriceChart(index, load, selectedDate);
   if (!chart) throw new Error("expected a chart");
   return chart;
 }
@@ -121,9 +128,22 @@ describe("on the fixtures", () => {
     expect(panelOf(chart, "SI").poc).toBe("BEN2201");
   });
 
-  test("every month in the range is present", () => {
+  test("all 12 months in the selected year are present", () => {
     const months = panelOf(fixtureChart(), "NI").months.map((m) => m.month);
-    expect(months).toEqual(["2026-07", "2026-08", "2026-09", "2026-10"]);
+    expect(months).toEqual([
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12",
+    ]);
   });
 
   test("August (no days) and October (a day, no section) are gaps, not zeros", () => {
@@ -153,13 +173,12 @@ describe("on the fixtures", () => {
     expect(sept?.status).toBe("ok");
   });
 
-  test("the last band stops at the day after the last day", () => {
+  test("the chart covers the full selected calendar year", () => {
     const chart = fixtureChart();
-    const oct = panelOf(chart, "NI").months.find((m) => m.month === "2026-10");
-    expect(oct?.end.toISOString()).toBe("2026-10-30T00:00:00.000Z");
-    expect(chart.range[1].toISOString()).toBe("2026-10-30T00:00:00.000Z");
-    const july = panelOf(chart, "NI").months[0];
-    expect(july?.start.toISOString()).toBe("2026-07-27T00:00:00.000Z");
+    const december = panelOf(chart, "NI").months.at(-1);
+    expect(chart.range[0].toISOString()).toBe("2026-01-01T00:00:00.000Z");
+    expect(chart.range[1].toISOString()).toBe("2027-01-01T00:00:00.000Z");
+    expect(december?.end.toISOString()).toBe("2027-01-01T00:00:00.000Z");
   });
 
   test("the domain is shared, starts at zero and holds the highest mean and P90", () => {
@@ -172,7 +191,7 @@ describe("on the fixtures", () => {
 
   test("the daily series covers every date, and 26 and 27 September join up", () => {
     const ni = panelOf(fixtureChart(), "NI");
-    expect(ni.daily).toHaveLength(95);
+    expect(ni.daily).toHaveLength(365);
     const priced = ni.daily
       .filter((d) => d.mean !== null)
       .map((d) => d.date.toISOString().slice(0, 10));
@@ -188,7 +207,8 @@ describe("on the fixtures", () => {
     const line = svg.match(/aria-label="line">\s*<path d="([^"]+)"/);
     expect(line?.[1]?.match(/L/g)?.length).toBe(1);
     expect(line?.[1]).not.toMatch(/L[^M]*L/);
-    expect(svg.match(/<circle /g)?.length).toBe(2);
+    expect(svg.match(/<circle /g)?.length).toBe(3);
+    expect(svg).toContain("27 July 2026 · Ōtāhuhu daily average 25c");
   });
 
   test("the svg has a role, ids, a visible label and hover text in cents and dollars", () => {
@@ -199,7 +219,7 @@ describe("on the fixtures", () => {
     expect(svg).toContain('id="agreed-price-ni-summary"');
     expect(svg).toContain("Upper North Island, price at Ōtāhuhu");
     expect(svg).toContain(
-      "July 2026 · average deal 14c ($139/MWh) · most deals 8.9c to 19c",
+      "July 2026 · typical pre-agreed price 14c ($139/MWh) · most pre-agreed prices 8.9c to 19c",
     );
     const si = agreedPriceChartSvg(chart, panelOf(chart, "SI"));
     expect(si).toContain("Lower South Island, price at Benmore");
@@ -208,12 +228,10 @@ describe("on the fixtures", () => {
   test("the summary and caption count days from the data", () => {
     const chart = fixtureChart();
     expect(agreedPriceSummary(chart, panelOf(chart, "NI"))).toBe(
-      "From July 2026 to October 2026, the average deal for the Upper North Island ranged from 7.2c (September 2026) to 14c (July 2026) per kWh. The daily average at Ōtāhuhu was lower than nine in ten deals on 1 of 3 days and higher on 1.",
+      "On 27 July 2026, the daily average at Ōtāhuhu was 25c per kWh. It was above the range of most pre-agreed prices, which ran from 8.9c to 19c. The typical pre-agreed price for the Upper North Island ranged from 7.2c (September 2026) to 14c (July 2026) per kWh.",
     );
     const caption = agreedPriceCaption(chart);
-    expect(caption).toContain(
-      "From July 2026 to October 2026, the daily price at Ōtāhuhu",
-    );
+    expect(caption).toContain("In 2026, the daily price at Ōtāhuhu");
     expect(caption).toContain("of 3 days");
     expect(caption).toContain(
       "At Benmore it was lower on 3 and higher on none.",
@@ -237,7 +255,7 @@ describe("on the fixtures", () => {
 });
 
 describe("on synthetic days", () => {
-  test("fewer than 30 deals is a gap with its own text", () => {
+  test("fewer than 30 contracts is a gap with its own text", () => {
     const chart = build([
       {
         date: "2026-03-10",
@@ -251,14 +269,19 @@ describe("on synthetic days", () => {
       },
       { date: "2026-04-10", mean: 80, rows: both() },
     ]);
-    const march = panelOf(chart, "NI").months[0];
+    const march = panelOf(chart, "NI").months.find(
+      (month) => month.month === "2026-03",
+    );
     expect(march?.status).toBe("few_deals");
     expect(march?.p50).toBeNull();
     const table = agreedPriceTable(chart);
-    expect(table.rows[0]?.slice(1, 4)).toEqual([
-      "Fewer than 30 deals",
-      "Fewer than 30 deals",
-      "Fewer than 30 deals",
+    const marchRow = table.rows.find(
+      (row) => row[0] === "Upper North Island, March 2026",
+    );
+    expect(marchRow?.slice(1, 4)).toEqual([
+      "Fewer than 30 contracts",
+      "Fewer than 30 contracts",
+      "Fewer than 30 contracts",
     ]);
   });
 
@@ -267,7 +290,10 @@ describe("on synthetic days", () => {
       { date: "2026-03-05", mean: 80, rows: both({ p50_price: 90 }) },
       { date: "2026-03-20", mean: 80, rows: both({ p50_price: 110 }) },
     ]);
-    expect(panelOf(chart, "NI").months[0]?.p50).toBe(110);
+    expect(
+      panelOf(chart, "NI").months.find((month) => month.month === "2026-03")
+        ?.p50,
+    ).toBe(110);
   });
 
   test("days above and below count against P90 and P10, and equal counts as within", () => {
@@ -279,7 +305,9 @@ describe("on synthetic days", () => {
         rows: at === 0 ? both() : null,
       })),
     );
-    const march = panelOf(chart, "NI").months[0];
+    const march = panelOf(chart, "NI").months.find(
+      (month) => month.month === "2026-03",
+    );
     expect(march?.below).toBe(1);
     expect(march?.above).toBe(2);
     expect(march?.days).toBe(6);
@@ -295,10 +323,10 @@ describe("on synthetic days", () => {
       { date: "2026-03-04", mean: 80, rows: null },
     ]);
     const svg = agreedPriceChartSvg(chart, panelOf(chart, "NI"));
-    expect(svg.match(/<circle /g)?.length).toBe(1);
+    expect(svg.match(/<circle /g)?.length).toBe(2);
   });
 
-  test("13 months give 13 bands per island, and the last month is clipped", () => {
+  test("a selected year has 12 slots and leaves the other year out", () => {
     const items: Synthetic[] = [];
     for (let at = 0; at < 13; at++) {
       const year = 2025 + Math.floor((10 + at) / 12);
@@ -309,17 +337,15 @@ describe("on synthetic days", () => {
         rows: both({ p50_price: 100 + at }),
       });
     }
-    const chart = build(items);
-    expect(chart.range[1].toISOString()).toBe("2026-11-22T00:00:00.000Z");
+    const chart = build(items, "2026-11-21");
+    expect(chart.range[0].toISOString()).toBe("2026-01-01T00:00:00.000Z");
+    expect(chart.range[1].toISOString()).toBe("2027-01-01T00:00:00.000Z");
     for (const panel of chart.panels) {
-      expect(panel.months).toHaveLength(13);
-      expect(panel.months.filter((m) => m.status === "ok")).toHaveLength(13);
-      expect(panel.months.at(-1)?.end.toISOString()).toBe(
-        "2026-11-22T00:00:00.000Z",
-      );
+      expect(panel.months).toHaveLength(12);
+      expect(panel.months.filter((m) => m.status === "ok")).toHaveLength(11);
     }
     const svg = agreedPriceChartSvg(chart, panelOf(chart, "SI"));
-    expect(svg.match(/<rect /g)?.length).toBe(13);
+    expect(svg.match(/<rect /g)?.length).toBe(11);
   });
 
   test("the builder returns null when no month has a band", () => {
@@ -336,7 +362,7 @@ describe("on synthetic days", () => {
         }),
       },
     ]);
-    expect(agreedPriceChart(index, load)).toBeNull();
+    expect(agreedPriceChart(index, load, "2026-03-01")).toBeNull();
   });
 
   test("a singular day count says 1 day", () => {
