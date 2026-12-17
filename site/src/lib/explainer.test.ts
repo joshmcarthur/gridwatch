@@ -257,7 +257,7 @@ test("wholesale and the bill points at About", () => {
 
 test("pre-agreed prices explains future contracts without calling them deals", () => {
   const { body } = readExplainer("pre-agreed-electricity-prices");
-  expect(body).toContain("fix ahead of time");
+  expect(body).toContain("fix a price ahead of time");
   expect(body).toContain("https://www.ea.govt.nz/news/eye-on-electricity/");
   expect(body).toContain(
     "half the contracts were below it and half were above it",

@@ -5,24 +5,22 @@ description: How contracts set a price for future electricity while the daily wh
 
 ## Simple explanation
 
-A pre-agreed price is a price for electricity that a buyer and a seller fix ahead of time. The Electricity Authority describes these as [contracts at fixed costs which cover a period in the future](https://www.ea.govt.nz/news/eye-on-electricity/an-explanation-of-asx-forward-prices/).
+The wholesale price changes every half-hour. To avoid that, a buyer and a seller can fix a price ahead of time. They agree it before a month starts, and it holds for every half-hour of that month.
 
-For example, a retailer agrees in March to pay $150 per megawatt-hour for every half-hour of July. The wholesale price will move every half-hour in July. When it's above $150, the seller pays the retailer the difference, and when it's below $150, the retailer pays the seller. Either way the retailer ends up paying $150.
+Say a retailer agrees in March to pay $150 per megawatt-hour for July. If the wholesale price in some half-hour is $200, the seller pays the retailer the $50 difference. If it's $100, the retailer pays the seller $50. Either way, the retailer ends up paying $150.
 
-No electricity changes hands in the contract. The electricity still comes through the wholesale market, which sets its own price at each point of connection.
+No electricity changes hands under the contract. It still moves through the wholesale market, at whatever price the market sets.
 
 ## In more detail
 
-Gridwatch uses public disclosures of contracts for differences, which parties report to the Electricity Authority. The contracts cover a month or its three-month calendar quarter. Gridwatch counts those made in the 90 days before the month began and shows their prices for the Upper North Island and the Lower South Island.
+Gridwatch uses the public disclosures of these contracts, which are reported to the Electricity Authority. They're called contracts for differences, and each covers a month or a three-month quarter. Gridwatch takes the ones made in the 90 days before a month began and sorts their prices from lowest to highest, separately for the Upper North Island and the Lower South Island.
 
-For each month and island, Gridwatch sorts the prices from lowest to highest and reports three of them. The typical pre-agreed price is the one where half the contracts were below it and half were above it (it is not the arithmetic average). The low end is the price that one contract in ten was below, and the high end is the price that one contract in ten was above.
+It then reports three prices. The typical pre-agreed price is the price where half the contracts were below it and half were above it. It is not the arithmetic average. The low end has one contract in ten below it, and the high end has one in ten above it. Between them is the range of most pre-agreed prices. The cheapest tenth and the most expensive tenth are left out, so a few odd contracts can't stretch the range. A month with fewer than 30 contracts gets no summary.
 
-The span from the low end to the high end is the range of most pre-agreed prices. It leaves out the cheapest tenth and the most expensive tenth, so a few odd contracts can't stretch it. A month with fewer than 30 contracts gets no summary.
+The range isn't a forecast. A day's wholesale price can land above it, inside it or below it, and nothing is wrong when it does. Each contract counts once, whether it covers a lot of electricity or a little, and the summary doesn't show who the parties were or who made money.
 
-The range isn't a forecast of the daily wholesale price, and one day can sit above it, inside it or below it. Gridwatch counts each reported contract once, even though one contract can cover far more electricity than another. The summary doesn't show the parties, the volume behind each price, or which company gained or lost money.
+Upper North Island prices are compared with the wholesale price at Ōtāhuhu, and Lower South Island prices with Benmore. See [nodal pricing](/explainers/nodal-pricing/) for why those places have their own prices.
 
-Upper North Island contract prices are compared with the wholesale price at Ōtāhuhu. Lower South Island prices are compared with Benmore. See [nodal pricing](/explainers/nodal-pricing/) for why these places have their own wholesale prices.
+Each daily page puts the day's average wholesale price next to the typical pre-agreed price and the range. The two measure different things, so a gap between them isn't an error.
 
-Daily pages put that day's average wholesale price beside the typical pre-agreed price and the range. The two numbers answer different questions, so a gap between them is not an error.
-
-The Electricity Authority describes futures in [An explanation of ASX forward prices](https://www.ea.govt.nz/news/eye-on-electricity/an-explanation-of-asx-forward-prices/) (23 June 2025), including prices at Ōtāhuhu and Benmore. Its [Hedge market](https://www.ea.govt.nz/industry/wholesale/hedge-market/) page says most hedges are contracts for difference, cash-settled each month on the gap between the spot price and the fixed price.
+To find out more about how future electricity pricing works, the Electricity Authority has a page on [ASX forward prices](https://www.ea.govt.nz/news/eye-on-electricity/an-explanation-of-asx-forward-prices/), the standardised futures contracts traded on the ASX. It also has a page on the [hedge market](https://www.ea.govt.nz/industry/wholesale/hedge-market/), where most contracts are contracts for difference.
