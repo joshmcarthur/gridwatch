@@ -344,6 +344,22 @@ export interface WeatherWindGeneration {
 }
 
 /**
+ * The hourly values of one weather point for the NZ day (silver `weather_hourly`). Each array
+ * has one entry for each hour of the day: 23, 24 or 25, so half the trading periods. Hour `k`
+ * (0 based) covers periods `2k + 1` and `2k + 2`. A null is an hour the source did not fill.
+ * Temperature and wind are values at the end of the hour. Rain and sun are the total or mean
+ * of the hour (ADR-0033). The site holds each value across its hour and never interpolates.
+ */
+export interface WeatherHourly {
+  point_id: string;
+  name: string;
+  temperature_celsius: Array<number | null>;
+  wind_kilometres_per_hour: Array<number | null>;
+  rain_millimetres: Array<number | null>;
+  sun_watts_per_square_metre: Array<number | null>;
+}
+
+/**
  * Weather against normal, with grid load and wind output against usual (ADR-0014, #274). Numbers
  * only: the site writes the sentences. Optional: absence means the exporter has not built it. A
  * day with no gold weather is `missing` with empty arrays and no wind generation, never zeros.
@@ -354,6 +370,8 @@ export interface WeatherSection extends SectionBase {
   rain_week: WeatherRainWeek[];
   grid_load: WeatherGridLoad[];
   wind_generation: WeatherWindGeneration | null;
+  /** Hourly values for each point, in `WEATHER_POINTS` order. Empty when silver has none. */
+  hourly?: WeatherHourly[];
 }
 
 /** A priced POC with WGS84 coordinates, for the nodal map. */
@@ -1078,6 +1096,21 @@ function checkWeather(
       at,
     );
   }
+  const hours = periodCount / 2;
+  const hourly = section.hourly === undefined ? [] : section.hourly;
+  list(hourly, `${path}.hourly`).forEach((item, i) => {
+    const at = `${path}.hourly[${i}]`;
+    const row = record(item, at);
+    text(row.point_id, `${at}.point_id`);
+    text(row.name, `${at}.name`);
+    for (const name of [
+      "temperature_celsius",
+      "wind_kilometres_per_hour",
+      "rain_millimetres",
+      "sun_watts_per_square_metre",
+    ])
+      nullableNumbers(row[name], hours, `${at}.${name}`);
+  });
   if (section.wind_generation !== null) {
     const at = `${path}.wind_generation`;
     if (base.state === "missing")

@@ -46,7 +46,7 @@ export { round };
  * Bump by hand when the export logic changes. It is part of `export_sha256`, so every day is
  * rebuilt (ADR-0014).
  */
-export const EXPORT_VERSION = 15;
+export const EXPORT_VERSION = 16;
 
 const SECTIONS: readonly Section[] = [
   GENERATION_SECTION,
@@ -135,7 +135,7 @@ export async function buildSiteDay(options: {
       completeness,
     );
     const events = await buildEvents(connection, goldDir, date);
-    const weather = await buildWeather(connection, goldDir, date);
+    const weather = await buildWeather(connection, goldDir, silverDir, date);
     const narrative = readDayNarrative(goldDir, date);
     const datasets = Object.fromEntries(
       DATASET_IDS.map((id) => [id, datasetStatus(completeness, id, date)]),

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { goldPartitionPath } from "../gold/common.ts";
+import { goldPartitionPath, silverPartitionPath } from "../gold/common.ts";
 import { TABLES as DEMAND_TABLES } from "../gold/demand-deviation.ts";
 import { TABLES as GENERATION_TABLES } from "../gold/generation.ts";
 import { FUEL_TABLES } from "../gold/generation-change.ts";
@@ -12,6 +12,7 @@ import { WEATHER_POINTS } from "../weather-points.ts";
 import type {
   Island,
   WeatherGridLoad,
+  WeatherHourly,
   WeatherRainWeek,
   WeatherSection,
   WeatherTemperature,
@@ -253,6 +254,47 @@ async function gridLoadRows(
   });
 }
 
+const HOURLY_TABLE = "weather_hourly";
+
+/**
+ * The hourly values of every point for the NZ day, read from silver. The gold day table
+ * already folds the silver version into `inputs_sha256`, so a changed silver partition changes
+ * the day file hash without a second gold table. Empty when silver has no partition, or when
+ * a point does not have every hour of the day (silver is `invalid` then, so this is a guard).
+ */
+async function hourlyRows(
+  connection: DuckDBConnection,
+  silverDir: string,
+  date: string,
+): Promise<WeatherHourly[]> {
+  const path = silverPartitionPath(silverDir, HOURLY_TABLE, date);
+  if (!existsSync(path)) return [];
+  const reader = await connection.runAndReadAll(
+    `SELECT point_id, temperature_2m_celsius AS t,
+       wind_speed_100m_kilometres_per_hour AS w, precipitation_millimetres AS r,
+       shortwave_radiation_watts_per_square_metre AS s
+     FROM read_parquet(${lit(path)})
+     ORDER BY point_id, event_start_utc`,
+  );
+  const hours = periodsInTradingDate(date) / 2;
+  const rows = reader.getRowObjectsJson() as Array<Record<string, unknown>>;
+  const round = (value: unknown) => roundOrNull(numberOrNull(value), 2);
+  return WEATHER_POINTS.flatMap((point) => {
+    const own = rows.filter((row) => row.point_id === point.id);
+    if (own.length !== hours) return [];
+    return [
+      {
+        point_id: point.id,
+        name: point.name,
+        temperature_celsius: own.map((row) => round(row.t)),
+        wind_kilometres_per_hour: own.map((row) => round(row.w)),
+        rain_millimetres: own.map((row) => round(row.r)),
+        sun_watts_per_square_metre: own.map((row) => round(row.s)),
+      },
+    ];
+  });
+}
+
 /** Wind of both islands. Null when gold has neither the day nor the baseline partition. */
 async function windGeneration(
   connection: DuckDBConnection,
@@ -313,7 +355,8 @@ async function windGeneration(
  * Weather against the normal, and island grid load and national wind output against the usual
  * (ADR-0014). Numbers only: the site writes the sentences. A date with no
  * `weather_by_point_day` partition is `missing` with empty arrays, never zeros. °C, km/h, mm
- * and percent keep 2 decimals, MWh 3. Solar is not exported.
+ * and percent keep 2 decimals, MWh 3. `hourly` holds the silver hourly values of all points,
+ * for the lane strips and the map tags. Solar has no day value, only hourly.
  *
  * There are two kinds of usual. Gold holds both, so the export reads only the partitions of the
  * date:
@@ -326,10 +369,11 @@ async function windGeneration(
 export async function buildWeather(
   connection: DuckDBConnection,
   goldDir: string,
+  silverDir: string,
   date: string,
 ): Promise<WeatherSection> {
   const base = {
-    silver_tables: [],
+    silver_tables: [HOURLY_TABLE],
     gold_tables: [...WEATHER_TABLES],
     datasets: [],
     missing_periods: [],
@@ -349,6 +393,7 @@ export async function buildWeather(
       rain_week: [],
       grid_load: [],
       wind_generation: null,
+      hourly: [],
     };
   const { temperature, wind } = await pointRows(connection, goldDir, date);
   return {
@@ -361,5 +406,6 @@ export async function buildWeather(
     rain_week: await rainRows(connection, goldDir, date),
     grid_load: await gridLoadRows(connection, goldDir, date),
     wind_generation: await windGeneration(connection, goldDir, date),
+    hourly: await hourlyRows(connection, silverDir, date),
   };
 }
