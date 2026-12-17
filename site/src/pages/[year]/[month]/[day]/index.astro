@@ -98,6 +98,43 @@ const eventLink = firstEvent
     <a href="/">Gridwatch NZ home</a>
   </p>
 
+  <nav class="day-pagination day-pagination-top" aria-label="Move to another day">
+    {
+      neighbours.previous ? (
+        <a
+          class="pagination-link pagination-previous"
+          href={dailyPath(neighbours.previous.date)}
+          rel="prev"
+        >
+          <span class="pagination-direction">← Previous day</span>
+          <span class="pagination-date">{formatTradingDate(neighbours.previous.date)}</span>
+        </a>
+      ) : (
+        <span class="pagination-edge" aria-label="No earlier day">
+          <span class="pagination-direction">← Previous day</span>
+          <span class="pagination-date">No earlier day on this site yet</span>
+        </span>
+      )
+    }
+    {
+      neighbours.next ? (
+        <a
+          class="pagination-link pagination-next"
+          href={dailyPath(neighbours.next.date)}
+          rel="next"
+        >
+          <span class="pagination-direction">Next day →</span>
+          <span class="pagination-date">{formatTradingDate(neighbours.next.date)}</span>
+        </a>
+      ) : (
+        <span class="pagination-edge" aria-label="No later day">
+          <span class="pagination-direction">Next day →</span>
+          <span class="pagination-date">No later day on this site yet</span>
+        </span>
+      )
+    }
+  </nav>
+
   <article class="prose">
     <header class="lede">
       <h1>{titleDate}</h1>
@@ -270,23 +307,39 @@ const eventLink = firstEvent
     </details>
 
     <nav class="days" aria-label="Other days">
-      <div class="turn">
+      <div class="day-pagination day-pagination-bottom" aria-label="Move to another day">
         {
           neighbours.previous ? (
-            <a href={dailyPath(neighbours.previous.date)}>
-              Previous day: {formatTradingDate(neighbours.previous.date)}
+            <a
+              class="pagination-link pagination-previous"
+              href={dailyPath(neighbours.previous.date)}
+              rel="prev"
+            >
+              <span class="pagination-direction">← Previous day</span>
+              <span class="pagination-date">{formatTradingDate(neighbours.previous.date)}</span>
             </a>
           ) : (
-            <p>No earlier day on this site yet.</p>
+            <span class="pagination-edge" aria-label="No earlier day">
+              <span class="pagination-direction">← Previous day</span>
+              <span class="pagination-date">No earlier day on this site yet</span>
+            </span>
           )
         }
         {
           neighbours.next ? (
-            <a href={dailyPath(neighbours.next.date)}>
-              Next day: {formatTradingDate(neighbours.next.date)}
+            <a
+              class="pagination-link pagination-next"
+              href={dailyPath(neighbours.next.date)}
+              rel="next"
+            >
+              <span class="pagination-direction">Next day →</span>
+              <span class="pagination-date">{formatTradingDate(neighbours.next.date)}</span>
             </a>
           ) : (
-            <p>No later day on this site yet.</p>
+            <span class="pagination-edge" aria-label="No later day">
+              <span class="pagination-direction">Next day →</span>
+              <span class="pagination-date">No later day on this site yet</span>
+            </span>
           )
         }
       </div>
@@ -466,7 +519,6 @@ const eventLink = firstEvent
 
   .lede,
   .slot,
-  .days,
   .words {
     display: flex;
     flex-direction: column;
@@ -474,11 +526,16 @@ const eventLink = firstEvent
   }
 
   .slot,
-  .days,
   .words {
     background: var(--color-card);
     border-radius: var(--radius-card);
     padding: var(--space-5);
+  }
+
+  .days {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
   }
 
   .totals {
@@ -597,10 +654,63 @@ const eventLink = firstEvent
     }
   }
 
-  .turn {
+  .day-pagination {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .day-pagination-top {
+    margin: calc(-1 * var(--space-2)) 0 var(--space-2);
+  }
+
+  .pagination-link,
+  .pagination-edge {
+    min-height: 2.75rem;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    justify-content: center;
+    gap: var(--space-1);
+  }
+
+  .day-pagination-top .pagination-link,
+  .day-pagination-top .pagination-edge,
+  .day-pagination-bottom .pagination-link,
+  .day-pagination-bottom .pagination-edge {
+    padding: var(--space-2) 0;
+  }
+
+  .pagination-link {
+    text-decoration: none;
+  }
+
+  .pagination-link:hover {
+    text-decoration: underline;
+  }
+
+  .pagination-next {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .pagination-direction {
+    color: var(--color-ink);
+    font-size: var(--text-label);
+    font-weight: 700;
+  }
+
+  .pagination-date {
+    color: var(--color-ink-muted);
+    font-size: var(--text-label);
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .day-pagination-top .pagination-direction,
+  .day-pagination-top .pagination-date {
+    font-size: var(--text-label);
   }
 
   .archive {
@@ -649,4 +759,5 @@ const eventLink = firstEvent
     font-weight: 700;
     text-decoration: underline;
   }
+
 </style>
