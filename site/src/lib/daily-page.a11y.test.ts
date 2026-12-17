@@ -20,6 +20,12 @@ test.skipIf(!existsSync(builtPage))(
     expect(html).toContain("<h1");
     expect(html).toContain("<main");
     expect(html).toContain('aria-label="Other days"');
+    expect(html).toContain('class="day-pagination day-pagination-top"');
+    expect(html).toContain('class="day-pagination day-pagination-bottom"');
+    expect(html.match(/rel="prev"/g)?.length).toBe(2);
+    expect(html.match(/rel="next"/g)?.length).toBe(2);
+    expect(html).toContain("← Previous day");
+    expect(html).toContain("Next day →");
     expect(html).not.toContain("completeness-heading");
     // A daily page is about a finished day, so it never says "today".
     expect(html).not.toMatch(/\btoday\b/i);
