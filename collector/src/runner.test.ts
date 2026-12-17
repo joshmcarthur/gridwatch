@@ -3,6 +3,7 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { WEATHER_POINTS_DATE } from "../../publisher/src/weather-points.ts";
 import { readManifest } from "./archive.ts";
 import { type CollectorDataset, datasets } from "./datasets.ts";
 import { eachDate } from "./date-range.ts";
@@ -64,6 +65,7 @@ beforeEach(async () => {
   requests = [];
   brokenPrefixes = [];
   files = new Map([
+    ["v1/archive", "weather"], // the Open-Meteo path, on the same fake host
     [dispatch("2026-11-17"), "d17"],
     [dispatch("2026-11-18"), "d18"],
     [dispatch("2026-11-19"), "d19"],
@@ -115,18 +117,34 @@ test("the first run collects every dataset and a second run stores nothing new",
   expect(byId(first, "network_supply_points").new).toBe(1);
   expect(byId(first, "generation_fleet").new).toBe(1);
   expect(byId(first, "hedge_disclosures").new).toBe(1);
+  expect(byId(first, "weather_normals").new).toBe(30);
   const filesAfterFirst = await bronzeFiles();
 
+  requests = [];
   const second = await run();
   expect(hasFailures(second)).toBe(false);
+  // The normals URLs are in the manifest, so the second run asks for none of them.
+  expect(byId(second, "weather_normals").new).toBe(0);
+  expect(
+    requests.filter((r) => /start_date=(199\d|20[01]\d|2020)-/.test(r)),
+  ).toEqual([]);
   for (const s of second) {
-    expect([s.id, s.new, s.changed]).toEqual([s.id, 0, 0]);
+    // The weather URL holds its dates, so the 14-day window is a new file (ADR-0033).
+    const newFiles = s.id === "weather_hourly" ? 1 : 0;
+    expect([s.id, s.new, s.changed]).toEqual([s.id, newFiles, 0]);
   }
   // Dates with no record are tried again, so the files were checked and found unchanged.
   expect(byId(second, "dispatch_energy_prices").unchanged).toBe(3);
   expect(await bronzeFiles()).toEqual(filesAfterFirst);
   const records = await readManifest(bronzeDir);
-  expect(records.filter((r) => r.status === "new")).toHaveLength(8);
+  expect(
+    records.filter(
+      (r) =>
+        r.status === "new" &&
+        r.dataset !== "weather_hourly" &&
+        r.dataset !== "weather_normals",
+    ),
+  ).toHaveLength(8);
 });
 
 test("a rewritten source file is stored as a changed version", async () => {
@@ -214,6 +232,10 @@ test("default range, first run: 12 months before the injected run date", async (
   expect(seen.hedge_disclosures).toEqual([
     { from: "2028-02-28", to: "2028-02-28" },
   ]);
+  // The normals ignore the cycle range: they are labelled with the snapshot date.
+  expect(seen.weather_normals).toEqual([
+    { from: WEATHER_POINTS_DATE, to: WEATHER_POINTS_DATE },
+  ]);
 });
 
 /** The default ranges of a dataset for a held set of dates. To is 19 Nov 2026. */
@@ -247,6 +269,15 @@ test("default ranges, daily files: the trailing 5 days, and any date of the wind
   expect(
     ranges("dispatch_energy_prices", ["2026-11-15", "2026-11-16"]),
   ).toEqual([{ from: "2025-11-20", to: "2026-11-19" }]);
+});
+
+test("default ranges, weather: the trailing 14 days, while other daily files keep 5", () => {
+  expect(ranges("weather_hourly", everyDay())).toEqual([
+    { from: "2026-11-06", to: "2026-11-19" },
+  ]);
+  expect(ranges("dispatch_energy_prices", everyDay())).toEqual([
+    { from: "2026-11-15", to: "2026-11-19" },
+  ]);
 });
 
 test("default ranges, monthly files: the run month and 2 before it, and any month of the window with no record", () => {

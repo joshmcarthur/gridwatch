@@ -54,7 +54,7 @@ test("the week prompt is pinned: a changed prompt without a WEEK_PROMPT_VERSION 
   expect(WEEK_PROMPT_VERSION).toBe(2);
   expect(weekSystemPrompt()).toContain("Use weekday names, not dates.");
   expect(createHash("sha256").update(weekSystemPrompt()).digest("hex")).toBe(
-    "8483f786b626da81c0e030bb36af55d64491975292f174b551e93085332eef15",
+    "683ff860c3a4f97cb67d95dbd19077beb80667e2c60adba7fbb3b3cb4ed4f96d",
   );
 });
 

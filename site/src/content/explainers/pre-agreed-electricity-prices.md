@@ -25,7 +25,4 @@ Upper North Island contract prices are compared with the wholesale price at Ōt�
 
 Daily pages put that day's average wholesale price beside the typical pre-agreed price and the range. The two numbers answer different questions, so a gap between them is not an error.
 
-## Sources
-
-- Electricity Authority, [An explanation of ASX forward prices](https://www.ea.govt.nz/news/eye-on-electricity/an-explanation-of-asx-forward-prices/) (23 June 2025): futures are contracts at fixed costs covering a future period, priced at Ōtāhuhu and Benmore.
-- Electricity Authority, [Hedge market](https://www.ea.govt.nz/industry/wholesale/hedge-market/): most hedges are contracts for difference, cash-settled each month on the difference between the spot price and the fixed price.
+The Electricity Authority describes futures in [An explanation of ASX forward prices](https://www.ea.govt.nz/news/eye-on-electricity/an-explanation-of-asx-forward-prices/) (23 June 2025), including prices at Ōtāhuhu and Benmore. Its [Hedge market](https://www.ea.govt.nz/industry/wholesale/hedge-market/) page says most hedges are contracts for difference, cash-settled each month on the gap between the spot price and the fixed price.

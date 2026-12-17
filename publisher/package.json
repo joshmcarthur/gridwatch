@@ -17,6 +17,8 @@
     "publish:nodal-prices-and-volumes": "node src/silver/nodal-prices-and-volumes.cli.ts",
     "publish:generation-md": "node src/silver/generation-md.cli.ts",
     "publish:hvdc-flows": "node src/silver/hvdc-flows.cli.ts",
+    "publish:weather-hourly": "node src/silver/weather-hourly.cli.ts",
+    "publish:weather-normals": "node src/silver/weather-normals.cli.ts",
     "publish:entity-mappings": "node src/silver/entity-mappings.cli.ts",
     "build:evidence": "node src/gold/evidence.cli.ts",
     "build:narrative": "node src/gold/narrative.cli.ts",

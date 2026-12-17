@@ -119,9 +119,13 @@ Plain-language meanings of the terms used in this repository. Each entry says wh
 
 **EMI.** Electricity Market Information, the Authority's data platform. It is being replaced by a "Data & insights" hub. We download from the blob container behind it. See [sources section 1](sources.md#1-recommended-download-method-all-six-datasets).
 
+**ERA5.** The fifth-generation global reanalysis of the European Centre for Medium-Range Weather Forecasts, made by the Copernicus Climate Change Service. It gives hourly weather on a 0.25 degree grid (about 25 km) from 1940, about 6 days behind real time. Gridwatch reads it through Open-Meteo with `models=era5`. See [ADR-0033](adr/0033-weather-era5-open-meteo.md) and [sources section 12](sources.md#12-historical-weather).
+
 **Participant.** An organisation in the market, with a 4-letter code such as `MRPL`. Plant operators in the fleet file and network participants in the NSP table and Generation_MD are participants. See [ADR-0008](adr/0008-entity-model.md).
 
 **POCP.** The Planned Outage Co-ordination Process. Transpower runs it as system operator. All public outage sources come from it. See [sources section 7](sources.md#7-generator-outage-information).
+
+**Reanalysis.** A weather model run over past years with observations fed in, so that the result is one consistent series on a fixed grid. It is not a station reading. Each value is for a grid cell, not a place. ERA5 is a reanalysis. See [ADR-0033](adr/0033-weather-era5-open-meteo.md).
 
 **SPD case files.** Files with the detail of the dispatch process. The brief treats them as a later enrichment, to explain constraints and market outcomes.
 
@@ -184,3 +188,5 @@ Plain-language meanings of the terms used in this repository. Each entry says wh
 **Snapshot.** A dated copy of a mapping table, such as one NSP file. Mapping datasets have one silver partition for each snapshot date.
 
 **Unmapped report.** The `entity_unmapped` table. It lists identifiers in dispatch prices, nodal prices and Generation_MD that do not resolve to an entity. It lists them and does not drop them. See [ADR-0008](adr/0008-entity-model.md).
+
+**Weather normal.** The 1991–2020 ERA5 mean for the same NZ calendar month at the same cell, built from NZ days. A day page says "a normal July day". See [sources section 12](sources.md#12-historical-weather).

@@ -15,6 +15,7 @@ import { priceSeparation } from "./gold/price-separation.ts";
 import { prices } from "./gold/prices.ts";
 import { reservePriceAnomaly } from "./gold/reserve-price-anomaly.ts";
 import { reserves } from "./gold/reserves.ts";
+import { weather, weatherRainWeek } from "./gold/weather.ts";
 import { publishClearedOffers } from "./silver/cleared-offers.ts";
 import type {
   PartitionKey,
@@ -34,6 +35,8 @@ import { publishHedgeDisclosures } from "./silver/hedge-disclosures.ts";
 import { publishHvdcFlows } from "./silver/hvdc-flows.ts";
 import { publishNetworkSupplyPoints } from "./silver/network-supply-points.ts";
 import { publishNodalPricesAndVolumes } from "./silver/nodal-prices-and-volumes.ts";
+import { publishWeatherHourly } from "./silver/weather-hourly.ts";
+import { publishWeatherNormals } from "./silver/weather-normals.ts";
 
 export interface PublisherDataset {
   /** The dataset ID. It is the same in the manifest, the bronze folder and the silver folder. */
@@ -121,6 +124,12 @@ export const datasets: PublisherDataset[] = [
     publish: publishHvdcFlows,
   },
   {
+    // No countsTradingPeriods: silver has no trading_period column (ADR-0033).
+    id: "weather_hourly",
+    partitionKey: "trading_date",
+    publish: publishWeatherHourly,
+  },
+  {
     id: "network_supply_points",
     partitionKey: "snapshot_date",
     publish: publishNetworkSupplyPoints,
@@ -134,6 +143,11 @@ export const datasets: PublisherDataset[] = [
     id: "hedge_disclosures",
     partitionKey: "snapshot_date",
     publish: publishHedgeDisclosures,
+  },
+  {
+    id: "weather_normals",
+    partitionKey: "snapshot_date",
+    publish: publishWeatherNormals,
   },
   // Last: it reads the silver of the datasets above (ADR-0008).
   {
@@ -170,4 +184,8 @@ export const datasets: PublisherDataset[] = [
   episodeRanking,
   // After gold_prices: the dates come from price_daily_summary.
   hedgePrices,
+  // Weather: reads silver weather_hourly and the normals snapshot. Nothing in the episode chain reads it.
+  weather,
+  // After gold_weather: the week of rain reads weather_by_point_day.
+  weatherRainWeek,
 ];

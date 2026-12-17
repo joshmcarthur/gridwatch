@@ -15,6 +15,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { datasets } from "../datasets.ts";
 import { goldPartitionPath } from "../gold/common.ts";
 import { completenessView } from "../gold/fixtures/completeness.ts";
+import { writeWeatherGold } from "../gold/fixtures/weather-gold.ts";
 import { runPublish } from "../runner.ts";
 import { lit } from "../silver/common.ts";
 import {
@@ -30,6 +31,7 @@ import {
   type SiteDay,
 } from "./contract.ts";
 import { buildSiteDay, exportSite } from "./export.ts";
+import { WEATHER_TABLES } from "./export-weather.ts";
 import { round } from "./gold-read.ts";
 
 /** A valid day on a 46-period date. Generation is incomplete, prices are missing. */
@@ -200,6 +202,20 @@ test("a valid day passes, with and without the optional extensions", () => {
         gold_tables: [],
         datasets: [],
         items: [],
+      },
+      weather: {
+        state: "missing",
+        missing_periods: [],
+        analysis_version: null,
+        inputs_sha256: null,
+        silver_tables: [],
+        gold_tables: [],
+        datasets: [],
+        temperature: [],
+        wind: [],
+        rain_week: [],
+        grid_load: [],
+        wind_generation: null,
       },
     }),
   ).not.toThrow();
@@ -2033,6 +2049,35 @@ test("a range never removes a day from the index, and a changed day outside the 
   );
 });
 
+test.each(WEATHER_TABLES)(
+  "a changed version of %s rebuilds its day, leaves the day before alone, and adds no weather-only day",
+  async (table) => {
+    await writePrices(DATE, { periods: pricePeriods(48, (_n, p) => p) });
+    await writePrices("2026-11-17", {
+      periods: pricePeriods(48, (_n, p) => p),
+    });
+    await writeWeatherGold(goldDir, DATE);
+    // Weather with no generation or price gold: it must not add a day to the index.
+    await writeWeatherGold(goldDir, "2026-11-10");
+    const completeness = completenessView();
+    expect(
+      await exportSite({ goldDir, completeness, registry: [] }),
+    ).toMatchObject({ published: 2, upToDate: 0 });
+    expect(
+      (await readIndex()).days.map((d: { date: string }) => d.date),
+    ).toEqual(["2026-11-17", DATE]);
+
+    // Only this table of DATE changes its `inputs_sha256`.
+    await writeWeatherGold(goldDir, DATE, {
+      sha: "sha-changed",
+      tables: [table],
+    });
+    expect(
+      await exportSite({ goldDir, completeness, registry: [] }),
+    ).toMatchObject({ published: 1, upToDate: 1 });
+  },
+);
+
 test("the worst realistic day stays under 40 KB", async () => {
   // 50 periods (2026-04-05), 9 fuels x 3 islands, 3 nodes, a full distribution.
   const fuels = [
@@ -2306,6 +2351,8 @@ test("the exporter lock sample matches end to end, on trimmed generation and syn
     state: "missing",
     items: [],
   });
+  // The lock has no weather gold.
+  expect(built.weather).toMatchObject({ state: "missing", temperature: [] });
   const parsedIndex: unknown = JSON.parse(index);
   assertSiteIndex(parsedIndex);
   expect(parsedIndex.days[0]?.sections.sankey).toBe("missing");
