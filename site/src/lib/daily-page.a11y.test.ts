@@ -204,14 +204,14 @@ test.skipIf(!existsSync(builtPage))(
 );
 
 test.skipIf(!existsSync(builtPage))(
-  "the built daily page has a totals sentence, one numbers disclosure and working anchors",
+  "the built daily page has a totals sentence, one open numbers section and working anchors",
   () => {
     const html = readFileSync(builtPage, "utf8");
     expect(html).not.toContain('class="stats');
     // No day write-up in this fixture, so the rule-based lede stays.
     expect(html).not.toContain("Written by AI</p>");
     expect(html).toMatch(/The two islands generated [\d,]+ MWh over the day\./);
-    expect(html).toContain('<details class="slot numbers" id="numbers"');
+    expect(html).toContain('<section class="slot numbers" id="numbers"');
     expect(html).toContain("Charts and tables for this day");
     expect(html.indexOf('id="numbers"')).toBeLessThan(
       html.indexOf('id="reserve-prices"'),

@@ -135,7 +135,7 @@ export function reserveChartSvg(chart: ReserveChart): string {
   return renderPlot(
     {
       width: 480,
-      height: 60 + chart.rows.length * 36,
+      height: 94 + chart.rows.length * 36,
       marginLeft: 190,
       marginRight: 16,
       x: {

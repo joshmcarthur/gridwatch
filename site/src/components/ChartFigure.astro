@@ -26,9 +26,17 @@ const { plots, tableCaptionId, tableCaption, headers, rows, legendLabel, notice 
 
 <figure class="chart">
   {notice && <p class="chart-notice">{notice}</p>}
-  {plots.map((svg) => (
-    <Fragment set:html={svg} />
-  ))}
+  {
+    plots.length > 0 && (
+      <div class="plots">
+        <div class="plots-inner">
+          {plots.map((svg) => (
+            <Fragment set:html={svg} />
+          ))}
+        </div>
+      </div>
+    )
+  }
   {
     Astro.slots.has("legend") && (
       <ul class="legend" aria-label={legendLabel}>
@@ -89,6 +97,29 @@ const { plots, tableCaptionId, tableCaption, headers, rows, legendLabel, notice 
     max-width: 480px;
     height: auto;
     display: block;
+  }
+
+  /* Plots sit side by side once the figure itself is wide enough. The legend stays full width. */
+  .plots {
+    container-type: inline-size;
+  }
+
+  .plots-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  @container (min-width: 40rem) {
+    .plots-inner {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+
+    .plots-inner :global(svg) {
+      max-width: 100%;
+    }
   }
 
   .chart-notice {
