@@ -741,3 +741,62 @@ export function weekSources(week: SiteWeekNarrative): string[] {
   }
   return sources;
 }
+
+/**
+ * The hourly weather as a table for "Charts and tables for this day": one row for each hour of
+ * the NZ day (23, 24 or 25) and one column for each weather point, with the point's own
+ * question and unit in the header. The same numbers the lane strips and map tags draw. Null
+ * when the day has no hourly weather, or its hours do not match its half-hours.
+ */
+export function weatherHourTable(
+  day: Pick<SiteDay, "periods" | "weather">,
+): { headers: string[]; rows: string[][] } | null {
+  const hourly = day.weather?.hourly ?? [];
+  const hours = day.periods.length / 2;
+  if (
+    !Number.isInteger(hours) ||
+    hourly.length === 0 ||
+    hourly.some((point) => point.temperature_celsius.length !== hours)
+  )
+    return null;
+  const label = clockLabeller12(day);
+  const column = (point: (typeof hourly)[number]) => {
+    switch (point.question) {
+      case "temperature":
+        return {
+          header: `${point.name}, °C`,
+          values: point.temperature_celsius,
+          digits: 1,
+        };
+      case "wind":
+        return {
+          header: `${point.name} wind, km/h`,
+          values: point.wind_kilometres_per_hour,
+          digits: 0,
+        };
+      case "rain":
+        return {
+          header: `${point.name} rain, mm`,
+          values: point.rain_millimetres,
+          digits: 1,
+        };
+      case "solar":
+        return {
+          header: `${point.name} sun, W/m²`,
+          values: point.sun_watts_per_square_metre,
+          digits: 0,
+        };
+    }
+  };
+  const columns = hourly.map(column);
+  return {
+    headers: ["Hour starting", ...columns.map((item) => item.header)],
+    rows: Array.from({ length: hours }, (_, hour) => [
+      label(zonedAt(day.periods[2 * hour]?.start_utc ?? "")),
+      ...columns.map((item) => {
+        const value = item.values[hour] ?? null;
+        return value === null ? "no data" : value.toFixed(item.digits);
+      }),
+    ]),
+  };
+}
