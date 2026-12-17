@@ -10,6 +10,8 @@ import {
   baselineRows,
   writeWeatherGold,
 } from "../gold/fixtures/weather-gold.ts";
+import { periodsInTradingDate, periodToUtc } from "../trading-time.ts";
+import { WEATHER_POINTS } from "../weather-points.ts";
 import { assertSiteDay } from "./contract.ts";
 import { buildSiteDay } from "./export.ts";
 
@@ -18,17 +20,48 @@ const DATE = "2026-07-26";
 const DST_END = "2026-04-05";
 
 let goldDir = "";
+let silverDir = "";
 
 beforeEach(async () => {
   goldDir = await mkdtemp(join(tmpdir(), "gw-export-weather-"));
+  silverDir = await mkdtemp(join(tmpdir(), "gw-export-weather-silver-"));
 });
 afterEach(async () => {
-  if (goldDir !== "") await rm(goldDir, { recursive: true, force: true });
+  for (const dir of [goldDir, silverDir])
+    if (dir !== "") await rm(dir, { recursive: true, force: true });
   goldDir = "";
+  silverDir = "";
 });
 
 const build = (date = DATE) =>
-  buildSiteDay({ goldDir, date, completeness: completenessView() });
+  buildSiteDay({ goldDir, silverDir, date, completeness: completenessView() });
+
+/** Silver `weather_hourly` for a date: every point, every hour. Temperature is the hour index. */
+async function writeHourlySilver(date: string) {
+  const hours = periodsInTradingDate(date) / 2;
+  const rows = WEATHER_POINTS.flatMap((point) =>
+    Array.from({ length: hours }, (_, i) => ({
+      point_id: point.id,
+      event_start_utc: periodToUtc(date, 2 * i + 1).eventStartUtc.toString(),
+      temperature_2m_celsius: i + 0.123,
+      wind_speed_100m_kilometres_per_hour: i === 3 ? null : 20,
+      precipitation_millimetres: 0.5,
+      shortwave_radiation_watts_per_square_metre: 100,
+    })),
+  );
+  await writeParquet(
+    join(silverDir, "weather_hourly", `trading_date=${date}`, "data.parquet"),
+    {
+      point_id: "VARCHAR",
+      event_start_utc: "TIMESTAMPTZ",
+      temperature_2m_celsius: "DOUBLE",
+      wind_speed_100m_kilometres_per_hour: "DOUBLE",
+      precipitation_millimetres: "DOUBLE",
+      shortwave_radiation_watts_per_square_metre: "DOUBLE",
+    },
+    rows,
+  );
+}
 
 test("weather carries the point rows, grid load and wind output against usual, rounded", async () => {
   await writeWeatherGold(goldDir, DATE);
@@ -39,7 +72,7 @@ test("weather carries the point rows, grid load and wind output against usual, r
     state: "complete",
     analysis_version: 1,
     inputs_sha256: `sha-${DATE}`,
-    silver_tables: [],
+    silver_tables: ["weather_hourly"],
     datasets: [],
   });
   // Christchurch is an SI temperature point. Values are rounded to 2 dp.
@@ -97,8 +130,40 @@ test("weather carries the point rows, grid load and wind output against usual, r
     difference_percent: -16.67,
     inputs_complete: true,
   });
-  // Solar is not exported.
-  expect(JSON.stringify(weather)).not.toContain("waikato");
+  // Solar has no day value. It is only in the hourly series.
+  expect(
+    JSON.stringify([weather?.temperature, weather?.wind, weather?.rain_week]),
+  ).not.toContain("waikato");
+});
+
+test("hourly holds every point for each hour of the day, in point order, rounded", async () => {
+  await writeWeatherGold(goldDir, DATE);
+  await writeHourlySilver(DATE);
+  const day = await build();
+  assertSiteDay(day);
+  const hourly = day.weather?.hourly ?? [];
+  expect(hourly.map((row) => row.point_id)).toEqual(
+    WEATHER_POINTS.map((point) => point.id),
+  );
+  expect(hourly[0]?.temperature_celsius).toHaveLength(24);
+  expect(hourly[0]?.temperature_celsius.slice(0, 2)).toEqual([0.12, 1.12]);
+  // A null stays null: the site never turns a gap into a zero.
+  expect(hourly[0]?.wind_kilometres_per_hour[3]).toBeNull();
+});
+
+test("hourly has 25 hours on the day the clocks go back, so it matches 50 periods", async () => {
+  await writeWeatherGold(goldDir, DST_END);
+  await writeHourlySilver(DST_END);
+  const day = await build(DST_END);
+  assertSiteDay(day);
+  expect(day.weather?.hourly?.[0]?.temperature_celsius).toHaveLength(25);
+});
+
+test("hourly is empty when silver has no partition for the date", async () => {
+  await writeWeatherGold(goldDir, DATE);
+  const day = await build();
+  assertSiteDay(day);
+  expect(day.weather?.hourly).toEqual([]);
 });
 
 test("a date with no weather gold is missing with no rows, even when grid load is there", async () => {
@@ -121,6 +186,7 @@ test("a date with no weather gold is missing with no rows, even when grid load i
     rain_week: [],
     grid_load: [],
     wind_generation: null,
+    hourly: [],
   });
 });
 
