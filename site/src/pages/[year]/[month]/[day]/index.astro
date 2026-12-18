@@ -127,7 +127,7 @@ const eventLink = firstEvent
           <span class="pagination-date">{formatTradingDate(neighbours.next.date)}</span>
         </a>
       ) : (
-        <span class="pagination-edge" aria-label="No later day">
+        <span class="pagination-edge pagination-next" aria-label="No later day">
           <span class="pagination-direction">Next day →</span>
           <span class="pagination-date">No later day on this site yet</span>
         </span>
@@ -273,7 +273,7 @@ const eventLink = firstEvent
           <ReserveChart day={day} />
         </section>
 
-        <section aria-labelledby="energy-flow">
+        <section class="wide-section" aria-labelledby="energy-flow">
           <h3 id="energy-flow">Where the energy went</h3>
           <EnergySankeyChart day={day} />
         </section>
@@ -336,7 +336,7 @@ const eventLink = firstEvent
               <span class="pagination-date">{formatTradingDate(neighbours.next.date)}</span>
             </a>
           ) : (
-            <span class="pagination-edge" aria-label="No later day">
+            <span class="pagination-edge pagination-next" aria-label="No later day">
               <span class="pagination-direction">Next day →</span>
               <span class="pagination-date">No later day on this site yet</span>
             </span>

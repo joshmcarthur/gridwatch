@@ -183,9 +183,20 @@ export function reserveChartSvg(chart: ReserveChart): string {
 
 type ReservePlotDay = Pick<SiteDay, "periods" | "episodes" | "reserves">;
 
-const PLOT_META: Record<ReserveClass, { id: string; title: string }> = {
-  FIR: { id: "reserve-fast", title: "Fast reserve prices through the day" },
-  SIR: { id: "reserve-slow", title: "Slow reserve prices through the day" },
+const PLOT_META: Record<
+  ReserveClass,
+  { id: string; title: string; yLabel: string }
+> = {
+  FIR: {
+    id: "reserve-fast",
+    title: "Fast reserve prices through the day",
+    yLabel: "Fast reserve price ($/MWh, within 6 s)",
+  },
+  SIR: {
+    id: "reserve-slow",
+    title: "Slow reserve prices through the day",
+    yLabel: "Slow reserve price ($/MWh, within 60 s)",
+  },
 };
 
 /** True when at least one class has a per-period series (ADR-0014 optional `price`). */
@@ -246,7 +257,7 @@ function reserveClassPlots(day: ReservePlotDay): string[] {
     const plot: LinePlot = {
       id: meta.id,
       title: meta.title,
-      yLabel: "Price ($ per megawatt-hour)",
+      yLabel: meta.yLabel,
       domain: plotDomain(numbers),
       lines,
       bands,
